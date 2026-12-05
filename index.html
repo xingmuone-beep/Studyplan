@@ -326,20 +326,26 @@
 }
 
 /* 台灣身分證長寬比 (85.6mm : 54mm ≈ 1.585 : 1) */
+/* 台灣身分證長寬比 (85.6mm : 54mm) + 粉彩有機色塊與白色線條背景 */
 .id-card-box {
-  background: linear-gradient(135deg, #ffffff 0%, #e8f5e9 100%);
+  background-color: #faf5ef;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 856 540' preserveAspectRatio='none'%3E%3Crect width='856' height='540' fill='%23faf5ef'/%3E%3C!-- 左側薄荷綠有機色塊 --%3E%3Cpath d='M0,0 L165,0 C195,95 140,175 180,275 C215,360 155,445 235,540 L0,540 Z' fill='%23b5e2dc'/%3E%3C!-- 右上柔粉色有機色塊 --%3E%3Cpath d='M415,0 L856,0 L856,145 C740,175 635,155 545,105 C475,65 445,30 415,0 Z' fill='%23f6cdd8'/%3E%3C!-- 右下奶油黃有機色塊 --%3E%3Cpath d='M295,540 C345,445 450,395 565,390 C655,385 695,305 785,295 C815,292 840,300 856,310 L856,540 Z' fill='%23f7f29e'/%3E%3C!-- 左側白色裝飾波浪線 --%3E%3Cpath d='M95,-10 C80,115 135,195 85,295 C45,375 110,455 165,550' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linecap='round'/%3E%3C!-- 右下白色裝飾波浪線 --%3E%3Cpath d='M415,550 C495,465 615,495 695,455 C765,420 795,355 865,335' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
   width: 92%;
   max-width: 428px;
   aspect-ratio: 85.6 / 54;
   border-radius: 12px;
-  padding: 18px 22px;
+  padding: 16px 22px;
   box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-  border: 2px solid #81c784;
+  border: 1.5px solid #e0dcd3;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
   box-sizing: border-box;
+  position: relative;
 }
+
 
 .id-card-header {
   text-align: center;
@@ -351,21 +357,23 @@
 }
 .id-card-body {
   display: flex;
-  flex-direction: row;      /* 確保頭像在左、文字在右並排 */
-  align-items: flex-start;  /* 讓頭像與第一行「名稱」頂部對齊 */
-  gap: 8px;                /* 頭像與文字之間的間距 */
-  margin-top: 10px;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 16px;
+  flex: 1;
+  padding-left: 26px; /* 👈 調整這個數字就能把頭像和文字一起往右推（覺得不夠右邊可改成 35px） */
 }
 
+
 .id-card-avatar {
-  width: 45px;              /* 原本是 90px，現在縮小為 58px */
-  height: 45px;             /* 原本是 90px，現在縮小為 58px */
+  width: 53px;              /* 原本是 90px，現在縮小為 58px */
+  height: 53px;             /* 原本是 90px，現在縮小為 58px */
   border-radius: 50%;
   border: 2px solid #2e7d32;
   overflow: hidden;
   flex-shrink: 0;
   background: #fff;
-  margin-top: -30px;          /* 微調高度，讓圓框視覺上精準對齊「名稱」旁 */
+  margin-top: -18px;          /* 微調高度，讓圓框視覺上精準對齊「名稱」旁 */
 }
 
 .id-card-avatar img {
@@ -749,26 +757,32 @@ function submitStudentInfo() {
 }
 
 
-// 11. 長按 5 秒蓋註冊章與關閉學生證邏輯
+/// 11. 長按 5 秒蓋註冊章與關閉學生證邏輯（修正載入順序與手機長按阻擋）
 let pressTimer = null;
 let pressStartTime = 0;
 let isCardStamped = false;
 const PRESS_DURATION = 5000; // 5秒
 const CIRCLE_CIRCUMFERENCE = 2 * Math.PI * 22;
 
-const idModalEl = document.getElementById('student-id-modal');
-const promptTextEl = document.getElementById('long-press-prompt');
-const progressBoxEl = document.getElementById('long-press-progress');
-const progressCircleEl = document.getElementById('progress-ring-circle');
-const progressSecEl = document.getElementById('progress-seconds-text');
+function isIdModalVisible() {
+  const modal = document.getElementById('student-id-modal');
+  return modal && modal.style.display !== 'none';
+}
 
 function startLongPress(e) {
+  if (!isIdModalVisible()) return;
+
   // 若已蓋完章，再次點擊畫面即可關閉學生證進入讀書頁面
   if (isCardStamped) {
     closeIdCard();
     return;
   }
   if (pressTimer) return;
+
+  const promptTextEl = document.getElementById('long-press-prompt');
+  const progressBoxEl = document.getElementById('long-press-progress');
+  const progressCircleEl = document.getElementById('progress-ring-circle');
+  const progressSecEl = document.getElementById('progress-seconds-text');
 
   promptTextEl.style.display = 'none';
   progressBoxEl.style.display = 'flex';
@@ -794,40 +808,49 @@ function startLongPress(e) {
 }
 
 function cancelLongPress() {
-  if (isCardStamped) return;
+  if (!isIdModalVisible() || isCardStamped) return;
   if (pressTimer) {
     clearInterval(pressTimer);
     pressTimer = null;
   }
-  // 放開手指/滑鼠未滿5秒，恢復成「長按註冊學生證」文字
-  progressBoxEl.style.display = 'none';
-  progressCircleEl.style.strokeDashoffset = CIRCLE_CIRCUMFERENCE;
-  promptTextEl.style.display = 'block';
+
+  const promptTextEl = document.getElementById('long-press-prompt');
+  const progressBoxEl = document.getElementById('long-press-progress');
+  const progressCircleEl = document.getElementById('progress-ring-circle');
+
+  // 未滿 5 秒放開，恢復成「長按註冊學生證」文字
+  if (progressBoxEl) progressBoxEl.style.display = 'none';
+  if (progressCircleEl) progressCircleEl.style.strokeDashoffset = CIRCLE_CIRCUMFERENCE;
+  if (promptTextEl) promptTextEl.style.display = 'block';
 }
 
 function completeStampRegistration() {
   isCardStamped = true;
-  progressBoxEl.style.display = 'none';
+  document.getElementById('long-press-progress').style.display = 'none';
 
   // 顯示右下角 PASSED 印章
   document.getElementById('id-stamp-img').style.display = 'block';
 
-  // 更新下方提示文字，讓使用者看清楚印章後點擊進入
+  // 更新下方提示文字
+  const promptTextEl = document.getElementById('long-press-prompt');
   promptTextEl.textContent = '註冊完成！點擊任意處開始使用';
   promptTextEl.style.display = 'block';
 }
 
-// 綁定手機觸控與電腦滑鼠長按事件
-idModalEl.addEventListener('mousedown', startLongPress);
-idModalEl.addEventListener('touchstart', startLongPress, { passive: true });
-idModalEl.addEventListener('mouseup', cancelLongPress);
-idModalEl.addEventListener('mouseleave', cancelLongPress);
-idModalEl.addEventListener('touchend', cancelLongPress);
-idModalEl.addEventListener('touchcancel', cancelLongPress);
+// 綁定全域手機觸控與電腦滑鼠長按事件，並防止手機長按跳出系統選單
+document.addEventListener('mousedown', startLongPress);
+document.addEventListener('touchstart', startLongPress, { passive: true });
+document.addEventListener('mouseup', cancelLongPress);
+document.addEventListener('touchend', cancelLongPress);
+document.addEventListener('touchcancel', cancelLongPress);
+document.addEventListener('contextmenu', function(e) {
+  if (isIdModalVisible()) e.preventDefault();
+});
 
 function closeIdCard() {
   document.getElementById('student-id-modal').style.display = 'none';
 }
+
 
   </script>
 <!-- 1. 學生資料輸入浮框 -->
