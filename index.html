@@ -910,9 +910,169 @@ function startLongPress() {
   pressStartTime = Date.now();
 
   pressTimer = setInterval(function() {
+let tempFormData = { A: '', B: '', C: '', D: '舒日天晴學院', E: '', avatar: '', zoom: 1 };
+let selectedAvatarSrc = '';
+let currentZoom = 1;
+
+function getTodayDateString() {
+  const today = new Date();
+  const yyyy = today.getFullYear();
+  const mm = String(today.getMonth() + 1).padStart(2, '0');
+  const dd = String(today.getDate()).padStart(2, '0');
+  return `${yyyy}/${mm}/${dd}`;
+}
+
+function triggerFirstLoginModal() {
+  if (!tempFormData.E) {
+    tempFormData.E = getTodayDateString();
+  }
+  document.getElementById('student-info-modal').style.display = 'flex';
+}
+
+function formatBirthdayInput(input) {
+  let digits = input.value.replace(/\D/g, '');
+  if (digits.length > 8) digits = digits.slice(0, 8);
+  let formatted = '';
+  if (digits.length > 4) {
+    formatted = digits.slice(0, 4) + '/' + digits.slice(4);
+    if (digits.length > 6) {
+      formatted = digits.slice(0, 4) + '/' + digits.slice(4, 6) + '/' + digits.slice(6);
+    }
+  } else if (digits.length === 4) {
+    formatted = digits + '/';
+  } else {
+    formatted = digits;
+  }
+  if (digits.length === 6 && input.value.length < 8) {
+    formatted = digits.slice(0, 4) + '/' + digits.slice(4, 6) + '/';
+  }
+  input.value = formatted;
+}
+
+function checkFormComplete() {
+  const valA = document.getElementById('input-name-A').value.trim();
+  const valB = document.getElementById('input-bday-B').value.trim();
+  const valC = document.getElementById('input-gender-C').value.trim();
+  const valD = document.getElementById('input-school-D').value.trim();
+  const hasAvatar = tempFormData.avatar !== '';
+  const btn = document.getElementById('confirm-info-btn');
+  if (valA && valB.length === 10 && valC && valD && hasAvatar) {
+    btn.disabled = false;
+    btn.className = 'confirm-btn-green';
+  } else {
+    btn.disabled = true;
+    btn.className = 'confirm-btn-gray';
+  }
+}
+
+function openAvatarModal() {
+  tempFormData.A = document.getElementById('input-name-A').value;
+  tempFormData.B = document.getElementById('input-bday-B').value;
+  tempFormData.C = document.getElementById('input-gender-C').value;
+  tempFormData.D = document.getElementById('input-school-D').value;
+  document.getElementById('student-info-modal').style.display = 'none';
+  document.getElementById('avatar-select-modal').style.display = 'flex';
+}
+
+function selectPresetAvatar(src) {
+  selectedAvatarSrc = src;
+  const targetImg = document.getElementById('crop-target-img');
+  targetImg.src = src;
+  targetImg.style.display = 'block';
+  currentZoom = 1;
+  document.getElementById('avatar-zoom-slider').value = 1;
+  targetImg.style.transform = 'scale(1)';
+  document.getElementById('zoom-control-box').style.display = 'flex';
+  enableAvatarConfirmBtn();
+}
+
+function handleLocalImage(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    selectPresetAvatar(e.target.result);
+  };
+  reader.readAsDataURL(file);
+}
+
+function updateAvatarZoom(scaleVal) {
+  currentZoom = scaleVal;
+  document.getElementById('crop-target-img').style.transform = `scale(${scaleVal})`;
+}
+
+function enableAvatarConfirmBtn() {
+  const btn = document.getElementById('confirm-avatar-btn');
+  btn.disabled = false;
+  btn.className = 'confirm-btn-green';
+}
+
+function confirmAvatarSelection() {
+  tempFormData.avatar = selectedAvatarSrc;
+  tempFormData.zoom = currentZoom;
+  const previewImg = document.getElementById('preview-avatar-img');
+  previewImg.src = tempFormData.avatar;
+  previewImg.style.transform = `scale(${tempFormData.zoom})`;
+  previewImg.style.display = 'block';
+  document.getElementById('avatar-placeholder-text').style.display = 'none';
+  document.getElementById('input-name-A').value = tempFormData.A;
+  document.getElementById('input-bday-B').value = tempFormData.B;
+  document.getElementById('input-gender-C').value = tempFormData.C;
+  document.getElementById('input-school-D').value = tempFormData.D;
+  document.getElementById('avatar-select-modal').style.display = 'none';
+  document.getElementById('student-info-modal').style.display = 'flex';
+  checkFormComplete();
+}
+
+function submitStudentInfo() {
+  tempFormData.A = document.getElementById('input-name-A').value.trim();
+  tempFormData.B = document.getElementById('input-bday-B').value.trim();
+  tempFormData.C = document.getElementById('input-gender-C').value.trim();
+  tempFormData.D = document.getElementById('input-school-D').value.trim();
+  document.getElementById('card-name-A').textContent = tempFormData.A;
+  document.getElementById('card-gender-C').textContent = tempFormData.C;
+  document.getElementById('card-bday-B').textContent = tempFormData.B;
+  document.getElementById('card-school-D').textContent = tempFormData.D;
+  document.getElementById('card-regdate-E').textContent = tempFormData.E;
+  const cardImg = document.getElementById('card-avatar-img');
+  cardImg.src = tempFormData.avatar;
+  cardImg.style.transform = `scale(${tempFormData.zoom})`;
+  document.getElementById('student-info-modal').style.display = 'none';
+  document.getElementById('student-id-modal').style.display = 'flex';
+  const currentUser = localStorage.getItem('studyApp_user');
+  if (currentUser) {
+    localStorage.setItem('student_profile_' + currentUser, 'true');
+  }
+}
+
+let pressTimer = null;
+let pressStartTime = 0;
+let isCardStamped = false;
+const PRESS_DURATION = 5000;
+const CIRCLE_CIRCUMFERENCE = 138.23;
+
+function isIdModalVisible() {
+  const modal = document.getElementById('student-id-modal');
+  return modal && modal.style.display !== 'none';
+}
+
+function startLongPress() {
+  if (!isIdModalVisible()) return;
+  if (isCardStamped) {
+    closeIdCard();
+    return;
+  }
+  if (pressTimer) return;
+  const promptTextEl = document.getElementById('long-press-prompt');
+  const progressBoxEl = document.getElementById('long-press-progress');
+  const progressCircleEl = document.getElementById('progress-ring-circle');
+  const progressSecEl = document.getElementById('progress-seconds-text');
+  if (promptTextEl) promptTextEl.style.display = 'none';
+  if (progressBoxEl) progressBoxEl.style.display = 'flex';
+  pressStartTime = Date.now();
+  pressTimer = setInterval(function() {
     const elapsed = Date.now() - pressStartTime;
     const progress = Math.min(elapsed / PRESS_DURATION, 1);
-
     if (progressCircleEl) {
       progressCircleEl.style.strokeDashoffset = CIRCLE_CIRCUMFERENCE * (1 - progress);
     }
@@ -920,7 +1080,6 @@ function startLongPress() {
       const remainSec = Math.ceil((PRESS_DURATION - elapsed) / 1000);
       progressSecEl.textContent = remainSec > 0 ? remainSec : 0;
     }
-
     if (progress >= 1) {
       clearInterval(pressTimer);
       pressTimer = null;
@@ -935,11 +1094,9 @@ function cancelLongPress() {
     clearInterval(pressTimer);
     pressTimer = null;
   }
-
   const promptTextEl = document.getElementById('long-press-prompt');
   const progressBoxEl = document.getElementById('long-press-progress');
   const progressCircleEl = document.getElementById('progress-ring-circle');
-
   if (progressBoxEl) progressBoxEl.style.display = 'none';
   if (progressCircleEl) progressCircleEl.style.strokeDashoffset = CIRCLE_CIRCUMFERENCE;
   if (promptTextEl) promptTextEl.style.display = 'block';
@@ -950,7 +1107,6 @@ function completeStampRegistration() {
   const progressBoxEl = document.getElementById('long-press-progress');
   const stampImgEl = document.getElementById('id-stamp-img');
   const promptTextEl = document.getElementById('long-press-prompt');
-
   if (progressBoxEl) progressBoxEl.style.display = 'none';
   if (stampImgEl) stampImgEl.style.display = 'block';
   if (promptTextEl) {
