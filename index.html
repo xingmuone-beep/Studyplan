@@ -1,168 +1,3 @@
-<!DOCTYPE html>
-<html lang="zh-TW">
-    <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>專注讀書計畫 - 登入</title>
-  <style>
-    /* 1. 顏色系統公式 (60-30-10 護眼配色) */
-    :root {
-      --bg-60: #F4F5F0;       /* 60% 米白紙張背景 */
-      --card-30: #FFFFFF;     /* 30% 純白卡片 */
-      --accent-10: #4A7C59;   /* 10% 專注森林綠 */
-      --accent-hover: #3A6346;
-      --text-main: #2C332E;
-      --text-sub: #6C7570;
-      --border-color: #DCE0DC;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-
-    /* 2. 置中排版公式 (Flexbox 垂直水平置中) */
-    body {
-      background-color: var(--bg-60);
-      color: var(--text-main);
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 16px; /* 8pt 網格間距 */
-    }
-
-    /* 3. 登入卡片與同心圓角公式 */
-    .login-card {
-      background: var(--card-30);
-      width: 100%;
-      max-width: 400px;
-      padding: 32px 24px; /* 上下 32px, 左右 24px */
-      border-radius: 24px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
-    }
-
-    .header {
-      text-align: center;
-      margin-bottom: 24px;
-    }
-
-    /* 模組化字級公式: 基準 16px * 1.5 = 24px */
-    .header h1 {
-      font-size: 24px;
-      margin-bottom: 8px;
-      color: var(--accent-10);
-    }
-
-    .header p {
-      font-size: 14px;
-      color: var(--text-sub);
-    }
-
-    /* 表單元件間距 */
-    .input-group {
-      margin-bottom: 16px;
-      position: relative;
-    }
-
-    .input-group label {
-      display: block;
-      font-size: 14px;
-      font-weight: 600;
-      margin-bottom: 8px;
-    }
-
-    /* 手機觸控高度公式: 48px + 字體 16px 防自動縮放 */
-    .input-group input {
-      width: 100%;
-      height: 48px;
-      padding: 0 16px;
-      font-size: 16px;
-      border: 1.5px solid var(--border-color);
-      border-radius: 12px;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-
-    .input-group input:focus {
-      border-color: var(--accent-10);
-    }
-
-    /* 顯示/隱藏密碼按鈕 */
-    .toggle-pwd {
-      position: absolute;
-      right: 16px;
-      top: 38px;
-      background: none;
-      border: none;
-      color: var(--text-sub);
-      font-size: 14px;
-      cursor: pointer;
-    }
-
-    /* 10% 強調色主按鈕 */
-    .btn-primary {
-      width: 100%;
-      height: 48px;
-      background-color: var(--accent-10);
-      color: white;
-      font-size: 16px;
-      font-weight: bold;
-      border: none;
-      border-radius: 12px;
-      cursor: pointer;
-      margin-top: 8px;
-      transition: background 0.2s;
-    }
-
-    .btn-primary:active {
-      background-color: var(--accent-hover);
-      transform: scale(0.98); /* 點擊微縮小回饋感 */
-    }
-
-    .switch-mode {
-      text-align: center;
-      margin-top: 24px;
-      font-size: 14px;
-      color: var(--text-sub);
-    }
-
-    .switch-mode span {
-      color: var(--accent-10);
-      font-weight: bold;
-      cursor: pointer;
-      text-decoration: underline;
-    }
-    /* 登入後的簡易歡迎畫面 (模擬跳轉) */
-    .hidden {
-      display: none;
-    }
-  </style>
-</head>
-<body>
-      <script type="module">
-   <body>
-  <div class="login-card" id="login-view">
-    <div class="header"><h1>📚 專注讀書計畫</h1></div>
-    <button type="button" class="btn-primary" id="google-btn" style="background:#fff;color:#333;border:1px solid #ccc;margin-bottom:12px;">🔵 Google 帳號登入</button>
-    <form id="email-form">
-      <div class="input-group"><input type="email" id="email-input" placeholder="Email" required></div>
-      <div class="input-group"><input type="password" id="pwd-input" placeholder="密碼(6碼以上)" minlength="6" required></div>
-      <button type="submit" class="btn-primary" id="submit-btn">Email 登入</button>
-    </form>
-    <div class="switch-mode"><span id="toggle-link">切換為 Email 註冊</span></div>
-  </div>
-  <div class="login-card hidden" id="dashboard-view">
-    <h2 id="user-greeting" style="margin-bottom:12px;"></h2>
-    <div id="timer-display" style="font-size:32px;font-weight:bold;text-align:center;margin:12px 0;">00:00:00</div>
-    <div style="background:#eee;height:10px;border-radius:5px;margin-bottom:12px;"><div id="progress-bar" style="background:#4A7C59;height:100%;width:0%;"></div></div>
-    <button type="button" class="btn-primary" id="timer-btn">▶ 開始計時</button>
-    <textarea id="cloud-note" placeholder="雲端筆記..." style="width:100%;height:80px;margin:12px 0;padding:8px;font-size:16px;"></textarea>
-    <button type="button" class="btn-primary" id="save-btn">☁️ 儲存到雲端</button>
-    <button type="button" class="btn-primary" id="logout-btn" style="background:#888;margin-top:8px;">登出</button>
-  </div>
   <script type="module">
     import { initializeApp } from "https://gstatic.com";
     import { getAuth, GoogleAuthProvider, signInWithPopup, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://gstatic.com";
@@ -170,25 +5,17 @@
     const app = initializeApp({ apiKey: "AIzaSyA9tm3LQ5gCU0bCuTOo7aiFViAL_bDdSMc", authDomain: "https://firebaseapp.com", projectId: "study-plan-40fe4", appId: "1:987342681729:web:8990bf923c3f4d92b7bf80" });
     const auth = getAuth(app), db = getFirestore(app, "study");
     let uid = null, sec = 0, timer = null, isReg = false;
-    const updateUI = () => {
-      document.getElementById('timer-display').innerText = new Date(sec * 1000).toISOString().slice(11, 19);
-      document.getElementById('progress-bar').style.width = Math.min(100, (sec / 3600) * 100) + "%";
-    };
+    const updateUI = () => { document.getElementById('timer-display').innerText = new Date(sec * 1000).toISOString().slice(11, 19); document.getElementById('progress-bar').style.width = Math.min(100, (sec / 3600) * 100) + "%"; };
     onAuthStateChanged(auth, async (u) => {
       document.getElementById('login-view').classList.toggle('hidden', !!u);
       document.getElementById('dashboard-view').classList.toggle('hidden', !u);
-      if (u) {
-        uid = u.uid;
-        document.getElementById('user-greeting').innerText = "你好，" + (u.displayName || u.email.split('@')[0]);
-        const snap = await getDoc(doc(db, "users", uid, "data", "study"));
-        if (snap.exists()) { sec = snap.data().sec || 0; document.getElementById('cloud-note').value = snap.data().note || ""; updateUI(); }
-      }
+      if (u) { uid = u.uid; document.getElementById('user-greeting').innerText = "你好，" + (u.displayName || u.email.split('@')[0]); const snap = await getDoc(doc(db, "users", uid, "data", "study")); if (snap.exists()) { sec = snap.data().sec || 0; document.getElementById('cloud-note').value = snap.data().note || ""; updateUI(); } }
     });
     document.getElementById('google-btn').onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => alert(e.message));
-    document.getElementById('toggle-link').onclick = () => { isReg = !isReg; document.getElementById('submit-btn').innerText = isReg ? 'Email 註冊' : 'Email 登入'; };
+    document.getElementById('toggle-link').onclick = () => { isReg = !isReg; document.getElementById('submit-btn').innerText = isReg ? '註冊並開始' : '開始今日讀書'; };
     document.getElementById('email-form').onsubmit = (e) => { e.preventDefault(); const em = document.getElementById('email-input').value, pw = document.getElementById('pwd-input').value; (isReg ? createUserWithEmailAndPassword(auth, em, pw) : signInWithEmailAndPassword(auth, em, pw)).catch(err => alert(err.message)); };
     document.getElementById('timer-btn').onclick = (e) => { if (timer) { clearInterval(timer); timer = null; e.target.innerText = "▶ 繼續計時"; } else { timer = setInterval(() => { sec++; updateUI(); }, 1000); e.target.innerText = "⏸ 暫停計時"; } };
-    document.getElementById('save-btn').onclick = async (e) => { await setDoc(doc(db, "users", uid, "data", "study"), { sec, note: document.getElementById('cloud-note').value }); e.target.innerText = "✅ 已同步！"; setTimeout(() => e.target.innerText = "☁️ 儲存到雲端", 2000); };
+    document.getElementById('save-btn').onclick = async (e) => { await setDoc(doc(db, "users", uid, "data", "study"), { sec, note: document.getElementById('cloud-note').value }); e.target.innerText = "✅ 已同步到雲端！"; setTimeout(() => e.target.innerText = "☁️ 儲存到個人雲端", 2000); };
     document.getElementById('logout-btn').onclick = () => signOut(auth);
   </script>
 </body>
