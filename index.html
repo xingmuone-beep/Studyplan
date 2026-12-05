@@ -1,135 +1,124 @@
-
 <!DOCTYPE html>
 <html lang="zh-TW">
-    <head>
+<head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>專注讀書計畫 - 登入</title>
   <style>
-    /* 1. 顏色系統公式 (60-30-10 護眼配色) */
     :root {
-      --bg-60: #F4F5F0;       /* 60% 米白紙張背景 */
-      --card-30: #FFFFFF;     /* 30% 純白卡片 */
-      --accent-10: #4A7C59;   /* 10% 專注森林綠 */
-      --accent-hover: #3A6346;
-      --text-main: #2C332E;
-      --text-sub: #6C7570;
-      --border-color: #DCE0DC;
+      --bg-color: #f4f7f5;
+      --card-bg: #ffffff;
+      --accent-10: #2e7d32;
+      --accent-hover: #1b5e20;
+      --text-main: #222222;
+      --text-sub: #666666;
     }
-
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
     }
-
-    /* 2. 置中排版公式 (Flexbox 垂直水平置中) */
     body {
-      background-color: var(--bg-60);
+      background-color: var(--bg-color);
       color: var(--text-main);
       min-height: 100vh;
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: 16px; /* 8pt 網格間距 */
+      padding: 20px;
+    }
+    .hidden {
+      display: none !important;
     }
 
-    /* 3. 登入卡片與同心圓角公式 */
+    /* 登入 / 歡迎卡片 */
     .login-card {
-      background: var(--card-30);
+      background: var(--card-bg);
       width: 100%;
       max-width: 400px;
-      padding: 32px 24px; /* 上下 32px, 左右 24px */
-      border-radius: 24px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+      padding: 32px 28px;
+      border-radius: 16px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
     }
-
     .header {
       text-align: center;
       margin-bottom: 24px;
     }
-
-    /* 模組化字級公式: 基準 16px * 1.5 = 24px */
     .header h1 {
-      font-size: 24px;
+      font-size: 22px;
+      color: var(--text-main);
       margin-bottom: 8px;
-      color: var(--accent-10);
     }
-
     .header p {
-      font-size: 14px;
-      color: var(--text-sub);
+      font-size: 16px;
+      color: var(--accent-10);
+      font-weight: bold;
     }
-
-    /* 表單元件間距 */
     .input-group {
       margin-bottom: 16px;
       position: relative;
     }
-
     .input-group label {
       display: block;
       font-size: 14px;
-      font-weight: 600;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
+      color: var(--text-main);
     }
-
-    /* 手機觸控高度公式: 48px + 字體 16px 防自動縮放 */
     .input-group input {
       width: 100%;
-      height: 48px;
-      padding: 0 16px;
-      font-size: 16px;
-      border: 1.5px solid var(--border-color);
-      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 15px;
+      border: 1px solid #cccccc;
+      border-radius: 8px;
       outline: none;
-      transition: border-color 0.2s;
     }
-
     .input-group input:focus {
       border-color: var(--accent-10);
     }
-
-    /* 顯示/隱藏密碼按鈕 */
     .toggle-pwd {
       position: absolute;
-      right: 16px;
-      top: 38px;
-      background: none;
+      right: 10px;
+      bottom: 8px;
+      background: #eeeeee;
       border: none;
-      color: var(--text-sub);
-      font-size: 14px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 13px;
       cursor: pointer;
     }
-
-    /* 10% 強調色主按鈕 */
     .btn-primary {
       width: 100%;
-      height: 48px;
+      padding: 12px;
       background-color: var(--accent-10);
-      color: white;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
       font-size: 16px;
       font-weight: bold;
-      border: none;
-      border-radius: 12px;
       cursor: pointer;
       margin-top: 8px;
-      transition: background 0.2s;
     }
-
-    .btn-primary:active {
+    .btn-primary:hover {
       background-color: var(--accent-hover);
-      transform: scale(0.98); /* 點擊微縮小回饋感 */
     }
-
+    .btn-secondary {
+      width: 100%;
+      padding: 10px;
+      background-color: #e0e0e0;
+      color: #333333;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
     .switch-mode {
       text-align: center;
-      margin-top: 24px;
+      margin-top: 18px;
       font-size: 14px;
       color: var(--text-sub);
     }
-
     .switch-mode span {
       color: var(--accent-10);
       font-weight: bold;
@@ -137,20 +126,241 @@
       text-decoration: underline;
     }
 
-    /* 登入後的簡易歡迎畫面 (模擬跳轉) */
-    .hidden {
+    /* ==================== 浮框系統（不可隨意關閉的置中視窗） ==================== */
+    .modal-overlay {
       display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.68);
+      z-index: 9999;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+    .modal-overlay.active {
+      display: flex;
+    }
+    .modal-box {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 24px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    }
+    /* 最上方：學生資料輸入 (20px, 綠色) */
+    .modal-title-green {
+      font-size: 20px;
+      font-weight: bold;
+      color: #2e7d32;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .profile-form-body {
+      display: flex;
+      gap: 18px;
+      align-items: flex-start;
+    }
+    /* 左邊頭像圓框，初始寫「編輯頭像」(15px, 黑色) */
+    .avatar-trigger {
+      width: 105px;
+      height: 105px;
+      border-radius: 50%;
+      border: 2px dashed #888888;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      overflow: hidden;
+      background: #fafafa;
+    }
+    .avatar-trigger span {
+      font-size: 15px;
+      color: #000000;
+      text-align: center;
+    }
+    .avatar-trigger img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .profile-inputs {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .profile-inputs label {
+      display: block;
+      font-size: 15px;
+      color: #000000;
+      margin-bottom: 4px;
+    }
+    .profile-inputs input {
+      width: 100%;
+      padding: 8px 10px;
+      font-size: 15px;
+      color: #000000;
+      border: 1px solid #cccccc;
+      border-radius: 8px;
+    }
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 20px;
+    }
+    /* 右下角確認按鍵：預設灰色，完成變綠色 */
+    .btn-confirm {
+      padding: 8px 22px;
+      font-size: 15px;
+      color: #ffffff;
+      background-color: #9e9e9e;
+      border: none;
+      border-radius: 8px;
+      cursor: not-allowed;
+      transition: background-color 0.2s;
+    }
+    .btn-confirm.ready {
+      background-color: #2e7d32;
+      cursor: pointer;
+    }
+
+    /* 浮框 2：頭像選擇與調整大小 */
+    .avatar-preview-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .avatar-preview-circle {
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      border: 3px solid #2e7d32;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #f0f0f0;
+      cursor: pointer;
+    }
+    .avatar-preview-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.15s ease;
+    }
+    .zoom-control {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: #000000;
+    }
+    .avatar-choices {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 10px;
+    }
+    .choice-circle {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 2px solid #cccccc;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #fafafa;
+      font-size: 13px;
+      color: #000000;
+      text-align: center;
+      padding: 4px;
+    }
+    .choice-circle.selected {
+      border-color: #2e7d32;
+      border-width: 3px;
+    }
+    .choice-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* 浮框 3：台灣身分證比例學生證 (85.6 : 54) */
+    .student-id-card {
+      width: 100%;
+      max-width: 440px;
+      aspect-ratio: 85.6 / 54;
+      background: linear-gradient(135deg, #f5fbf7 0%, #e1f2e7 100%);
+      border: 2px solid #2e7d32;
+      border-radius: 14px;
+      padding: 16px 20px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.3);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .id-card-header {
+      text-align: center;
+      font-size: 18px;
+      font-weight: bold;
+      color: #1b5e20;
+      border-bottom: 1px solid #a5d6a7;
+      padding-bottom: 6px;
+    }
+    .id-card-body {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex: 1;
+      padding-top: 6px;
+    }
+    .id-card-avatar {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      border: 2px solid #2e7d32;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: #ffffff;
+    }
+    .id-card-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .id-card-info {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 15px;
+      color: #000000;
+      text-align: left;
+    }
+    .id-card-close-btn {
+      align-self: flex-end;
+      background: #2e7d32;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 5px 14px;
+      font-size: 13px;
+      cursor: pointer;
     }
   </style>
 </head>
 <body>
 
-  <!-- 登入 / 註冊區塊 -->
+  <!-- 1. 登入 / 註冊區塊 -->
   <div class="login-card" id="auth-box">
     <div class="header">
-      <h1 id="form-title"> 🚪| 進入讀書空間 </h1>
-<p id="auth-subtitle">登入</p>   <!-- ⬅️ 找到原本寫「登入」的這行，加上 id="auth-subtitle" -->
-
+      <h1 id="form-title">🚪 | 進入讀書空間</h1>
+      <p id="auth-subtitle">登入</p>
     </div>
 
     <form id="auth-form">
@@ -161,7 +371,7 @@
 
       <div class="input-group">
         <label for="password">密碼</label>
-        <input type="password" id="password" placeholder="請輸入密碼 " minlength="4" required>
+        <input type="password" id="password" placeholder="請輸入密碼" minlength="4" required>
         <button type="button" class="toggle-pwd" onclick="togglePassword()">顯示</button>
       </div>
 
@@ -173,172 +383,26 @@
     </div>
   </div>
 
-  <!-- 登入成功後的畫面預覽 -->
+  <!-- 2. 登入成功後的畫面 -->
   <div class="login-card hidden" id="dashboard-box" style="text-align: center;">
     <h1 style="color: var(--accent-10); margin-bottom: 16px;">🎉 歡迎回來！</h1>
     <p id="welcome-user" style="font-size: 18px; margin-bottom: 24px;"></p>
-    <p style="color: var(--text-sub); font-size: 14px; margin-bottom: 24px;">
-      開始
-      </p>
-    <button class="btn-primary" style="background-color: #888;" onclick="logout()">登出帳號</button>
+    <button type="button" class="btn-primary" onclick="alert('準備進入讀書計時器！')">開始</button>
+    <button type="button" class="btn-secondary" onclick="logout()">登出帳號</button>
   </div>
 
-  <script>
-    let isRegisterMode = false;
-
-    // 1. 網頁載入時檢查是否已經登入過 (LocalStorage 記憶公式)
-    window.onload = function() {
-      const savedUser = localStorage.getItem('studyApp_user');
-      if (savedUser) {
-        showDashboard(savedUser);
-      }
-    };
-
-    // 2. 切換「登入」與「註冊」文字
-    function toggleMode() {
-      isRegisterMode = !isRegisterMode;
-      document.getElementById('form-title').innerText = isRegisterMode ? '🌱 | 建立讀書帳號' : '🚪| 進入讀書空間';
-      
-document.getElementById('auth-subtitle').innerText =document.querySelector('h1').innerText.includes('建立') ? '註冊' : '登入';
-
-
- 
-  document.getElementById('submit-btn').innerText = isRegisterMode ? '註冊並開始' : '開始今日讀書';
-      document.getElementById('switch-text').innerHTML = isRegisterMode 
-        ? '已有帳號了: <span onclick="toggleMode()">返回登入</span>' 
-        : '尚未有帳號: <span onclick="toggleMode()">建立新帳號</span>';
-    }
-
-    // 3. 密碼顯示 / 隱藏切換
-    function togglePassword() {
-      const pwdInput = document.getElementById('password');
-      const toggleBtn = document.querySelector('.toggle-pwd');
-      if (pwdInput.type === 'password') {
-        pwdInput.type = 'text';
-        toggleBtn.innerText = '隱藏';
-      } else {
-        pwdInput.type = 'password';
-        toggleBtn.innerText = '顯示';
-      }
-    }
-
-    // 4. 處理表單送出與本機存檔
-    document.getElementById('auth-form').addEventListener('submit', function(e) {
-      e.preventDefault(); // 防止網頁重新整理
-      const username = document.getElementById('username').value.trim();
-      const password = document.getElementById('password').value;
-
-      if (username && password.length >= 4) {
-        // 將帳號存入手機瀏覽器記憶空間
-        localStorage.setItem('studyApp_user', username);
-        showDashboard(username);
-      }
-    });
-
-    // 5. 切換畫面函數
-    function showDashboard(username) {
-      document.getElementById('auth-box').classList.add('hidden');
-      document.getElementById('dashboard-box').classList.remove('hidden');
-      document.getElementById('welcome-user').innerText = `你好，${username}`;
-    }
-
-    function logout() {
-      localStorage.removeItem('studyApp_user');
-      document.getElementById('dashboard-box').classList.add('hidden');
-      document.getElementById('auth-box').classList.remove('hidden');
-      document.getElementById('auth-form').reset();
-    }
-  </script>
-<script>
-  // 從瀏覽器讀取已註冊的所有帳號資料（格式：{ "帳號": { password: "密碼", profileCompleted: false } }）
-  function getUsersDB() {
-    return JSON.parse(localStorage.getItem("studyAppUsers") || "{}");
-  }
-
-  function saveUsersDB(db) {
-    localStorage.setItem("studyAppUsers", JSON.stringify(db));
-  }
-
-  // 記錄目前登入的是哪一個帳號
-  let currentLoggedInAccount = "";
-
-  // ==================== 1. 註冊新帳號驗證 ====================
-  function handleRegister(accountInput, passwordInput) {
-    const acc = accountInput.trim();
-    const pwd = passwordInput.trim();
-    const users = getUsersDB();
-
-    if (!acc || !pwd) {
-      alert("請輸入完整的帳號與密碼！");
-      return false;
-    }
-    if (pwd.length < 4) {
-      alert("密碼長度至少需要 4 個字元！");
-      return false;
-    }
-    if (users[acc]) {
-      alert("此帳號已經註冊過了，請直接登入或換一個帳號！");
-      return false;
-    }
-
-    // 儲存新帳號
-    users[acc] = {
-      password: pwd,
-      profileCompleted: false,
-      studentData: null
-    };
-    saveUsersDB(users);
-
-    currentLoggedInAccount = acc;
-    alert("註冊成功！請先填寫學生資料。");
-
-    // 切換到歡迎畫面並強制跳出「學生資料輸入」浮框
-    enterWelcomeScreen(acc);
-    return true;
-  }
-
-  // ==================== 2. 登入驗證 ====================
-  function handleLogin(accountInput, passwordInput) {
-    const acc = accountInput.trim();
-    const pwd = passwordInput.trim();
-    const users = getUsersDB();
-
-    if (!acc || !pwd) {
-      alert("請輸入帳號與密碼！");
-      return false;
-    }
-    if (!users[acc]) {
-      alert("找不到此帳號，請先點擊「點此建立新帳號」進行註冊！");
-      return false;
-    }
-    if (users[acc].password !== pwd) {
-      alert("密碼錯誤，請重新輸入！");
-      return false;
-    }
-
-    // 驗證通過！
-    currentLoggedInAccount = acc;
-    enterWelcomeScreen(acc);
-    return true;
-  }
-
-  // ==================== 3. 登入/註冊成功後的畫面與浮框控制 ====================
-  function enterWelcomeScreen(acc) {
-    const users = getUsersDB();
-
-    // 【請保留你原本切換畫面的程式碼，例如隱藏登入區、顯示「🎉 歡迎回來！」】
-    // document.getElementById("loginSection").style.display = "none";
-    // document.getElementById("welcomeSection").style.display = "block";
-
-    // 檢查此帳號是否為首次登入（尚未完成學生資料輸入）
-    if (!users[acc].profileCompleted) {
-      if (!studentData.E) {
-        studentData.E = getTodayFormatted();
-      }
-      document.getElementById("modalProfileInput").classList.add("active");
-    }
-  }
-</script>
-
-</body>
-</html>
+  <!-- 3. 浮框一：學生資料輸入 -->
+  <div id="modalProfileInput" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-title-green">學生資料輸入</div>
+      <div class="profile-form-body">
+        <div id="btnOpenAvatarModal" class="avatar-trigger">
+          <span id="avatarPlaceholderText">編輯頭像</span>
+          <img id="profileAvatarPreview" src="" alt="頭像" style="display:none;">
+        </div>
+        <div class="profile-inputs">
+          <div>
+            <input type="text" id="inputNameA" placeholder="輸入名稱">
+          </div>
+          <div>
+            <label for="inputBirthB">出生年(西元)/月/日</label>
