@@ -249,407 +249,96 @@ document.getElementById('auth-subtitle').innerText =document.querySelector('h1')
       document.getElementById('auth-form').reset();
     }
   </script>
-<!-- ==================== 學生資料與學生證浮框系統 ==================== -->
-<style>
-  /* 全螢幕半透明遮罩（點擊背景無法關閉） */
-  .modal-overlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.65);
-    z-index: 9999;
-    justify-content: center;
-    align-items: center;
-    font-family: "Microsoft JhengHei", sans-serif;
-  }
-  .modal-overlay.active {
-    display: flex;
-  }
-
-  /* 通用置中浮框 */
-  .modal-box {
-    background: #ffffff;
-    border-radius: 16px;
-    padding: 24px 28px;
-    width: 90%;
-    max-width: 480px;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
-    position: relative;
-    box-sizing: border-box;
-  }
-
-  /* 標題：學生資料輸入 (20px, 綠色) */
-  .modal-title-green {
-    font-size: 20px;
-    font-weight: bold;
-    color: #2e7d32;
-    text-align: center;
-    margin: 0 0 20px 0;
-  }
-
-  /* 浮框一：左右排版 */
-  .profile-form-body {
-    display: flex;
-    gap: 20px;
-    align-items: flex-start;
-  }
-
-  /* 左側頭像圓框 */
-  .avatar-trigger {
-    width: 110px;
-    height: 110px;
-    border-radius: 50%;
-    border: 2px dashed #888;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    cursor: pointer;
-    flex-shrink: 0;
-    overflow: hidden;
-    background: #fafafa;
-    position: relative;
-  }
-  .avatar-trigger span {
-    font-size: 15px;
-    color: #000000;
-    font-weight: 500;
-    text-align: center;
-  }
-  .avatar-trigger img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  /* 右側輸入欄位區 */
-  .profile-inputs {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-  .input-group label {
-    display: block;
-    font-size: 15px;
-    color: #000000;
-    margin-bottom: 4px;
-  }
-  .input-group input {
-    width: 100%;
-    padding: 8px 10px;
-    font-size: 15px;
-    color: #000000;
-    border: 1px solid #ccc;
-    border-radius: 8px;
-    box-sizing: border-box;
-  }
-
-  /* 右下角確認按鍵（預設灰色，完成變綠色） */
-  .modal-footer {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 20px;
-  }
-  .btn-confirm {
-    padding: 8px 22px;
-    font-size: 15px;
-    color: #ffffff;
-    background-color: #9e9e9e;
-    border: none;
-    border-radius: 8px;
-    cursor: not-allowed;
-    transition: background-color 0.2s;
-  }
-  .btn-confirm.ready {
-    background-color: #2e7d32;
-    cursor: pointer;
-  }
-
-  /* 浮框二：選擇頭像與調整大小 */
-  .avatar-preview-wrap {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    margin-bottom: 16px;
-  }
-  .avatar-preview-circle {
-    width: 130px;
-    height: 130px;
-    border-radius: 50%;
-    border: 3px solid #2e7d32;
-    overflow: hidden;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background: #f0f0f0;
-    cursor: pointer;
-    position: relative;
-  }
-  .avatar-preview-circle img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 0.15s ease;
-  }
-  .zoom-control {
-    margin-top: 10px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 14px;
-    color: #333;
-  }
-  .avatar-choices {
-    display: flex;
-    justify-content: center;
-    gap: 18px;
-    margin-top: 10px;
-  }
-  .choice-circle {
-    width: 72px;
-    height: 72px;
-    border-radius: 50%;
-    border: 2px solid #ccc;
-    overflow: hidden;
-    cursor: pointer;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background: #fafafa;
-    font-size: 13px;
-    color: #000;
-    text-align: center;
-    padding: 4px;
-    box-sizing: border-box;
-  }
-  .choice-circle.selected {
-    border-color: #2e7d32;
-    border-width: 3px;
-  }
-  .choice-circle img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  /* 浮框三：台灣身分證比例學生證 (85.6mm x 54mm -> 1.585 : 1) */
-  .student-id-card {
-    width: 92%;
-    max-width: 440px;
-    aspect-ratio: 85.6 / 54;
-    background: linear-gradient(135deg, #f5fbf7 0%, #e1f2e7 100%);
-    border: 2px solid #2e7d32;
-    border-radius: 14px;
-    padding: 18px 22px;
-    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.3);
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    position: relative;
-  }
-  .id-card-header {
-    text-align: center;
-    font-size: 19px;
-    font-weight: bold;
-    color: #1b5e20;
-    letter-spacing: 1px;
-    border-bottom: 1px solid #a5d6a7;
-    padding-bottom: 8px;
-  }
-  .id-card-body {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-    flex: 1;
-    padding-top: 8px;
-  }
-  .id-card-avatar {
-    width: 105px;
-    height: 105px;
-    border-radius: 50%;
-    border: 2px solid #2e7d32;
-    overflow: hidden;
-    flex-shrink: 0;
-    background: #fff;
-  }
-  .id-card-avatar img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  .id-card-info {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    font-size: 15px;
-    color: #000000;
-    text-align: left; /* 確保「名稱、生日、性別、註冊日期」左邊第一個字完全對齊 */
-  }
-  .id-card-close-btn {
-    align-self: flex-end;
-    background: #2e7d32;
-    color: #fff;
-    border: none;
-    border-radius: 6px;
-    padding: 5px 14px;
-    font-size: 13px;
-    cursor: pointer;
-  }
-</style>
-
-<!-- 浮框 1：學生資料輸入 -->
-<div id="modalProfileInput" class="modal-overlay">
-  <div class="modal-box">
-    <div class="modal-title-green">學生資料輸入</div>
-    <div class="profile-form-body">
-      <!-- 左側頭像 -->
-      <div id="btnOpenAvatarModal" class="avatar-trigger" title="點擊編輯頭像">
-        <span id="avatarPlaceholderText">編輯頭像</span>
-        <img id="profileAvatarPreview" src="" alt="頭像" style="display:none;">
-      </div>
-
-      <!-- 右側欄位 A, B, C, D -->
-      <div class="profile-inputs">
-        <div class="input-group">
-          <input type="text" id="inputNameA" placeholder="輸入名稱" inputmode="text">
-        </div>
-        <div class="input-group">
-          <label for="inputBirthB">出生年(西元)/月/日</label>
-          <input type="text" id="inputBirthB" placeholder="YYYY/MM/DD" maxlength="10" inputmode="numeric">
-        </div>
-        <div class="input-group">
-          <label for="inputGenderC">性別</label>
-          <input type="text" id="inputGenderC" placeholder="請輸入性別" inputmode="text">
-        </div>
-        <div class="input-group">
-          <label for="inputSchoolD">學校名稱</label>
-          <input type="text" id="inputSchoolD" value="舒日天晴學院" inputmode="text">
-        </div>
-      </div>
-    </div>
-    <div class="modal-footer">
-      <button id="btnConfirmProfile" class="btn-confirm" disabled>確認</button>
-    </div>
-  </div>
-</div>
-
-<!-- 浮框 2：選擇與調整頭像 -->
-<div id="modalAvatarSelect" class="modal-overlay">
-  <div class="modal-box">
-    <div class="modal-title-green">選擇頭像</div>
-    <div class="avatar-preview-wrap">
-      <!-- 最中間上面圓形頭像（點擊可循環放大或拖曳滑桿調整大小） -->
-      <div id="avatarAdjustCircle" class="avatar-preview-circle" title="點擊切換縮放大小">
-        <img id="adjustPreviewImg" src="" alt="預覽頭像" style="display:none;">
-      </div>
-      <div class="zoom-control">
-        <span>調整大小：</span>
-        <input type="range" id="avatarZoomRange" min="1" max="2.5" step="0.05" value="1">
-      </div>
-    </div>
-
-    <!-- 下面三個圓框 -->
-    <div class="avatar-choices">
-      <!-- 基礎樣式 1（男孩圖） -->
-      <div class="choice-circle" id="choicePreset1" data-src="boy.png">
-        <img src="boy.png" alt="基礎樣式1">
-      </div>
-      <!-- 基礎樣式 2（女孩圖） -->
-      <div class="choice-circle" id="choicePreset2" data-src="girl.png">
-        <img src="girl.png" alt="基礎樣式2">
-      </div>
-      <!-- 第三個：進入本機相簿 -->
-      <div class="choice-circle" id="choiceLocalAlbum">
-        從相簿選擇
-      </div>
-      <input type="file" id="localImageInput" accept="image/*" style="display:none;">
-    </div>
-
-    <div class="modal-footer">
-      <button id="btnConfirmAvatar" class="btn-confirm" disabled>確認</button>
-    </div>
-  </div>
-</div>
-
-<!-- 浮框 3：學生證展示 -->
-<div id="modalStudentCard" class="modal-overlay">
-  <div class="student-id-card">
-    <div id="cardHeaderTitle" class="id-card-header">舒日天晴學院 的學生證</div>
-    <div class="id-card-body">
-      <div class="id-card-avatar">
-        <img id="cardAvatarImg" src="" alt="學生頭像">
-      </div>
-      <div class="id-card-info">
-        <div id="cardFieldName">名稱: </div>
-        <div id="cardFieldBirth">生日: </div>
-        <div id="cardFieldGender">性別: </div>
-        <div id="cardFieldRegDate">註冊日期: </div>
-      </div>
-    </div>
-    <button id="btnCloseStudentCard" class="id-card-close-btn">完成並開始讀書</button>
-  </div>
-</div>
-
 <script>
-  // 儲存變數 A, B, C, D, E 與頭像狀態
-  const studentData = {
-    avatarSrc: "",
-    avatarScale: 1,
-    A: "", // 名稱
-    B: "", // 出生年/月/日
-    C: "", // 性別
-    D: "舒日天晴學院", // 學校名稱
-    E: ""  // 註冊日期
-  };
-
-  // 取得今日年月日 (YYYY/MM/DD) 作為註冊日期 E
-  function getTodayFormatted() {
-    const now = new Date();
-    const y = now.getFullYear();
-    const m = String(now.getMonth() + 1).padStart(2, "0");
-    const d = String(now.getDate()).padStart(2, "0");
-    return `${y}/${m}/${d}`;
+  // 從瀏覽器讀取已註冊的所有帳號資料（格式：{ "帳號": { password: "密碼", profileCompleted: false } }）
+  function getUsersDB() {
+    return JSON.parse(localStorage.getItem("studyAppUsers") || "{}");
   }
 
-  // 對外呼叫接口：在「首次登入或註冊完成」時呼叫此函式
-  function checkFirstTimeProfile() {
-    if (!localStorage.getItem("studentProfileCompleted")) {
+  function saveUsersDB(db) {
+    localStorage.setItem("studyAppUsers", JSON.stringify(db));
+  }
+
+  // 記錄目前登入的是哪一個帳號
+  let currentLoggedInAccount = "";
+
+  // ==================== 1. 註冊新帳號驗證 ====================
+  function handleRegister(accountInput, passwordInput) {
+    const acc = accountInput.trim();
+    const pwd = passwordInput.trim();
+    const users = getUsersDB();
+
+    if (!acc || !pwd) {
+      alert("請輸入完整的帳號與密碼！");
+      return false;
+    }
+    if (pwd.length < 4) {
+      alert("密碼長度至少需要 4 個字元！");
+      return false;
+    }
+    if (users[acc]) {
+      alert("此帳號已經註冊過了，請直接登入或換一個帳號！");
+      return false;
+    }
+
+    // 儲存新帳號
+    users[acc] = {
+      password: pwd,
+      profileCompleted: false,
+      studentData: null
+    };
+    saveUsersDB(users);
+
+    currentLoggedInAccount = acc;
+    alert("註冊成功！請先填寫學生資料。");
+
+    // 切換到歡迎畫面並強制跳出「學生資料輸入」浮框
+    enterWelcomeScreen(acc);
+    return true;
+  }
+
+  // ==================== 2. 登入驗證 ====================
+  function handleLogin(accountInput, passwordInput) {
+    const acc = accountInput.trim();
+    const pwd = passwordInput.trim();
+    const users = getUsersDB();
+
+    if (!acc || !pwd) {
+      alert("請輸入帳號與密碼！");
+      return false;
+    }
+    if (!users[acc]) {
+      alert("找不到此帳號，請先點擊「點此建立新帳號」進行註冊！");
+      return false;
+    }
+    if (users[acc].password !== pwd) {
+      alert("密碼錯誤，請重新輸入！");
+      return false;
+    }
+
+    // 驗證通過！
+    currentLoggedInAccount = acc;
+    enterWelcomeScreen(acc);
+    return true;
+  }
+
+  // ==================== 3. 登入/註冊成功後的畫面與浮框控制 ====================
+  function enterWelcomeScreen(acc) {
+    const users = getUsersDB();
+
+    // 【請保留你原本切換畫面的程式碼，例如隱藏登入區、顯示「🎉 歡迎回來！」】
+    // document.getElementById("loginSection").style.display = "none";
+    // document.getElementById("welcomeSection").style.display = "block";
+
+    // 檢查此帳號是否為首次登入（尚未完成學生資料輸入）
+    if (!users[acc].profileCompleted) {
       if (!studentData.E) {
         studentData.E = getTodayFormatted();
       }
       document.getElementById("modalProfileInput").classList.add("active");
     }
   }
-
-  // 檢查浮框一所有資料是否已填寫完整
-  function validateProfileForm() {
-    const nameVal = document.getElementById("inputNameA").value.trim();
-    const birthVal = document.getElementById("inputBirthB").value.trim();
-    const genderVal = document.getElementById("inputGenderC").value.trim();
-    const schoolVal = document.getElementById("inputSchoolD").value.trim();
-
-    studentData.A = nameVal;
-    studentData.B = birthVal;
-    studentData.C = genderVal;
-    studentData.D = schoolVal;
-
-    const isComplete =
-      studentData.avatarSrc !== "" &&
-      nameVal.length > 0 &&
-      birthVal.length === 10 &&
-      genderVal.length > 0 &&
-      schoolVal.length > 0;
-
-    const btn = document.getElementById("btnConfirmProfile");
-    if (isComplete) {
-      btn.classList.add("ready");
-      btn.disabled = false;
-    } else {
-      btn.classList.remove("ready");
-      btn.disabled = true;
-    }
-  }
+</script>
 
 </body>
 </html>
