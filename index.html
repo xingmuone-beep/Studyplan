@@ -1,1257 +1,617 @@
-
 <!DOCTYPE html>
 <html lang="zh-TW">
-    <head>
+<head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>專注讀書計畫 - 登入</title>
+  <title>專注讀書計畫</title>
   <style>
-    /* 1. 顏色系統公式 (60-30-10 護眼配色) */
     :root {
-      --bg-60: #F4F5F0;       /* 60% 米白紙張背景 */
-      --card-30: #FFFFFF;     /* 30% 純白卡片 */
-      --accent-10: #4A7C59;   /* 10% 專注森林綠 */
-      --accent-hover: #3A6346;
-      --text-main: #2C332E;
-      --text-sub: #6C7570;
-      --border-color: #DCE0DC;
+      --bg: #f4f5f0;
+      --card: #ffffff;
+      --accent: #4a7c59;
+      --accent-hover: #3a6346;
+      --text: #2c332e;
+      --muted: #6c7570;
+      --border: #dce0dc;
     }
 
-    * {
-      box-sizing: border-box;
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
       margin: 0;
-      padding: 0;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
-    /* 2. 置中排版公式 (Flexbox 垂直水平置中) */
-    body {
-      background-color: var(--bg-60);
-      color: var(--text-main);
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 16px; /* 8pt 網格間距 */
-    }
-
-    /* 3. 登入卡片與同心圓角公式 */
-    .login-card {
-      background: var(--card-30);
+    .card {
       width: 100%;
-      max-width: 400px;
-      padding: 32px 24px; /* 上下 32px, 左右 24px */
+      max-width: 430px;
+      padding: 32px 24px;
       border-radius: 24px;
+      background: var(--card);
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
     }
 
-    .header {
-      text-align: center;
-      margin-bottom: 24px;
-    }
+    .header { margin-bottom: 24px; text-align: center; }
+    .header h1 { margin: 0 0 8px; color: var(--accent); font-size: 24px; }
+    .header p { margin: 0; color: var(--muted); }
 
-    /* 模組化字級公式: 基準 16px * 1.5 = 24px */
-    .header h1 {
-      font-size: 24px;
-      margin-bottom: 8px;
-      color: var(--accent-10);
-    }
-
-    .header p {
-      font-size: 14px;
-      color: var(--text-sub);
-    }
-
-    /* 表單元件間距 */
-    .input-group {
-      margin-bottom: 16px;
-      position: relative;
-    }
-
+    .input-group { margin-bottom: 16px; }
     .input-group label {
       display: block;
+      margin-bottom: 8px;
       font-size: 14px;
       font-weight: 600;
-      margin-bottom: 8px;
     }
 
-    /* 手機觸控高度公式: 48px + 字體 16px 防自動縮放 */
     .input-group input {
       width: 100%;
       height: 48px;
       padding: 0 16px;
-      font-size: 16px;
-      border: 1.5px solid var(--border-color);
+      border: 1.5px solid var(--border);
       border-radius: 12px;
+      font-size: 16px;
       outline: none;
-      transition: border-color 0.2s;
     }
 
-    .input-group input:focus {
-      border-color: var(--accent-10);
-    }
+    .input-group input:focus { border-color: var(--accent); }
 
-    /* 顯示/隱藏密碼按鈕 */
-    .toggle-pwd {
+    .password-row { position: relative; }
+    .password-row input { padding-right: 64px; }
+
+    .toggle-password {
       position: absolute;
-      right: 16px;
-      top: 38px;
-      background: none;
-      border: none;
-      color: var(--text-sub);
-      font-size: 14px;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: 0;
+      background: transparent;
+      color: var(--muted);
       cursor: pointer;
     }
 
-    /* 10% 強調色主按鈕 */
-    .btn-primary {
+    .button {
       width: 100%;
       height: 48px;
-      background-color: var(--accent-10);
-      color: white;
+      border: 0;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
       font-size: 16px;
       font-weight: bold;
-      border: none;
-      border-radius: 12px;
       cursor: pointer;
-      margin-top: 8px;
-      transition: background 0.2s;
     }
 
-    .btn-primary:active {
-      background-color: var(--accent-hover);
-      transform: scale(0.98); /* 點擊微縮小回饋感 */
-    }
+    .button:active { background: var(--accent-hover); transform: scale(0.98); }
+    .button.secondary { margin-top: 12px; background: #888; }
 
     .switch-mode {
-      text-align: center;
       margin-top: 24px;
+      text-align: center;
+      color: var(--muted);
       font-size: 14px;
-      color: var(--text-sub);
     }
 
-    .switch-mode span {
-      color: var(--accent-10);
+    .switch-mode button {
+      border: 0;
+      background: transparent;
+      color: var(--accent);
       font-weight: bold;
-      cursor: pointer;
       text-decoration: underline;
+      cursor: pointer;
     }
 
-    /* 登入後的簡易歡迎畫面 (模擬跳轉) */
-    .hidden {
-      display: none;
+    .hidden { display: none !important; }
+
+    #welcome-user { margin: 12px 0 24px; font-size: 18px; }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(0, 0, 0, 0.6);
     }
-      /* 全螢幕遮罩：限制無法點擊背景關閉，並強制上下左右置中 */
-.custom-modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background-color: rgba(0, 0, 0, 0.6);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 9999;
-}
 
-/* 浮框主體 */
-.custom-modal-box {
-  background: #ffffff;
-  width: 90%;
-  max-width: 420px;
-  padding: 24px;
-  border-radius: 16px;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.2);
-  position: relative;
-}
+    .modal-box {
+      width: 100%;
+      max-width: 430px;
+      padding: 24px;
+      border-radius: 16px;
+      background: #fff;
+    }
 
-/* 標題：20px 綠色 */
-.modal-title-green {
-  font-size: 20px;
-  color: #2e7d32;
-  text-align: center;
-  margin-top: 0;
-  margin-bottom: 20px;
-  font-weight: bold;
-}
+    .modal-title {
+      margin: 0 0 20px;
+      color: #2e7d32;
+      text-align: center;
+      font-size: 20px;
+    }
 
-/* 資料輸入左右排版 */
-.info-form-layout {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
+    .profile-layout {
+      display: grid;
+      grid-template-columns: 100px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
 
-/* 初始頭像圓框：15px 黑色文字 */
-.avatar-upload-circle {
-  width: 100px;
-  height: 100px;
-  border-radius: 50%;
-  border: 2px dashed #666;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  cursor: pointer;
-  overflow: hidden;
-  flex-shrink: 0;
-  background-color: #f9f9f9;
-}
+    .avatar-preview {
+      width: 100px;
+      height: 100px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border: 2px dashed #666;
+      border-radius: 50%;
+      background: #f9f9f9;
+      cursor: pointer;
+    }
 
-.avatar-upload-circle span {
-  font-size: 15px;
-  color: #000000;
-}
+    .avatar-preview img { width: 100%; height: 100%; object-fit: cover; }
 
-.avatar-upload-circle img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
+    .profile-fields { display: grid; gap: 10px; }
+    .profile-fields input {
+      width: 100%;
+      height: 42px;
+      padding: 8px 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 15px;
+    }
 
-/* 右側輸入框：15px 黑色 */
-.info-inputs-group {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 20px;
+    }
 
-.info-inputs-group input {
-  width: 100%;
-  padding: 8px 10px;
-  font-size: 15px;
-  color: #000000;
-  border: 1px solid #ccc;
-  border-radius: 8px;
-  box-sizing: border-box;
-}
+    .confirm {
+      padding: 8px 20px;
+      border: 0;
+      border-radius: 8px;
+      background: #9e9e9e;
+      color: #fff;
+      cursor: not-allowed;
+    }
 
-.info-inputs-group input::placeholder {
-  color: #000000;
-  opacity: 0.7;
-}
+    .confirm.enabled { background: #2e7d32; cursor: pointer; }
 
-/* 頭像選擇浮框內部 */
-.avatar-cropper-area {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-bottom: 20px;
-}
+    .avatar-options {
+      display: flex;
+      justify-content: space-around;
+      gap: 12px;
+      margin: 20px 0;
+    }
 
-.avatar-crop-circle {
-  width: 130px;
-  height: 130px;
-  border-radius: 50%;
-  border: 2px solid #2e7d32;
-  overflow: hidden;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  background-color: #f0f0f0;
-  cursor: pointer;
-}
+    .avatar-option {
+      width: 70px;
+      height: 70px;
+      overflow: hidden;
+      border: 2px solid #ccc;
+      border-radius: 50%;
+      background: #fafafa;
+      cursor: pointer;
+    }
 
-.avatar-crop-circle img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.1s ease;
-}
+    .avatar-option img { width: 100%; height: 100%; object-fit: cover; }
 
-.zoom-control {
-  margin-top: 10px;
-  font-size: 14px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
+    .crop-preview {
+      width: 130px;
+      height: 130px;
+      margin: 0 auto;
+      overflow: hidden;
+      border: 2px solid #2e7d32;
+      border-radius: 50%;
+    }
 
-.avatar-options-row {
-  display: flex;
-  justify-content: space-around;
-  margin-bottom: 20px;
-}
+    .crop-preview img { width: 100%; height: 100%; object-fit: cover; }
 
-.avatar-option-circle {
-  width: 70px;
-  height: 70px;
-  border-radius: 50%;
-  border: 2px solid #ccc;
-  overflow: hidden;
-  cursor: pointer;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  background: #fafafa;
-}
+    .zoom-control { margin: 12px 0; text-align: center; }
 
-.avatar-option-circle img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
+    .id-card {
+      width: 100%;
+      max-width: 428px;
+      aspect-ratio: 85.6 / 54;
+      padding: 16px 22px;
+      border: 1.5px solid #e0dcd3;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #faf5ef 0%, #e8f0e4 100%);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      color: #000;
+    }
 
-.album-btn span {
-  font-size: 14px;
-  color: #000;
-}
+    .id-card-header {
+      padding-bottom: 6px;
+      border-bottom: 1px solid #a5d6a7;
+      color: #1b5e20;
+      text-align: center;
+      font-size: 18px;
+      font-weight: bold;
+    }
 
-/* 右下角確認按鈕（預設灰色 -> 完成變綠色） */
-.modal-footer {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 20px;
-}
+    .id-card-body {
+      display: grid;
+      grid-template-columns: 67px 1fr;
+      gap: 16px;
+      align-items: start;
+      margin-top: 12px;
+    }
 
-.confirm-btn-gray {
-  background-color: #9e9e9e;
-  color: #ffffff;
-  border: none;
-  padding: 8px 20px;
-  border-radius: 8px;
-  font-size: 15px;
-  cursor: not-allowed;
-}
+    .id-avatar {
+      width: 67px;
+      height: 67px;
+      overflow: hidden;
+      border: 2px solid #2e7d32;
+      border-radius: 50%;
+      background: #fff;
+    }
 
-.confirm-btn-green {
-  background-color: #2e7d32;
-  color: #ffffff;
-  border: none;
-  padding: 8px 20px;
-  border-radius: 8px;
-  font-size: 15px;
-  cursor: pointer;
-}
+    .id-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .id-details { display: grid; gap: 6px; font-size: 15px; }
+    .id-details p { margin: 0; }
 
-/* 台灣身分證長寬比 (85.6mm : 54mm ≈ 1.585 : 1) */
-/* 台灣身分證長寬比 (85.6mm : 54mm) + 粉彩有機色塊與白色線條背景 */
-.id-card-box {
-  background-color: #faf5ef;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 856 540' preserveAspectRatio='none'%3E%3Crect width='856' height='540' fill='%23faf5ef'/%3E%3C!-- 左側薄荷綠有機色塊 --%3E%3Cpath d='M0,0 L165,0 C195,95 140,175 180,275 C215,360 155,445 235,540 L0,540 Z' fill='%23b5e2dc'/%3E%3C!-- 右上柔粉色有機色塊 --%3E%3Cpath d='M415,0 L856,0 L856,145 C740,175 635,155 545,105 C475,65 445,30 415,0 Z' fill='%23f6cdd8'/%3E%3C!-- 右下奶油黃有機色塊 --%3E%3Cpath d='M295,540 C345,445 450,395 565,390 C655,385 695,305 785,295 C815,292 840,300 856,310 L856,540 Z' fill='%23f7f29e'/%3E%3C!-- 左側白色裝飾波浪線 --%3E%3Cpath d='M95,-10 C80,115 135,195 85,295 C45,375 110,455 165,550' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linecap='round'/%3E%3C!-- 右下白色裝飾波浪線 --%3E%3Cpath d='M415,550 C495,465 615,495 695,455 C765,420 795,355 865,335' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E");
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-  width: 92%;
-  max-width: 428px;
-  aspect-ratio: 85.6 / 54;
-  border-radius: 12px;
-  padding: 16px 22px;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-  border: 1.5px solid #e0dcd3;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  box-sizing: border-box;
-  position: relative;
-}
+    .stamp-area {
+      height: 54px;
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: bold;
+      text-align: center;
+    }
 
+    .id-modal-column { display: flex; flex-direction: column; align-items: center; }
 
-.id-card-header {
-  text-align: center;
-  font-size: 18px;
-  font-weight: bold;
-  color: #1b5e20;
-  border-bottom: 1px solid #a5d6a7;
-  padding-bottom: 6px;
-}
-.id-card-body {
-  display: flex;
-  flex-direction: row;
-  align-items: flex-start;
-  gap: 16px;
-  flex: 1;
-   /* 👈 調整這個數字就能把頭像和文字一起往右推（覺得不夠右邊可改成 35px） */
-}
+    .progress-ring { transform: rotate(-90deg); }
+    .progress-ring circle { fill: none; stroke-width: 4; }
+    .progress-bg { stroke: rgba(255, 255, 255, 0.3); }
+    .progress-value { stroke: #fff; stroke-linecap: round; }
 
-
-.id-card-avatar {
-  width: 67px;              /* 原本是 90px，現在縮小為 58px */
-  height: 67px;             /* 原本是 90px，現在縮小為 58px */
-  border-radius: 50%;
-  border: 2px solid #2e7d32;
-  overflow: hidden;
-  flex-shrink: 0;
-  background: #fff;
-  margin-top: -5px;          /* 微調高度，讓圓框視覺上精準對齊「名稱」旁 */
-padding-left: 18px;
-}
-
-.id-card-avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-/* 學生證右側文字：左對齊 */
-.id-card-details {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  text-align: left;
-  gap: 6px;
-    padding-left: 30px;
-}
-
-.id-card-details p {
-  margin: 0;
-  font-size: 15px;
-  color: #000000;
-  font-weight: 500;
-}
-/* 讓學生證與下方長按提示上下排列，並禁止長按選取文字 */
-.id-modal-column {
-  flex-direction: column;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-}
-
-.id-card-box {
-  position: relative; /* 讓右下角印章可以精準定位 */
-}
-
-/* 右下角 PASSED 印章樣式與蓋章動畫 */
-.id-card-stamp {
-  position: absolute;
-  right: 14px;
-  bottom: 10px;
-  width: 78px;
-  height: 78px;
-  object-fit: contain;
-  filter: url(#stamp-transparent-bg);
-  transform: rotate(-12deg);
-  pointer-events: none;
-  animation: stampPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-}
-
-@keyframes stampPop {
-  0% { transform: scale(2.2) rotate(-12deg); opacity: 0; }
-  100% { transform: scale(1) rotate(-12deg); opacity: 0.92; }
-}
-
-/* 下方提示文字與圓形進度條容器 */
-.stamp-action-area {
-  margin-top: 18px;
-  height: 60px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.press-prompt-text {
-  color: #ffffff;
-  font-size: 16px;
-  font-weight: bold;
-  letter-spacing: 1px;
-  text-shadow: 0 2px 4px rgba(0,0,0,0.5);
-}
-
-.circular-progress-box {
-  position: relative;
-  width: 54px;
-  height: 54px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-.id-modal-column {
-  flex-direction: column;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-}
-
-.id-card-stamp {
-  position: absolute;
-  right: 14px;
-  bottom: 10px;
-  width: 78px;
-  height: 78px;
-  object-fit: contain;
-  filter: url(#stamp-transparent-bg);
-  transform: rotate(-12deg);
-  pointer-events: none;
-  animation: stampPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-}
-
-@keyframes stampPop {
-  0% { transform: scale(2.2) rotate(-12deg); opacity: 0; }
-  100% { transform: scale(1) rotate(-12deg); opacity: 0.92; }
-}
-
-.stamp-action-area {
-  margin-top: 18px;
-  height: 60px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.press-prompt-text {
-  color: #ffffff;
-  font-size: 16px;
-  font-weight: bold;
-  letter-spacing: 1px;
-  text-shadow: 0 2px 4px rgba(0,0,0,0.5);
-}
-
-.circular-progress-box {
-  position: relative;
-  width: 54px;
-  height: 54px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.progress-ring {
-  transform: rotate(-90deg);
-}
-
-.progress-ring-fill {
-  stroke-dasharray: 138.23;
-  stroke-dashoffset: 138.23;
-}
-
-#progress-seconds-text {
-  position: absolute;
-  color: #ffffff;
-  font-size: 15px;
-  font-weight: bold;
-}
-
+    @media (max-width: 480px) {
+      .profile-layout { grid-template-columns: 84px 1fr; }
+      .avatar-preview { width: 84px; height: 84px; }
+      .id-card { padding: 12px 14px; }
+    }
   </style>
 </head>
 <body>
-
-  <!-- 登入 / 註冊區塊 -->
-  <div class="login-card" id="auth-box">
+  <main class="card" id="auth-box">
     <div class="header">
-      <h1 id="form-title"> 🚪|進入讀書空間 </h1>
-<p id="auth-subtitle">登入</p>   <!-- ⬅️ 找到原本寫「登入」的這行，加上 id="auth-subtitle" -->
-
+      <h1 id="form-title">🚪 進入讀書空間</h1>
+      <p id="auth-subtitle">登入</p>
     </div>
 
     <form id="auth-form">
       <div class="input-group">
         <label for="username">帳號</label>
-        <input type="text" id="username" placeholder="請輸入你的email" required>
+        <input type="email" id="username" placeholder="請輸入你的 Email" required>
       </div>
 
       <div class="input-group">
         <label for="password">密碼</label>
-        <input type="password" id="password" placeholder="請輸入密碼 " minlength="4" required>
-        <button type="button" class="toggle-pwd" onclick="togglePassword()">顯示</button>
+        <div class="password-row">
+          <input type="password" id="password" placeholder="請輸入密碼" minlength="4" required>
+          <button type="button" class="toggle-password" id="toggle-password">顯示</button>
+        </div>
       </div>
 
-      <button type="submit" class="btn-primary" id="submit-btn">開始今日讀書</button>
+      <button type="submit" class="button" id="submit-btn">開始今日讀書</button>
     </form>
 
     <div class="switch-mode">
-      <p id="switch-text">尚未建立帳號：<span onclick="toggleMode()">點此建立新帳號</span></p>
+      <span id="switch-text">尚未建立帳號：</span>
+      <button type="button" id="toggle-mode">點此建立新帳號</button>
+    </div>
+  </main>
+
+  <main class="card hidden" id="dashboard-box" style="text-align:center">
+    <h1 style="color:var(--accent)">🎉 歡迎回來！</h1>
+    <p id="welcome-user"></p>
+    <button type="button" class="button secondary" id="logout-btn">登出帳號</button>
+  </main>
+
+  <div class="modal hidden" id="student-info-modal">
+    <div class="modal-box">
+      <h2 class="modal-title">建立學生資料</h2>
+      <div class="profile-layout">
+        <div class="avatar-preview" id="avatar-preview" role="button" tabindex="0">
+          <span id="avatar-placeholder">選擇頭像</span>
+          <img id="preview-avatar-img" alt="頭像預覽" class="hidden">
+        </div>
+        <div class="profile-fields">
+          <input id="input-name-A" placeholder="名稱" autocomplete="name">
+          <input id="input-bday-B" placeholder="生日 YYYY/MM/DD" inputmode="numeric" maxlength="10">
+          <input id="input-gender-C" placeholder="性別">
+          <input id="input-school-D" placeholder="學院" value="舒日天晴學院">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="confirm" id="confirm-info-btn" disabled>確認</button>
+      </div>
     </div>
   </div>
 
-  <!-- 登入成功後的畫面預覽 -->
-  <div class="login-card hidden" id="dashboard-box" style="text-align: center;">
-    <h1 style="color: var(--accent-10); margin-bottom: 16px;">🎉 歡迎回來！</h1>
-    <p id="welcome-user" style="font-size: 18px; margin-bottom: 24px;"></p>
-    <p style="color: var(--text-sub); font-size: 14px; margin-bottom: 24px;">
-      開始
-      </p>
-    <button class="btn-primary" style="background-color: #888;" onclick="logout()">登出帳號</button>
+  <div class="modal hidden" id="avatar-select-modal">
+    <div class="modal-box">
+      <h2 class="modal-title">選擇頭像</h2>
+      <div class="crop-preview"><img id="crop-target-img" alt="頭像裁切預覽"></div>
+      <div class="zoom-control hidden" id="zoom-control-box">
+        縮放
+        <input id="avatar-zoom-slider" type="range" min="1" max="2" step="0.05" value="1">
+      </div>
+      <div class="avatar-options">
+        <button type="button" class="avatar-option" data-avatar="4765.png"><img src="4765.png" alt="頭像 4765"></button>
+        <button type="button" class="avatar-option" data-avatar="4766.png"><img src="4766.png" alt="頭像 4766"></button>
+        <button type="button" class="avatar-option" data-avatar="4887~2.jpg"><img src="4887~2.jpg" alt="頭像 4887"></button>
+      </div>
+      <label class="button" style="display:flex;align-items:center;justify-content:center">
+        從相簿選擇
+        <input id="local-avatar-input" type="file" accept="image/*" hidden>
+      </label>
+      <div class="modal-footer">
+        <button type="button" class="confirm" id="confirm-avatar-btn" disabled>確認頭像</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="student-id-modal">
+    <div class="id-modal-column">
+      <div class="id-card">
+        <div class="id-card-header">學生證</div>
+        <div class="id-card-body">
+          <div class="id-avatar"><img id="card-avatar-img" alt="學生證頭像"></div>
+          <div class="id-details">
+            <p><strong id="card-name-A"></strong></p>
+            <p>性別：<span id="card-gender-C"></span></p>
+            <p>生日：<span id="card-bday-B"></span></p>
+            <p>學院：<span id="card-school-D"></span></p>
+            <p>註冊：<span id="card-regdate-E"></span></p>
+          </div>
+        </div>
+      </div>
+      <div class="stamp-area" id="stamp-action-area">
+        <span id="long-press-prompt">長按 5 秒蓋章並進入</span>
+        <svg id="long-press-progress" class="hidden" width="54" height="54">
+          <circle class="progress-bg" cx="27" cy="27" r="22"></circle>
+          <circle id="progress-ring-circle" class="progress-ring progress-value" cx="27" cy="27" r="22"
+                  stroke-dasharray="138.23" stroke-dashoffset="138.23"></circle>
+        </svg>
+      </div>
+    </div>
   </div>
 
   <script>
-    let isRegisterMode = false;
-
-    // 1. 網頁載入時檢查是否已經登入過 (LocalStorage 記憶公式)
-    window.onload = function() {
-      const savedUser = localStorage.getItem('studyApp_user');
-      if (savedUser) {
-        showDashboard(savedUser);
-      }
+    const state = {
+      registerMode: false,
+      profile: { name: '', birthday: '', gender: '', school: '舒日天晴學院', registered: '', avatar: '', zoom: 1 },
+      selectedAvatar: '',
+      pressTimer: null,
+      pressStartedAt: 0,
+      stamped: false
     };
 
-    // 2. 切換「登入」與「註冊」文字
-    function toggleMode() {
-      isRegisterMode = !isRegisterMode;
-      document.getElementById('form-title').innerText = isRegisterMode ? '🌱| 建立讀書帳號' : '🚪| 進入讀書空間';
-      
-document.getElementById('auth-subtitle').innerText =document.querySelector('h1').innerText.includes('建立') ? '註冊' : '登入';
+    const $ = (id) => document.getElementById(id);
 
-
- 
-  document.getElementById('submit-btn').innerText = isRegisterMode ? '註冊並開始' : '開始今日讀書';
-      document.getElementById('switch-text').innerHTML = isRegisterMode 
-        ? '已經有帳號了？<span onclick="toggleMode()">返回登入</span>' 
-        : '還沒有帳號？<span onclick="toggleMode()">建立新帳號</span>';
+    function todayString() {
+      const today = new Date();
+      return `${today.getFullYear()}/${String(today.getMonth() + 1).padStart(2, '0')}/${String(today.getDate()).padStart(2, '0')}`;
     }
 
-    // 3. 密碼顯示 / 隱藏切換
-    function togglePassword() {
-      const pwdInput = document.getElementById('password');
-      const toggleBtn = document.querySelector('.toggle-pwd');
-      if (pwdInput.type === 'password') {
-        pwdInput.type = 'text';
-        toggleBtn.innerText = '隱藏';
-      } else {
-        pwdInput.type = 'password';
-        toggleBtn.innerText = '顯示';
+    function showDashboard(username) {
+      $('auth-box').classList.add('hidden');
+      $('dashboard-box').classList.remove('hidden');
+      $('welcome-user').textContent = `你好，${username}`;
+
+      if (!localStorage.getItem(`student_profile_${username}`)) {
+        state.profile.registered = todayString();
+        $('student-info-modal').classList.remove('hidden');
       }
     }
 
-    // 4. 處理表單送出與本機存檔
-    document.getElementById('auth-form').addEventListener('submit', function(e) {
-      e.preventDefault(); // 防止網頁重新整理
-      const username = document.getElementById('username').value.trim();
-      const password = document.getElementById('password').value;
+    function logout() {
+      localStorage.removeItem('studyApp_user');
+      $('dashboard-box').classList.add('hidden');
+      $('auth-box').classList.remove('hidden');
+      $('auth-form').reset();
+      state.stamped = false;
+    }
 
+    function toggleMode() {
+      state.registerMode = !state.registerMode;
+      $('form-title').textContent = state.registerMode ? '🌱 建立讀書帳號' : '🚪 進入讀書空間';
+      $('auth-subtitle').textContent = state.registerMode ? '註冊' : '登入';
+      $('submit-btn').textContent = state.registerMode ? '註冊並開始' : '開始今日讀書';
+      $('switch-text').textContent = state.registerMode ? '已經有帳號了：' : '尚未建立帳號：';
+      $('toggle-mode').textContent = state.registerMode ? '返回登入' : '點此建立新帳號';
+    }
+
+    function togglePassword() {
+      const input = $('password');
+      const passwordVisible = input.type === 'text';
+      input.type = passwordVisible ? 'password' : 'text';
+      $('toggle-password').textContent = passwordVisible ? '顯示' : '隱藏';
+    }
+
+    function formatBirthday(input) {
+      let digits = input.value.replace(/\D/g, '').slice(0, 8);
+      let result = digits;
+      if (digits.length > 4) {
+        result = `${digits.slice(0, 4)}/${digits.slice(4)}`;
+      }
+      if (digits.length > 6) {
+        result = `${digits.slice(0, 4)}/${digits.slice(4, 6)}/${digits.slice(6)}`;
+      }
+      input.value = result;
+    }
+
+    function checkProfileComplete() {
+      const complete = $('input-name-A').value.trim() &&
+        $('input-bday-B').value.length === 10 &&
+        $('input-gender-C').value.trim() &&
+        $('input-school-D').value.trim() &&
+        state.profile.avatar;
+      const button = $('confirm-info-btn');
+      button.disabled = !complete;
+      button.classList.toggle('enabled', Boolean(complete));
+    }
+
+    function openAvatarModal() {
+      state.profile.name = $('input-name-A').value;
+      state.profile.birthday = $('input-bday-B').value;
+      state.profile.gender = $('input-gender-C').value;
+      state.profile.school = $('input-school-D').value;
+      $('student-info-modal').classList.add('hidden');
+      $('avatar-select-modal').classList.remove('hidden');
+    }
+
+    function selectAvatar(source) {
+      state.selectedAvatar = source;
+      $('crop-target-img').src = source;
+      state.profile.zoom = 1;
+      $('avatar-zoom-slider').value = '1';
+      $('crop-target-img').style.transform = 'scale(1)';
+      $('zoom-control-box').classList.remove('hidden');
+      const button = $('confirm-avatar-btn');
+      button.disabled = false;
+      button.classList.add('enabled');
+    }
+
+    function confirmAvatar() {
+      state.profile.avatar = state.selectedAvatar;
+      state.profile.zoom = Number($('avatar-zoom-slider').value);
+      $('preview-avatar-img').src = state.profile.avatar;
+      $('preview-avatar-img').style.transform = `scale(${state.profile.zoom})`;
+      $('preview-avatar-img').classList.remove('hidden');
+      $('avatar-placeholder').classList.add('hidden');
+      $('input-name-A').value = state.profile.name;
+      $('input-bday-B').value = state.profile.birthday;
+      $('input-gender-C').value = state.profile.gender;
+      $('input-school-D').value = state.profile.school;
+      $('avatar-select-modal').classList.add('hidden');
+      $('student-info-modal').classList.remove('hidden');
+      checkProfileComplete();
+    }
+
+    function submitProfile() {
+      state.profile.name = $('input-name-A').value.trim();
+      state.profile.birthday = $('input-bday-B').value.trim();
+      state.profile.gender = $('input-gender-C').value.trim();
+      state.profile.school = $('input-school-D').value.trim();
+
+      $('card-name-A').textContent = state.profile.name;
+      $('card-bday-B').textContent = state.profile.birthday;
+      $('card-gender-C').textContent = state.profile.gender;
+      $('card-school-D').textContent = state.profile.school;
+      $('card-regdate-E').textContent = state.profile.registered;
+      $('card-avatar-img').src = state.profile.avatar;
+      $('card-avatar-img').style.transform = `scale(${state.profile.zoom})`;
+
+      $('student-info-modal').classList.add('hidden');
+      $('student-id-modal').classList.remove('hidden');
+
+      const currentUser = localStorage.getItem('studyApp_user');
+      if (currentUser) localStorage.setItem(`student_profile_${currentUser}`, 'true');
+    }
+
+    function startLongPress(event) {
+      event.preventEventDefault?.();
+      if ($('student-id-modal').classList.contains('hidden')) return;
+      if (state.stamped) {
+        closeIdCard();
+        return;
+      }
+      if (state.pressTimer) return;
+
+      $('long-press-prompt').classList.add('hidden');
+      $('long-press-progress').classList.remove('hidden');
+      state.pressStartedAt = Date.now();
+
+      state.pressTimer = setInterval(() => {
+        const elapsed = Date.now() - state.pressStartedAt;
+        const progress = Math.min(elapsed / 5000, 1);
+        $('progress-ring-circle').style.strokeDashoffset = String(138.23 * (1 - progress));
+        if (progress >= 1) {
+          clearInterval(state.pressTimer);
+          state.pressTimer = null;
+          state.stamped = true;
+          $('long-press-prompt').textContent = '蓋章完成！點擊畫面即可進入';
+          $('long-press-prompt').classList.remove('hidden');
+          $('long-press-progress').classList.add('hidden');
+        }
+      }, 30);
+    }
+
+    function cancelLongPress() {
+      if (!state.stamped && state.pressTimer) {
+        clearInterval(state.pressTimer);
+        state.pressTimer = null;
+        $('long-press-prompt').textContent = '長按 5 秒蓋章並進入';
+        $('long-press-prompt').classList.remove('hidden');
+        $('long-press-progress').classList.add('hidden');
+        $('progress-ring-circle').style.strokeDashoffset = '138.23';
+      }
+    }
+
+    function closeIdCard() {
+      $('student-id-modal').classList.add('hidden');
+      state.stamped = false;
+    }
+
+    $('auth-form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const username = $('username').value.trim();
+      const password = $('password').value;
       if (username && password.length >= 4) {
-        // 將帳號存入手機瀏覽器記憶空間
         localStorage.setItem('studyApp_user', username);
         showDashboard(username);
       }
     });
 
-    // 5. 切換畫面函數
-    function showDashboard(username) {
-  document.getElementById('auth-box').classList.add('hidden');
-  document.getElementById('dashboard-box').classList.remove('hidden');
-  document.getElementById('welcome-user').innerText = `你好，${username}`;
-
-  const isProfileCreated = localStorage.getItem('student_profile_' + username);
-  if (!isProfileCreated) {
-    triggerFirstLoginModal();
-  }
-}
-
-    function logout() {
-      localStorage.removeItem('studyApp_user');
-      document.getElementById('dashboard-box').classList.add('hidden');
-      document.getElementById('auth-box').classList.remove('hidden');
-      document.getElementById('auth-form').reset();
-    }
-      // 儲存資料的變數與代號
-let tempFormData = { A: '', B: '', C: '', D: '舒日天晴學院', E: '', avatar: '', zoom: 1 };
-let selectedAvatarSrc = '';
-let currentZoom = 1;
-
-// 1. 取得今日日期作為註冊日期 (E)
-function getTodayDateString() {
-  const today = new Date();
-  const yyyy = today.getFullYear();
-  const mm = String(today.getMonth() + 1).padStart(2, '0');
-  const dd = String(today.getDate()).padStart(2, '0');
-  return `${yyyy}/${mm}/${dd}`;
-}
-
-// 2. 觸發首次登入/註冊的入口函式
-function triggerFirstLoginModal() {
-  if (!tempFormData.E) {
-    tempFormData.E = getTodayDateString();
-  }
-  document.getElementById('student-info-modal').style.display = 'flex';
-}
-
-// 3. 生日輸入自動補上與保留斜線 (YYYY/MM/DD)
-function formatBirthdayInput(input) {
-  let digits = input.value.replace(/\D/g, ''); // 只保留數字
-  if (digits.length > 8) digits = digits.slice(0, 8);
-
-  let formatted = '';
-  if (digits.length > 4) {
-    formatted = digits.slice(0, 4) + '/' + digits.slice(4);
-    if (digits.length > 6) {
-      formatted = digits.slice(0, 4) + '/' + digits.slice(4, 6) + '/' + digits.slice(6);
-    }
-  } else if (digits.length === 4) {
-    // 輸入滿4字自動跳過 /
-    formatted = digits + '/';
-  } else {
-    formatted = digits;
-  }
-
-  // 若剛好輸入滿6字 (YYYY/MM) 自動跳過第二個 /
-  if (digits.length === 6 && input.value.length < 8) {
-    formatted = digits.slice(0, 4) + '/' + digits.slice(4, 6) + '/';
-  }
-
-  input.value = formatted;
-}
-
-// 4. 檢查所有欄位是否填寫完畢，決定確認鍵是否變綠
-function checkFormComplete() {
-  const valA = document.getElementById('input-name-A').value.trim();
-  const valB = document.getElementById('input-bday-B').value.trim();
-  const valC = document.getElementById('input-gender-C').value.trim();
-  const valD = document.getElementById('input-school-D').value.trim();
-  const hasAvatar = tempFormData.avatar !== '';
-
-  const btn = document.getElementById('confirm-info-btn');
-  if (valA && valB.length === 10 && valC && valD && hasAvatar) {
-    btn.disabled = false;
-    btn.className = 'confirm-btn-green';
-  } else {
-    btn.disabled = true;
-    btn.className = 'confirm-btn-gray';
-  }
-}
-
-// 5. 點擊編輯頭像：先暫存資料，關閉資料框，開啟選頭像框
-function openAvatarModal() {
-  tempFormData.A = document.getElementById('input-name-A').value;
-  tempFormData.B = document.getElementById('input-bday-B').value;
-  tempFormData.C = document.getElementById('input-gender-C').value;
-  tempFormData.D = document.getElementById('input-school-D').value;
-
-  document.getElementById('student-info-modal').style.display = 'none';
-  document.getElementById('avatar-select-modal').style.display = 'flex';
-}
-
-// 6. 選擇預設頭像
-function selectPresetAvatar(src) {
-  selectedAvatarSrc = src;
-  const targetImg = document.getElementById('crop-target-img');
-  targetImg.src = src;
-  targetImg.style.display = 'block';
-  
-  // 重置縮放並顯示縮放條
-  currentZoom = 1;
-  document.getElementById('avatar-zoom-slider').value = 1;
-  targetImg.style.transform = `scale(1)`;
-  document.getElementById('zoom-control-box').style.display = 'flex';
-
-  enableAvatarConfirmBtn();
-}
-
-// 7. 從本機相簿選擇圖片
-function handleLocalImage(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    selectPresetAvatar(e.target.result);
-  };
-  reader.readAsDataURL(file);
-}
-
-// 8. 調整頭像大小（縮放）
-function updateAvatarZoom(scaleVal) {
-  currentZoom = scaleVal;
-  document.getElementById('crop-target-img').style.transform = `scale(${scaleVal})`;
-}
-
-// 點擊上方圓形頭像也可直接顯示/聚焦縮放控制
-document.getElementById('crop-circle').addEventListener('click', function() {
-  if (selectedAvatarSrc) {
-    document.getElementById('zoom-control-box').style.display = 'flex';
-  }
-});
-
-function enableAvatarConfirmBtn() {
-  const btn = document.getElementById('confirm-avatar-btn');
-  btn.disabled = false;
-  btn.className = 'confirm-btn-green';
-}
-
-// 9. 確認頭像選擇：返回學生資料輸入框並還原資料
-function confirmAvatarSelection() {
-  tempFormData.avatar = selectedAvatarSrc;
-  tempFormData.zoom = currentZoom;
-
-  // 更新資料輸入框的頭像預覽
-  const previewImg = document.getElementById('preview-avatar-img');
-  previewImg.src = tempFormData.avatar;
-  previewImg.style.transform = `scale(${tempFormData.zoom})`;
-  previewImg.style.display = 'block';
-  document.getElementById('avatar-placeholder-text').style.display = 'none';
-
-  // 還原暫存文字
-  document.getElementById('input-name-A').value = tempFormData.A;
-  document.getElementById('input-bday-B').value = tempFormData.B;
-  document.getElementById('input-gender-C').value = tempFormData.C;
-  document.getElementById('input-school-D').value = tempFormData.D;
-
-  document.getElementById('avatar-select-modal').style.display = 'none';
-  document.getElementById('student-info-modal').style.display = 'flex';
-  checkFormComplete();
-}
-// 10. 送出學生資料並顯示學生證
-function submitStudentInfo() {
-  tempFormData.A = document.getElementById('input-name-A').value.trim();
-  tempFormData.B = document.getElementById('input-bday-B').value.trim();
-  tempFormData.C = document.getElementById('input-gender-C').value.trim();
-  tempFormData.D = document.getElementById('input-school-D').value.trim();
-
-  // 填入學生證內容（標題為名稱 A，下方為 性別 C、生日 B、學院 D、註冊日期 E）
-  document.getElementById('card-name-A').textContent = tempFormData.A;
-  document.getElementById('card-gender-C').textContent = tempFormData.C;
-  document.getElementById('card-bday-B').textContent = tempFormData.B;
-  document.getElementById('card-school-D').textContent = tempFormData.D;
-  document.getElementById('card-regdate-E').textContent = tempFormData.E;
-
-  const cardImg = document.getElementById('card-avatar-img');
-  cardImg.src = tempFormData.avatar;
-  cardImg.style.transform = `scale(${tempFormData.zoom})`;
-
-  // 關閉輸入框，開啟學生證框
-  document.getElementById('student-info-modal').style.display = 'none';
-  document.getElementById('student-id-modal').style.display = 'flex';
-
-  // 紀錄該帳號已完成資料填寫
-  const currentUser = localStorage.getItem('studyApp_user');
-  if (currentUser) {
-    localStorage.setItem('student_profile_' + currentUser, 'true');
-  }
-}
-
-
-/// 11. 長按 5 秒蓋註冊章與關閉學生證邏輯（修正載入順序與手機長按阻擋）
-let pressTimer = null;
-let pressStartTime = 0;
-let isCardStamped = false;
-const PRESS_DURATION = 5000; // 5秒
-const CIRCLE_CIRCUMFERENCE = 2 * Math.PI * 22;
-
-function isIdModalVisible() {
-  const modal = document.getElementById('student-id-modal');
-  return modal && modal.style.display !== 'none';
-}
-
-function startLongPress(e) {
-  if (!isIdModalVisible()) return;
-
-  // 若已蓋完章，再次點擊畫面即可關閉學生證進入讀書頁面
-  if (isCardStamped) {
-    closeIdCard();
-    return;
-  }
-  if (pressTimer) return;
-
-  const promptTextEl = document.getElementById('long-press-prompt');
-  const progressBoxEl = document.getElementById('long-press-progress');
-  const progressCircleEl = document.getElementById('progress-ring-circle');
-  const progressSecEl = document.getElementById('progress-seconds-text');
-
-  promptTextEl.style.display = 'none';
-  progressBoxEl.style.display = 'flex';
-  pressStartTime = Date.now();
-
-  pressTimer = setInterval(() => {
-    const elapsed = Date.now() - pressStartTime;
-    const progress = Math.min(elapsed / PRESS_DURATION, 1);
-
-    // 更新圓形進度條與倒數秒數
-    const offset = CIRCLE_CIRCUMFERENCE * (1 - progress);
-    progressCircleEl.style.strokeDashoffset = offset;
-    const remainSec = Math.ceil((PRESS_DURATION - elapsed) / 1000);
-    progressSecEl.textContent = remainSec > 0 ? remainSec : 0;
-
-    // 滿 5 秒完成蓋章
-    if (progress >= 1) {
-      clearInterval(pressTimer);
-      pressTimer = null;
-      completeStampRegistration();
-    }
-  }, 30);
-}
-
-function cancelLongPress() {
-  if (!isIdModalVisible() || isCardStamped) return;
-  if (pressTimer) {
-    clearInterval(pressTimer);
-    pressTimer = null;
-  }
-
-  const promptTextEl = document.getElementById('long-press-prompt');
-  const progressBoxEl = document.getElementById('long-press-progress');
-  const progressCircleEl = document.getElementById('progress-ring-circle');
-let pressTimer = null;
-let pressStartTime = 0;
-let isCardStamped = false;
-const PRESS_DURATION = 5000;
-const CIRCLE_CIRCUMFERENCE = 138.23;
-
-function isIdModalVisible() {
-  const modal = document.getElementById('student-id-modal');
-  return modal && modal.style.display !== 'none';
-}
-
-function startLongPress() {
-  if (!isIdModalVisible()) return;
-let pressTimer = null;
-let pressStartTime = 0;
-let isCardStamped = false;
-const PRESS_DURATION = 5000;
-const CIRCLE_CIRCUMFERENCE = 138.23;
-
-function isIdModalVisible() {
-  const modal = document.getElementById('student-id-modal');
-  return modal && modal.style.display !== 'none';
-}
-
-function startLongPress() {
-  if (!isIdModalVisible()) return;
-  if (isCardStamped) {
-    closeIdCard();
-    return;
-  }
-  if (pressTimer) return;
-
-  const promptTextEl = document.getElementById('long-press-prompt');
-  const progressBoxEl = document.getElementById('long-press-progress');
-  const progressCircleEl = document.getElementById('progress-ring-circle');
-  const progressSecEl = document.getElementById('progress-seconds-text');
-
-  if (promptTextEl) promptTextEl.style.display = 'none';
-  if (progressBoxEl) progressBoxEl.style.display = 'flex';
-  pressStartTime = Date.now();
-
-  pressTimer = setInterval(function() {
-let tempFormData = { A: '', B: '', C: '', D: '舒日天晴學院', E: '', avatar: '', zoom: 1 };
-let selectedAvatarSrc = '';
-let currentZoom = 1;
-
-function getTodayDateString() {
-  const today = new Date();
-  const yyyy = today.getFullYear();
-  const mm = String(today.getMonth() + 1).padStart(2, '0');
-  const dd = String(today.getDate()).padStart(2, '0');
-  return `${yyyy}/${mm}/${dd}`;
-}
-
-function triggerFirstLoginModal() {
-  if (!tempFormData.E) {
-    tempFormData.E = getTodayDateString();
-  }
-  document.getElementById('student-info-modal').style.display = 'flex';
-}
-
-function formatBirthdayInput(input) {
-  let digits = input.value.replace(/\D/g, '');
-  if (digits.length > 8) digits = digits.slice(0, 8);
-  let formatted = '';
-  if (digits.length > 4) {
-    formatted = digits.slice(0, 4) + '/' + digits.slice(4);
-    if (digits.length > 6) {
-      formatted = digits.slice(0, 4) + '/' + digits.slice(4, 6) + '/' + digits.slice(6);
-    }
-  } else if (digits.length === 4) {
-    formatted = digits + '/';
-  } else {
-    formatted = digits;
-  }
-  if (digits.length === 6 && input.value.length < 8) {
-    formatted = digits.slice(0, 4) + '/' + digits.slice(4, 6) + '/';
-  }
-  input.value = formatted;
-}
-
-function checkFormComplete() {
-  const valA = document.getElementById('input-name-A').value.trim();
-  const valB = document.getElementById('input-bday-B').value.trim();
-  const valC = document.getElementById('input-gender-C').value.trim();
-  const valD = document.getElementById('input-school-D').value.trim();
-  const hasAvatar = tempFormData.avatar !== '';
-  const btn = document.getElementById('confirm-info-btn');
-  if (valA && valB.length === 10 && valC && valD && hasAvatar) {
-    btn.disabled = false;
-    btn.className = 'confirm-btn-green';
-  } else {
-    btn.disabled = true;
-    btn.className = 'confirm-btn-gray';
-  }
-}
-
-function openAvatarModal() {
-  tempFormData.A = document.getElementById('input-name-A').value;
-  tempFormData.B = document.getElementById('input-bday-B').value;
-  tempFormData.C = document.getElementById('input-gender-C').value;
-  tempFormData.D = document.getElementById('input-school-D').value;
-  document.getElementById('student-info-modal').style.display = 'none';
-  document.getElementById('avatar-select-modal').style.display = 'flex';
-}
-
-function selectPresetAvatar(src) {
-  selectedAvatarSrc = src;
-  const targetImg = document.getElementById('crop-target-img');
-  targetImg.src = src;
-  targetImg.style.display = 'block';
-  currentZoom = 1;
-  document.getElementById('avatar-zoom-slider').value = 1;
-  targetImg.style.transform = 'scale(1)';
-  document.getElementById('zoom-control-box').style.display = 'flex';
-  enableAvatarConfirmBtn();
-}
-
-function handleLocalImage(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    selectPresetAvatar(e.target.result);
-  };
-  reader.readAsDataURL(file);
-}
-
-function updateAvatarZoom(scaleVal) {
-  currentZoom = scaleVal;
-  document.getElementById('crop-target-img').style.transform = `scale(${scaleVal})`;
-}
-
-function enableAvatarConfirmBtn() {
-  const btn = document.getElementById('confirm-avatar-btn');
-  btn.disabled = false;
-  btn.className = 'confirm-btn-green';
-}
-
-function confirmAvatarSelection() {
-  tempFormData.avatar = selectedAvatarSrc;
-  tempFormData.zoom = currentZoom;
-  const previewImg = document.getElementById('preview-avatar-img');
-  previewImg.src = tempFormData.avatar;
-  previewImg.style.transform = `scale(${tempFormData.zoom})`;
-  previewImg.style.display = 'block';
-  document.getElementById('avatar-placeholder-text').style.display = 'none';
-  document.getElementById('input-name-A').value = tempFormData.A;
-  document.getElementById('input-bday-B').value = tempFormData.B;
-  document.getElementById('input-gender-C').value = tempFormData.C;
-  document.getElementById('input-school-D').value = tempFormData.D;
-  document.getElementById('avatar-select-modal').style.display = 'none';
-  document.getElementById('student-info-modal').style.display = 'flex';
-  checkFormComplete();
-}
-
-function submitStudentInfo() {
-  tempFormData.A = document.getElementById('input-name-A').value.trim();
-  tempFormData.B = document.getElementById('input-bday-B').value.trim();
-  tempFormData.C = document.getElementById('input-gender-C').value.trim();
-  tempFormData.D = document.getElementById('input-school-D').value.trim();
-  document.getElementById('card-name-A').textContent = tempFormData.A;
-  document.getElementById('card-gender-C').textContent = tempFormData.C;
-  document.getElementById('card-bday-B').textContent = tempFormData.B;
-  document.getElementById('card-school-D').textContent = tempFormData.D;
-  document.getElementById('card-regdate-E').textContent = tempFormData.E;
-  const cardImg = document.getElementById('card-avatar-img');
-  cardImg.src = tempFormData.avatar;
-  cardImg.style.transform = `scale(${tempFormData.zoom})`;
-  document.getElementById('student-info-modal').style.display = 'none';
-  document.getElementById('student-id-modal').style.display = 'flex';
-  const currentUser = localStorage.getItem('studyApp_user');
-  if (currentUser) {
-    localStorage.setItem('student_profile_' + currentUser, 'true');
-  }
-}
-
-let pressTimer = null;
-let pressStartTime = 0;
-let isCardStamped = false;
-const PRESS_DURATION = 5000;
-const CIRCLE_CIRCUMFERENCE = 138.23;
-
-function isIdModalVisible() {
-  const modal = document.getElementById('student-id-modal');
-  return modal && modal.style.display !== 'none';
-}
-
-function startLongPress() {
-  if (!isIdModalVisible()) return;
-  if (isCardStamped) {
-    closeIdCard();
-    return;
-  }
-  if (pressTimer) return;
-  const promptTextEl = document.getElementById('long-press-prompt');
-  const progressBoxEl = document.getElementById('long-press-progress');
-  const progressCircleEl = document.getElementById('progress-ring-circle');
-  const progressSecEl = document.getElementById('progress-seconds-text');
-  if (promptTextEl) promptTextEl.style.display = 'none';
-  if (progressBoxEl) progressBoxEl.style.display = 'flex';
-  pressStartTime = Date.now();
-  pressTimer = setInterval(function() {
-    const elapsed = Date.now() - pressStartTime;
-    const progress = Math.min(elapsed / PRESS_DURATION, 1);
-    if (progressCircleEl) {
-      progressCircleEl.style.strokeDashoffset = CIRCLE_CIRCUMFERENCE * (1 - progress);
-    }
-    if (progressSecEl) {
-      const remainSec = Math.ceil((PRESS_DURATION - elapsed) / 1000);
-      progressSecEl.textContent = remainSec > 0 ? remainSec : 0;
-    }
-    if (progress >= 1) {
-      clearInterval(pressTimer);
-      pressTimer = null;
-      completeStampRegistration();
-    }
-  }, 30);
-}
-
-function cancelLongPress() {
-  if (!isIdModalVisible() || isCardStamped) return;
-  if (pressTimer) {
-    clearInterval(pressTimer);
-    pressTimer = null;
-  }
-  const promptTextEl = document.getElementById('long-press-prompt');
-  const progressBoxEl = document.getElementById('long-press-progress');
-  const progressCircleEl = document.getElementById('progress-ring-circle');
-  if (progressBoxEl) progressBoxEl.style.display = 'none';
-  if (progressCircleEl) progressCircleEl.style.strokeDashoffset = CIRCLE_CIRCUMFERENCE;
-  if (promptTextEl) promptTextEl.style.display = 'block';
-}
-
-function completeStampRegistration() {
-  isCardStamped = true;
-  const progressBoxEl = document.getElementById('long-press-progress');
-  const stampImgEl = document.getElementById('id-stamp-img');
-  const promptTextEl = document.getElementById('long-press-prompt');
-  if (progressBoxEl) progressBoxEl.style.display = 'none';
-  if (stampImgEl) stampImgEl.style.display = 'block';
-  if (promptTextEl) {
-    promptTextEl.textContent = '註冊完成！點擊任意處開始使用';
-    promptTextEl.style.display = 'block';
-  }
-}
-
-window.addEventListener('mousedown', startLongPress);
-window.addEventListener('touchstart', startLongPress, { passive: true });
-window.addEventListener('mouseup', cancelLongPress);
-window.addEventListener('touchend', cancelLongPress);
-window.addEventListener('touchcancel', cancelLongPress);
-window.addEventListener('contextmenu', function(e) {
-  if (isIdModalVisible()) e.preventDefault();
-});
-
-function closeIdCard() {
-  document.getElementById('student-id-modal').style.display = 'none';
-}
-
+    $('toggle-mode').addEventListener('click', toggleMode);
+    $('toggle-password').addEventListener('click', togglePassword);
+    $('logout-btn').addEventListener('click', logout);
+    $('avatar-preview').addEventListener('click', openAvatarModal);
+    $('input-bday-B').addEventListener('input', (event) => formatBirthday(event.target));
+    ['input-name-A', 'input-bday-B', 'input-gender-C', 'input-school-D'].forEach((id) => {
+      $(id).addEventListener('input', checkProfileComplete);
+    });
+    $('confirm-info-btn').addEventListener('click', submitProfile);
+    $('confirm-avatar-btn').addEventListener('click', confirmAvatar);
+    $('avatar-zoom-slider').addEventListener('input', (event) => {
+      state.profile.zoom = Number(event.target.value);
+      $('crop-target-img').style.transform = `scale(${state.profile.zoom})`;
+    });
+
+    document.querySelectorAll('.avatar-option').forEach((button) => {
+      button.addEventListener('click', () => selectAvatar(button.dataset.avatar));
+    });
+
+    $('local-avatar-input').addEventListener('change', (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => selectAvatar(reader.result);
+      reader.readAsDataURL(file);
+    });
+
+    const stampArea = $('stamp-action-area');
+    stampArea.addEventListener('pointerdown', startLongPress);
+    stampArea.addEventListener('pointerup', cancelLongPress);
+    stampArea.addEventListener('pointerleave', cancelLongPress);
+
+    const savedUser = localStorage.getItem('studyApp_user');
+    if (savedUser) showDashboard(savedUser);
   </script>
-<!-- 1. 學生資料輸入浮框 -->
-<div id="student-info-modal" class="custom-modal-overlay" style="display: none;">
-  <div class="custom-modal-box">
-    <h2 class="modal-title-green">學生資料輸入</h2>
-    
-    <div class="info-form-layout">
-      <!-- 左側頭像區塊 -->
-      <div class="avatar-upload-circle" id="open-avatar-btn" onclick="openAvatarModal()">
-        <img id="preview-avatar-img" src="" alt="頭像" style="display: none;">
-        <span id="avatar-placeholder-text">編輯頭像</span>
-      </div>
-
-      <!-- 右側資料輸入欄位 -->
-      <div class="info-inputs-group">
-        <div class="input-row">
-          <input type="text" id="input-name-A" placeholder="輸入名稱" oninput="checkFormComplete()">
-        </div>
-        <div class="input-row">
-          <input type="text" id="input-bday-B" placeholder="出生年(西元)/月/日" maxlength="10" oninput="formatBirthdayInput(this); checkFormComplete()">
-        </div>
-        <div class="input-row">
-          <input type="text" id="input-gender-C" placeholder="性別" oninput="checkFormComplete()">
-        </div>
-        <div class="input-row">
-          <input type="text" id="input-school-D" value="舒日天晴學院" oninput="checkFormComplete()">
-        </div>
-      </div>
-    </div>
-
-    <div class="modal-footer">
-      <button id="confirm-info-btn" class="confirm-btn-gray" disabled onclick="submitStudentInfo()">確認</button>
-    </div>
-  </div>
-</div>
-
-<!-- 2. 選擇與調整頭像浮框 -->
-<div id="avatar-select-modal" class="custom-modal-overlay" style="display: none;">
-  <div class="custom-modal-box">
-    <!-- 最中間上面：圓形預覽與縮放調整 -->
-    <div class="avatar-cropper-area">
-      <div class="avatar-crop-circle" id="crop-circle">
-        <img id="crop-target-img" src="" alt="預覽頭像" style="display: none;">
-      </div>
-      <div class="zoom-control" id="zoom-control-box" style="display: none;">
-        <label>調整大小：</label>
-        <input type="range" id="avatar-zoom-slider" min="1" max="2.5" step="0.05" value="1" oninput="updateAvatarZoom(this.value)">
-      </div>
-    </div>
-
-    <!-- 下面三個圓框 -->
-    <div class="avatar-options-row">
-      <!-- 基礎樣式 1（女學生） -->
-      <div class="avatar-option-circle" onclick="selectPresetAvatar('4766.png')">
-        <img src="4766.png" alt="女學生">
-      </div>
-      <!-- 基礎樣式 2（男學生） -->
-      <div class="avatar-option-circle" onclick="selectPresetAvatar('4765.png')">
-        <img src="4765.png" alt="男學生">
-      </div>
-      <!-- 第三個：本機相簿 -->
-      <div class="avatar-option-circle album-btn" onclick="document.getElementById('local-avatar-input').click()">
-        <span>相簿</span>
-        <input type="file" id="local-avatar-input" accept="image/*" style="display: none;" onchange="handleLocalImage(event)">
-      </div>
-    </div>
-
-    <div class="modal-footer">
-      <button id="confirm-avatar-btn" class="confirm-btn-gray" disabled onclick="confirmAvatarSelection()">確認</button>
-    </div>
-  </div>
-</div>
-
-<!-- 3. 台灣身分證比例學生證浮框（含長按 5 秒蓋章功能） -->
-<div id="student-id-modal" class="custom-modal-overlay id-modal-column" style="display: none;">
-  <svg width="0" height="0" style="position: absolute;">
-    <filter id="stamp-transparent-bg">
-      <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  1.5 0 0 0 0"/>
-    </filter>
-  </svg>
-
-  <div class="id-card-box">
-    <div class="id-card-header">學生證</div>
-    <div class="id-card-body">
-      <div class="id-card-avatar">
-        <img id="card-avatar-img" src="" alt="學生證頭像">
-      </div>
-      <div class="id-card-details">
-        <div class="id-field-row">
-          <span class="field-label">名稱:</span>
-          <span class="field-value" id="card-name-A"></span>
-        </div>
-        <div class="id-field-row">
-          <span class="field-label">生日:</span>
-          <span class="field-value" id="card-bday-B"></span>
-        </div>
-        <div class="id-field-row">
-          <span class="field-label">性別:</span>
-          <span class="field-value" id="card-gender-C"></span>
-        </div>
-        <div class="id-field-row">
-          <span class="field-label">學院:</span>
-          <span class="field-value" id="card-school-D"></span>
-        </div>
-        <div class="id-field-row">
-          <span class="field-label">註冊日期:</span>
-          <span class="field-value" id="card-regdate-E"></span>
-        </div>
-      </div>
-    </div>
-    <img id="id-stamp-img" src="4887~2.png" alt="註冊章" class="id-card-stamp" style="display: none;">
-  </div>
-
-  <div class="stamp-action-area">
-    <div id="long-press-prompt" class="press-prompt-text">長按註冊學生證</div>
-    <div id="long-press-progress" class="circular-progress-box" style="display: none;">
-      <svg class="progress-ring" width="54" height="54">
-        <circle class="progress-ring-bg" stroke="rgba(255,255,255,0.3)" stroke-width="5" fill="transparent" r="22" cx="27" cy="27"/>
-        <circle id="progress-ring-circle" class="progress-ring-fill" stroke="#4caf50" stroke-width="5" stroke-linecap="round" fill="transparent" r="22" cx="27" cy="27"/>
-      </svg>
-      <span id="progress-seconds-text">5</span>
-    </div>
-  </div>
-</div>
-
 </body>
 </html>
