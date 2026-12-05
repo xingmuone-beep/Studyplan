@@ -361,19 +361,19 @@
   align-items: flex-start;
   gap: 16px;
   flex: 1;
-  padding-left: 29px; /* 👈 調整這個數字就能把頭像和文字一起往右推（覺得不夠右邊可改成 35px） */
+  padding-left: 30px; /* 👈 調整這個數字就能把頭像和文字一起往右推（覺得不夠右邊可改成 35px） */
 }
 
 
 .id-card-avatar {
-  width: 53px;              /* 原本是 90px，現在縮小為 58px */
-  height: 53px;             /* 原本是 90px，現在縮小為 58px */
+  width: 67px;              /* 原本是 90px，現在縮小為 58px */
+  height: 67px;             /* 原本是 90px，現在縮小為 58px */
   border-radius: 50%;
   border: 2px solid #2e7d32;
   overflow: hidden;
   flex-shrink: 0;
   background: #fff;
-  margin-top: -12px;          /* 微調高度，讓圓框視覺上精準對齊「名稱」旁 */
+  margin-top: -5px;          /* 微調高度，讓圓框視覺上精準對齊「名稱」旁 */
 }
 
 .id-card-avatar img {
@@ -453,13 +453,62 @@
   justify-content: center;
   align-items: center;
 }
+.id-modal-column {
+  flex-direction: column;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.id-card-stamp {
+  position: absolute;
+  right: 14px;
+  bottom: 10px;
+  width: 78px;
+  height: 78px;
+  object-fit: contain;
+  filter: url(#stamp-transparent-bg);
+  transform: rotate(-12deg);
+  pointer-events: none;
+  animation: stampPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+@keyframes stampPop {
+  0% { transform: scale(2.2) rotate(-12deg); opacity: 0; }
+  100% { transform: scale(1) rotate(-12deg); opacity: 0.92; }
+}
+
+.stamp-action-area {
+  margin-top: 18px;
+  height: 60px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.press-prompt-text {
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+}
+
+.circular-progress-box {
+  position: relative;
+  width: 54px;
+  height: 54px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
 
 .progress-ring {
   transform: rotate(-90deg);
 }
 
 .progress-ring-fill {
-  stroke-dasharray: 138.23; /* 2 * π * 22 */
+  stroke-dasharray: 138.23;
   stroke-dashoffset: 138.23;
 }
 
