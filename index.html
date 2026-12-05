@@ -27,6 +27,34 @@
     </form>
     <p style="text-align:center;font-size:14px;color:#666">尚未建立帳號？<span id="toggle-link" style="color:#4A7C59;font-weight:bold;text-decoration:underline;cursor:pointer">點此建立新帳號</span></p>
   </div>
+    <!-- 學生資料設定畫面 -->
+  <div class="card hidden" id="profile-view" style="max-height:85vh;overflow-y:auto">
+    <h2 style="color:#4A7C59;text-align:center;margin-bottom:20px">學生資料登入</h2>
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px">
+      <div id="avatar-box" onclick="openAvatarModal()" style="width:84px;height:84px;border-radius:50%;border:2px dashed #4A7C59;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;color:#4A7C59;cursor:pointer;overflow:hidden;flex-shrink:0">點擊選擇頭像</div>
+      <div style="flex:1"><input type="text" id="stu-name" placeholder="輸入你的學生暱稱" style="margin:0"></div>
+    </div>
+    <button type="button" class="btn" id="save-profile-btn">完成設定並進入空間</button>
+  </div>
+
+  <!-- 頭像選擇浮框 (Modal) -->
+  <div id="avatar-modal" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;justify-content:center;align-items:center;padding:20px;z-index:99">
+    <div class="card" style="position:relative;text-align:center;max-width:340px">
+      <span onclick="closeAvatarModal()" style="position:absolute;right:18px;top:14px;font-size:22px;color:#888;cursor:pointer;font-weight:bold">×</span>
+      <div style="width:120px;height:120px;border-radius:50%;border:2px solid #DCE0DC;margin:10px auto 20px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#F4F5F0">
+        <img id="preview-img" src="" style="width:100%;height:100%;object-fit:cover;display:none">
+        <span id="preview-hint" style="color:#999;font-size:13px">尚未選擇</span>
+      </div>
+      <div style="display:flex;justify-content:center;gap:12px;margin-bottom:20px">
+        <img src="boy.png" onclick="selectAvatar('boy.png')" style="width:56px;height:56px;border-radius:50%;border:1.5px solid #DCE0DC;object-fit:cover;cursor:pointer">
+        <img src="girl.png" onclick="selectAvatar('girl.png')" style="width:56px;height:56px;border-radius:50%;border:1.5px solid #DCE0DC;object-fit:cover;cursor:pointer">
+        <label style="width:56px;height:56px;border-radius:50%;border:1.5px dashed #4A7C59;display:flex;align-items:center;justify-content:center;font-size:13px;color:#4A7C59;cursor:pointer;font-weight:bold">匯入<input type="file" accept="image/*" onchange="uploadAvatar(event)" style="display:none"></label>
+      </div>
+      <div style="text-align:right">
+        <button type="button" id="confirm-avatar-btn" onclick="confirmAvatar()" style="background:#CCC;color:#fff;border:none;padding:10px 24px;border-radius:10px;font-size:15px;font-weight:bold;cursor:pointer">確認</button>
+      </div>
+    </div>
+  </div>
   <div class="card hidden" id="dashboard-view">
     <h2 style="color:#4A7C59;text-align:center;margin-bottom:6px">🎉 歡迎回來！</h2>
     <p id="user-greeting" style="text-align:center;color:#666;font-size:14px;margin-bottom:16px"></p>
@@ -39,6 +67,36 @@
     <button type="button" class="btn" id="save-btn">☁️ 儲存到個人雲端</button>
     <button type="button" class="btn" id="logout-btn" style="background:#888;margin:0">登出帳號</button>
   </div>
+    let tempAvatar = "", finalAvatar = "";
+    window.openAvatarModal = () => { document.getElementById('avatar-modal').classList.remove('hidden'); document.getElementById('avatar-modal').style.display = 'flex'; };
+    window.closeAvatarModal = () => { document.getElementById('avatar-modal').classList.add('hidden'); document.getElementById('avatar-modal').style.display = 'none'; };
+    window.selectAvatar = (src) => {
+      tempAvatar = src;
+      const img = document.getElementById('preview-img');
+      img.src = src; img.style.display = 'block';
+      document.getElementById('preview-hint').style.display = 'none';
+      document.getElementById('confirm-avatar-btn').style.background = '#4A7C59'; // 變綠色底
+    };
+    window.uploadAvatar = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => selectAvatar(ev.target.result);
+      reader.readAsDataURL(file);
+    };
+    window.confirmAvatar = () => {
+      if (!tempAvatar) return;
+      finalAvatar = tempAvatar;
+      document.getElementById('avatar-box').innerHTML = `<img src="${finalAvatar}" style="width:100%;height:100%;object-fit:cover">`;
+      closeAvatarModal();
+    };
+    document.getElementById('save-profile-btn').onclick = async () => {
+      const sName = document.getElementById('stu-name').value.trim() || "同學";
+      await setDoc(doc(db, "users", uid, "data", "study"), { stuName: sName, avatar: finalAvatar }, { merge: true });
+      document.getElementById('profile-view').classList.add('hidden');
+      document.getElementById('profile-view').classList.remove('hidden');
+      document.getElementById('user-greeting').innerText = "你好，" + sName;
+    };
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
