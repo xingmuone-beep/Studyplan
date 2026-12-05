@@ -41,14 +41,10 @@
   </div>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js
-";
-    import { getAuth, GoogleAuthProvider, signInWithPopup, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js
-";
-    import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js
-";
-    const app = initializeApp({ apiKey: "AIzaSyA9tm3LQ5gCU0bCuTOo7aiFViAL_bDdSMc", authDomain: "study-plan-40fe4.firebaseapp.com
-", projectId: "study-plan-40fe4", appId: "1:987342681729:web:8990bf923c3f4d92b7bf80" });
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    const app = initializeApp({ apiKey: "AIzaSyA9tm3LQ5gCU0bCuTOo7aiFViAL_bDdSMc", authDomain: "study-plan-40fe4.firebaseapp.com", projectId: "study-plan-40fe4", appId: "1:987342681729:web:8990bf923c3f4d92b7bf80" });
     const auth = getAuth(app), db = getFirestore(app, "study");
     let uid = null, sec = 0, timer = null, isReg = false;
     const updateUI = () => { document.getElementById('timer-display').innerText = new Date(sec * 1000).toISOString().slice(11, 19); document.getElementById('progress-bar').style.width = Math.min(100, (sec / 3600) * 100) + "%"; };
