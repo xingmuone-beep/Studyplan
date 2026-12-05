@@ -881,6 +881,19 @@ function isIdModalVisible() {
 
 function startLongPress() {
   if (!isIdModalVisible()) return;
+let pressTimer = null;
+let pressStartTime = 0;
+let isCardStamped = false;
+const PRESS_DURATION = 5000;
+const CIRCLE_CIRCUMFERENCE = 138.23;
+
+function isIdModalVisible() {
+  const modal = document.getElementById('student-id-modal');
+  return modal && modal.style.display !== 'none';
+}
+
+function startLongPress() {
+  if (!isIdModalVisible()) return;
   if (isCardStamped) {
     closeIdCard();
     return;
@@ -1069,7 +1082,7 @@ function closeIdCard() {
         </div>
       </div>
     </div>
-    <img id="id-stamp-img" src="passed-stamp.png" alt="註冊章" class="id-card-stamp" style="display: none;">
+    <img id="id-stamp-img" src="4887~2.png" alt="註冊章" class="id-card-stamp" style="display: none;">
   </div>
 
   <div class="stamp-action-area">
