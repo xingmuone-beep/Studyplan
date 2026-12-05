@@ -46,8 +46,8 @@
         <span id="preview-hint" style="color:#999;font-size:13px">尚未選擇</span>
       </div>
       <div style="display:flex;justify-content:center;gap:12px;margin-bottom:20px">
-        <img src="boy.png" onclick="selectAvatar('boy.png')" style="width:56px;height:56px;border-radius:50%;border:1.5px solid #DCE0DC;object-fit:cover;cursor:pointer">
-        <img src="girl.png" onclick="selectAvatar('girl.png')" style="width:56px;height:56px;border-radius:50%;border:1.5px solid #DCE0DC;object-fit:cover;cursor:pointer">
+        <img src="pngtree-cute-chibi-school-boy-and-girl-with-backpacks-isolated-png-image_19664901~3.jpg" onclick="selectAvatar('boy.png')" style="width:56px;height:56px;border-radius:50%;border:1.5px solid #DCE0DC;object-fit:cover;cursor:pointer">
+        <img src="pngtree-cute-chibi-school-boy-and-girl-with-backpacks-isolated-png-image_19664901~2.jpg" onclick="selectAvatar('girl.png')" style="width:56px;height:56px;border-radius:50%;border:1.5px solid #DCE0DC;object-fit:cover;cursor:pointer">
         <label style="width:56px;height:56px;border-radius:50%;border:1.5px dashed #4A7C59;display:flex;align-items:center;justify-content:center;font-size:13px;color:#4A7C59;cursor:pointer;font-weight:bold">匯入<input type="file" accept="image/*" onchange="uploadAvatar(event)" style="display:none"></label>
       </div>
       <div style="text-align:right">
@@ -67,6 +67,7 @@
     <button type="button" class="btn" id="save-btn">☁️ 儲存到個人雲端</button>
     <button type="button" class="btn" id="logout-btn" style="background:#888;margin:0">登出帳號</button>
   </div>
+  <script type="module">
     let tempAvatar = "", finalAvatar = "";
     window.openAvatarModal = () => { document.getElementById('avatar-modal').classList.remove('hidden'); document.getElementById('avatar-modal').style.display = 'flex'; };
     window.closeAvatarModal = () => { document.getElementById('avatar-modal').classList.add('hidden'); document.getElementById('avatar-modal').style.display = 'none'; };
@@ -97,8 +98,6 @@
       document.getElementById('profile-view').classList.remove('hidden');
       document.getElementById('user-greeting').innerText = "你好，" + sName;
     };
-
-  <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
     import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
