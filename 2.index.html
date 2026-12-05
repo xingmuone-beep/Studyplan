@@ -301,7 +301,10 @@
       width: 100%;
       aspect-ratio: 85.6 / 54; /* 台灣身分證比例 */
       /* 2. 使用第二張粉彩波浪照片作為學生證背景，並疊加微透明白底讓文字清晰 */
-      background-image: linear-gradient(rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.25)), url('pngtree-abstract-backgrouns-set-grunge-texture-minimalistic-art-brush-strokes-style-design-image_739359.jpg');
+      background-image:
+  linear-gradient(rgba(255, 255, 255, 0.25),
+                  rgba(255, 255, 255, 0.25)),
+  url('pngtree-abstract-backgrouns-set-grunge-texture-minimalistic-art-brush-strokes-style-design-image_739359.jpg');
       background-size: cover;
       background-position: center;
       border: 2.5px solid #2e7d32;
@@ -359,25 +362,20 @@
 
     /* 3. PASSED 印章：位於學生證右下角、學生證上方圖層 */
     .passed-stamp {
-      position: absolute;
-      right: 16px;
-      bottom: 12px;
-      width: 115px;
-      height: 115px;
-      object-fit: contain;
-      z-index: 20; /* 在學生證所有內容的上方 */
-      pointer-events: none;
-      opacity: 20;
-      transform: scale(2.2) rotate(-12deg);
-      transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-      /* 若你的 passed.png 仍是黑底紅字，開啟下面這行可自動濾掉純黑背景，只留紅印章 */
-      filter: contrast(1.2);
+  position: absolute;
+  right: 16px;
+  bottom: 12px;
+  width: 115px;
+  height: 115px;
+  object-fit: contain;
+  z-index: 20;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(2.2) rotate(-12deg);
+  transition: opacity 0.25s ease,
+              transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  filter: contrast(1.2);
     }
-    .passed-stamp.stamped {
-      opacity: 0.92;
-      transform: scale(1) rotate(-12deg);
-    }
-
     /* 4. 長按註冊學生證區塊（徹底防止手機長按反白選取） */
     .hold-register-area {
       display: flex;
@@ -859,60 +857,79 @@
     });
 
     const btnHold = document.getElementById("btnHoldRegister");
-    const progressCircle = document.getElementById("holdProgressCircle");
-    const passedStampImg = document.getElementById("passedStampImg");
-    const holdStatusText = document.getElementById("holdStatusText");
+    const btnHold = document.getElementById("btnHoldRegister");
+const progressCircle = document.getElementById("holdProgressCircle");
+const passedStampImg = document.getElementById("passedStampImg");
+const holdStatusText = document.getElementById("holdStatusText");
 
-    const CIRCUMFERENCE = 2 * Math.PI * 36;
-    const HOLD_DURATION = 1200;
-    let holdStartTime = null;
-    let holdRafId = null;
-    let isStamped = false;
+const CIRCUMFERENCE = 2 * Math.PI * 36;
+const HOLD_DURATION = 1200;
 
-    function updateHoldProgress(timestamp) {
-      if (!holdStartTime) holdStartTime = timestamp;
-      const elapsed = timestamp - holdStartTime;
-      const ratio = Math.min(elapsed / HOLD_DURATION, 1);
+let holdStartTime = null;
+let holdRafId = null;
+let isStamped = false;
 
-      progressCircle.style.strokeDashoffset = CIRCUMFERENCE * (1 - ratio);
+function updateHoldProgress(timestamp) {
+  if (holdStartTime === null) {
+    holdStartTime = timestamp;
+  }
 
-      if (ratio < 1) {
-        holdRafId = requestAnimationFrame(updateHoldProgress);
-      } else {
-        isStamped = true;
-        btnHold.classList.remove("pressing");
-        passedStampImg.classList.add("stamped");
-        holdStatusText.textContent = "註冊完成！正在進入讀書空間...";
+  const elapsed = timestamp - holdStartTime;
+  const ratio = Math.min(elapsed / HOLD_DURATION, 1);
 
-        setTimeout(() => {
-          document.getElementById("modalStudentCard").classList.remove("active");
-        }, 1300);
-      }
-    }
+  progressCircle.style.strokeDashoffset =
+    String(CIRCUMFERENCE * (1 - ratio));
 
-    function startHold(e) {
-      if (e.cancelable) e.preventDefault();
-      if (isStamped) return;
-      btnHold.classList.add("pressing");
-      holdStartTime = null;
-      cancelAnimationFrame(holdRafId);
-      holdRafId = requestAnimationFrame(updateHoldProgress);
-    }
+  if (ratio < 1) {
+    holdRafId = requestAnimationFrame(updateHoldProgress);
+  } else {
+    isStamped = true;
+    btnHold.classList.remove("pressing");
+    passedStampImg.classList.add("stamped");
+    holdStatusText.textContent = "註冊完成！正在進入讀書空間...";
 
-    function cancelHold() {
-      if (isStamped) return;
-      btnHold.classList.remove("pressing");
-      cancelAnimationFrame(holdRafId);
-      holdStartTime = null;
-      progressCircle.style.strokeDashoffset = CIRCUMFERENCE;
-    }
+    setTimeout(() => {
+      document
+        .getElementById("modalStudentCard")
+        .classList.remove("active");
+    }, 1300);
+  }
+}
 
-    btnHold.addEventListener("contextmenu", (e) => e.preventDefault());
-    btnHold.addEventListener("touchstart", startHold, { passive: false });
-    btnHold.addEventListener("touchend", cancelHold);
-    btnHold.addEventListener("touchcancel", cancelHold);
-    btnHold.addEventListener("mousedown", startHold);
-    window.addEventListener("mouseup", cancelHold);
+function startHold(event) {
+  if (event.cancelable) {
+    event.preventDefault();
+  }
+
+  if (isStamped) return;
+
+  btnHold.classList.add("pressing");
+  holdStartTime = null;
+  cancelAnimationFrame(holdRafId);
+  holdRafId = requestAnimationFrame(updateHoldProgress);
+}
+  
+function cancelHold() {
+  if (isStamped) return;
+
+  btnHold.classList.remove("pressing");
+
+  if (holdRafId !== null) {
+    cancelAnimationFrame(holdRafId);
+  }
+
+  holdStartTime = null;
+  holdRafId = null;
+  progressCircle.style.strokeDashoffset = String(CIRCUMFERENCE);
+}
+
+btnHold.addEventListener("contextmenu", event => event.preventDefault());
+btnHold.addEventListener("touchstart", startHold, { passive: false });
+btnHold.addEventListener("touchend", cancelHold);
+btnHold.addEventListener("touchcancel", cancelHold);
+btnHold.addEventListener("pointerleave", cancelHold);
+btnHold.addEventListener("mousedown", startHold);
+window.addEventListener("mouseup", cancelHold);
   </script>
 </body>
 </html>
