@@ -389,6 +389,78 @@
   color: #000000;
   font-weight: 500;
 }
+/* 讓學生證與下方長按提示上下排列，並禁止長按選取文字 */
+.id-modal-column {
+  flex-direction: column;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.id-card-box {
+  position: relative; /* 讓右下角印章可以精準定位 */
+}
+
+/* 右下角 PASSED 印章樣式與蓋章動畫 */
+.id-card-stamp {
+  position: absolute;
+  right: 14px;
+  bottom: 10px;
+  width: 78px;
+  height: 78px;
+  object-fit: contain;
+  filter: url(#stamp-transparent-bg);
+  transform: rotate(-12deg);
+  pointer-events: none;
+  animation: stampPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+@keyframes stampPop {
+  0% { transform: scale(2.2) rotate(-12deg); opacity: 0; }
+  100% { transform: scale(1) rotate(-12deg); opacity: 0.92; }
+}
+
+/* 下方提示文字與圓形進度條容器 */
+.stamp-action-area {
+  margin-top: 18px;
+  height: 60px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.press-prompt-text {
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+}
+
+.circular-progress-box {
+  position: relative;
+  width: 54px;
+  height: 54px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.progress-ring {
+  transform: rotate(-90deg);
+}
+
+.progress-ring-fill {
+  stroke-dasharray: 138.23; /* 2 * π * 22 */
+  stroke-dashoffset: 138.23;
+}
+
+#progress-seconds-text {
+  position: absolute;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: bold;
+}
 
   </style>
 </head>
@@ -677,6 +749,82 @@ function submitStudentInfo() {
 }
 
 
+// 11. 長按 5 秒蓋註冊章與關閉學生證邏輯
+let pressTimer = null;
+let pressStartTime = 0;
+let isCardStamped = false;
+const PRESS_DURATION = 5000; // 5秒
+const CIRCLE_CIRCUMFERENCE = 2 * Math.PI * 22;
+
+const idModalEl = document.getElementById('student-id-modal');
+const promptTextEl = document.getElementById('long-press-prompt');
+const progressBoxEl = document.getElementById('long-press-progress');
+const progressCircleEl = document.getElementById('progress-ring-circle');
+const progressSecEl = document.getElementById('progress-seconds-text');
+
+function startLongPress(e) {
+  // 若已蓋完章，再次點擊畫面即可關閉學生證進入讀書頁面
+  if (isCardStamped) {
+    closeIdCard();
+    return;
+  }
+  if (pressTimer) return;
+
+  promptTextEl.style.display = 'none';
+  progressBoxEl.style.display = 'flex';
+  pressStartTime = Date.now();
+
+  pressTimer = setInterval(() => {
+    const elapsed = Date.now() - pressStartTime;
+    const progress = Math.min(elapsed / PRESS_DURATION, 1);
+
+    // 更新圓形進度條與倒數秒數
+    const offset = CIRCLE_CIRCUMFERENCE * (1 - progress);
+    progressCircleEl.style.strokeDashoffset = offset;
+    const remainSec = Math.ceil((PRESS_DURATION - elapsed) / 1000);
+    progressSecEl.textContent = remainSec > 0 ? remainSec : 0;
+
+    // 滿 5 秒完成蓋章
+    if (progress >= 1) {
+      clearInterval(pressTimer);
+      pressTimer = null;
+      completeStampRegistration();
+    }
+  }, 30);
+}
+
+function cancelLongPress() {
+  if (isCardStamped) return;
+  if (pressTimer) {
+    clearInterval(pressTimer);
+    pressTimer = null;
+  }
+  // 放開手指/滑鼠未滿5秒，恢復成「長按註冊學生證」文字
+  progressBoxEl.style.display = 'none';
+  progressCircleEl.style.strokeDashoffset = CIRCLE_CIRCUMFERENCE;
+  promptTextEl.style.display = 'block';
+}
+
+function completeStampRegistration() {
+  isCardStamped = true;
+  progressBoxEl.style.display = 'none';
+
+  // 顯示右下角 PASSED 印章
+  document.getElementById('id-stamp-img').style.display = 'block';
+
+  // 更新下方提示文字，讓使用者看清楚印章後點擊進入
+  promptTextEl.textContent = '註冊完成！點擊任意處開始使用';
+  promptTextEl.style.display = 'block';
+}
+
+// 綁定手機觸控與電腦滑鼠長按事件
+idModalEl.addEventListener('mousedown', startLongPress);
+idModalEl.addEventListener('touchstart', startLongPress, { passive: true });
+idModalEl.addEventListener('mouseup', cancelLongPress);
+idModalEl.addEventListener('mouseleave', cancelLongPress);
+idModalEl.addEventListener('touchend', cancelLongPress);
+idModalEl.addEventListener('touchcancel', cancelLongPress);
+
 function closeIdCard() {
   document.getElementById('student-id-modal').style.display = 'none';
 }
@@ -754,27 +902,64 @@ function closeIdCard() {
   </div>
 </div>
 
-<!-- 3. 台灣身分證比例學生證浮框 -->
-<div id="student-id-modal" class="custom-modal-overlay" style="display: none;">
+<!-- 3. 台灣身分證比例學生證浮框（含長按 5 秒蓋章功能） -->
+<div id="student-id-modal" class="custom-modal-overlay id-modal-column" style="display: none;">
+  <!-- 自動去除印章黑底的濾鏡 -->
+  <svg width="0" height="0" style="position: absolute;">
+    <filter id="stamp-transparent-bg">
+      <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  1.5 0 0 0 0"/>
+    </filter>
+  </svg>
+
   <div class="id-card-box">
-    <div class="id-card-header"><span id="card-name-A"></span> 的學生證</div>
+    <div class="id-card-header">學生證</div>
+    
     <div class="id-card-body">
       <div class="id-card-avatar">
         <img id="card-avatar-img" src="" alt="學生證頭像">
       </div>
+      
       <div class="id-card-details">
-        <p>性別: <span id="card-gender-C"></span></p>
-        <p>生日: <span id="card-bday-B"></span></p>
-        <p>學院: <span id="card-school-D"></span></p>
-        <p>註冊日期: <span id="card-regdate-E"></span></p>
+        <div class="id-field-row">
+          <span class="field-label">名稱:</span>
+          <span class="field-value" id="card-name-A"></span>
+        </div>
+        <div class="id-field-row">
+          <span class="field-label">生日:</span>
+          <span class="field-value" id="card-bday-B"></span>
+        </div>
+        <div class="id-field-row">
+          <span class="field-label">性別:</span>
+          <span class="field-value" id="card-gender-C"></span>
+        </div>
+        <div class="id-field-row">
+          <span class="field-label">學院:</span>
+          <span class="field-value" id="card-school-D"></span>
+        </div>
+        <div class="id-field-row">
+          <span class="field-label">註冊日期:</span>
+          <span class="field-value" id="card-regdate-E"></span>
+        </div>
       </div>
     </div>
-    <div class="modal-footer">
-      <button class="confirm-btn-green" onclick="closeIdCard()">開始使用</button>
+
+    <!-- 右下角 PASSED 註冊章 -->
+    <img id="id-stamp-img" src="passed-stamp.png" alt="註冊章" class="id-card-stamp" style="display: none;">
+  </div>
+
+  <!-- 學生證下方提示文字 / 圓形進度條區 -->
+  <div class="stamp-action-area">
+    <div id="long-press-prompt" class="press-prompt-text">長按註冊學生證</div>
+    
+    <div id="long-press-progress" class="circular-progress-box" style="display: none;">
+      <svg class="progress-ring" width="54" height="54">
+        <circle class="progress-ring-bg" stroke="rgba(255,255,255,0.3)" stroke-width="5" fill="transparent" r="22" cx="27" cy="27"/>
+        <circle id="progress-ring-circle" class="progress-ring-fill" stroke="#4caf50" stroke-width="5" stroke-linecap="round" fill="transparent" r="22" cx="27" cy="27"/>
+      </svg>
+      <span id="progress-seconds-text">5</span>
     </div>
   </div>
 </div>
-
 
 </body>
 </html>
