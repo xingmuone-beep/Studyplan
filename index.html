@@ -372,16 +372,16 @@
         <div class="id-card-body">
           <div class="id-avatar"><img id="card-avatar-img" alt="學生證頭像"></div>
           <div class="id-details">
-            <p><strong id="card-name-A"></strong></p>
-            <p>性別：<span id="card-gender-C"></span></p>
-            <p>生日：<span id="card-bday-B"></span></p>
-            <p>學院：<span id="card-school-D"></span></p>
-            <p>註冊：<span id="card-regdate-E"></span></p>
+            <p>名稱: <strong id="card-name-A"></strong></p>
+            <p>性別: <span id="card-gender-C"></span></p>
+            <p>生日: <span id="card-bday-B"></span></p>
+            <p>學院名稱: <span id="card-school-D"></span></p>
+            <p>註冊日期: <span id="card-regdate-E"></span></p>
           </div>
         </div>
       </div>
       <div class="stamp-area" id="stamp-action-area">
-        <span id="long-press-prompt">長按 5 秒蓋章並進入</span>
+        <span id="long-press-prompt">長按註冊學生證</span>
         <svg id="long-press-progress" class="hidden" width="54" height="54">
           <circle class="progress-bg" cx="27" cy="27" r="22"></circle>
           <circle id="progress-ring-circle" class="progress-ring progress-value" cx="27" cy="27" r="22"
@@ -556,7 +556,7 @@
       if (!state.stamped && state.pressTimer) {
         clearInterval(state.pressTimer);
         state.pressTimer = null;
-        $('long-press-prompt').textContent = '長按 5 秒蓋章並進入';
+        $('long-press-prompt').textContent = '長按註冊學生證';
         $('long-press-prompt').classList.remove('hidden');
         $('long-press-progress').classList.add('hidden');
         $('progress-ring-circle').style.strokeDashoffset = '138.23';
