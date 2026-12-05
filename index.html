@@ -148,7 +148,7 @@
   <!-- 登入 / 註冊區塊 -->
   <div class="login-card" id="auth-box">
     <div class="header">
-      <h1 id="form-title"> 讀書空間 </h1>
+      <h1 id="form-title"> 🚪|進入讀書空間 </h1>
 <p id="auth-subtitle">登入</p>   <!-- ⬅️ 找到原本寫「登入」的這行，加上 id="auth-subtitle" -->
 
     </div>
@@ -197,7 +197,7 @@
     // 2. 切換「登入」與「註冊」文字
     function toggleMode() {
       isRegisterMode = !isRegisterMode;
-      document.getElementById('form-title').innerText = isRegisterMode ? '🌱 建立讀書帳號' : '📚 進入讀書空間';
+      document.getElementById('form-title').innerText = isRegisterMode ? '🌱| 建立讀書帳號' : '🚪| 進入讀書空間';
       
 document.getElementById('auth-subtitle').innerText =document.querySelector('h1').innerText.includes('建立') ? '註冊' : '登入';
 
