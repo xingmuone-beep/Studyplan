@@ -1,21 +1,83 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>專注讀書計畫</title>
   <style>
-    body{background:#F4F5F0;font-family:sans-serif;display:flex;justify-content:center;padding:20px;color:#2C332E}
-    .card{background:#fff;width:100%;max-width:400px;padding:24px;border-radius:20px;box-shadow:0 4px 16px rgba(0,0,0,.06)}
-    .hidden!important{display:none}
+    body{background:#F4F5F0;font-family:sans-serif;display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0;padding:20px;box-sizing:border-box;color:#2C332E}
+    .card{background:#fff;width:100%;max-width:400px;padding:24px;border-radius:20px;box-shadow:0 4px 16px rgba(0,0,0,.06);box-sizing:border-box}
+    .hidden{display:none !important}
     input,.btn{width:100%;height:46px;margin-bottom:12px;border-radius:12px;font-size:16px;box-sizing:border-box}
-    input{padding:0 14px;border:1.5px solid #DCE0DC;outline:none}
+    input{padding:0 14px;border:1.5px solid #DCE0DC;outline:none;color:#000}
+    input:focus{border-color:#4A7C59}
     .btn{background:#4A7C59;color:#fff;border:none;font-weight:bold;cursor:pointer}
-    .pwd-box{position:relative}.pwd-btn{position:absolute;right:12px;top:13px;background:none;border:none;color:#666;font-size:14px}
+    .pwd-box{position:relative}
+    .pwd-btn{position:absolute;right:12px;top:13px;background:none;border:none;color:#666;font-size:14px;cursor:pointer}
+    
+    /* 浮框遮罩與排版 */
+    .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;justify-content:center;align-items:center;padding:16px;z-index:100}
+    .field-label{font-size:15px;color:#000;font-weight:bold;margin-bottom:6px;display:block}
+    
+    /* 台灣身分證長寬比 85.6mm x 54mm */
+    .id-card{
+      background:linear-gradient(135deg,#ffffff 0%,#f2f7f3 100%);
+      width:100%;
+      max-width:380px;
+      aspect-ratio:85.6 / 54;
+      border-radius:16px;
+      border:2px solid #4A7C59;
+      box-shadow:0 10px 28px rgba(0,0,0,.18);
+      padding:14px 18px;
+      box-sizing:border-box;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+      position:relative;
+      overflow:hidden;
+    }
+    .id-card-header{
+      text-align:center;
+      font-size:17px;
+      font-weight:bold;
+      color:#2C332E;
+      border-bottom:1.5px solid #DCE0DC;
+      padding-bottom:6px;
+      letter-spacing:1px;
+    }
+    .id-card-body{
+      display:flex;
+      align-items:center;
+      gap:14px;
+      flex:1;
+      padding-top:6px;
+    }
+    .id-card-avatar{
+      width:82px;
+      height:82px;
+      border-radius:12px;
+      border:1.5px solid #4A7C59;
+      object-fit:cover;
+      flex-shrink:0;
+      background:#fff;
+    }
+    .id-card-info{
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      gap:5px;
+      font-size:14px;
+      color:#000;
+      text-align:left;
+      line-height:1.35;
+    }
   </style>
 </head>
 <body>
+
+  <!-- 1. 登入與註冊畫面 -->
   <div class="card" id="login-view">
-    <h2 style="color:#4A7C59;text-align:center;margin-bottom:16px">📚 讀書空間</h2>
+    <h2 style="color:#4A7C59;text-align:center;margin-top:0;margin-bottom:16px">📚 讀書空間</h2>
     <button type="button" class="btn" id="google-btn" style="background:#fff;color:#333;border:1.5px solid #DCE0DC">🔵 使用 Google 帳戶登入</button>
     <form id="email-form">
       <input type="email" id="email-input" placeholder="Email 帳號" required>
@@ -25,20 +87,68 @@
       </div>
       <button type="submit" class="btn" id="submit-btn">開始今日讀書</button>
     </form>
-    <p style="text-align:center;font-size:14px;color:#666">尚未建立帳號？<span id="toggle-link" style="color:#4A7C59;font-weight:bold;text-decoration:underline;cursor:pointer">點此建立新帳號</span></p>
-  </div>
-    <!-- 學生資料設定畫面 -->
-  <div class="card hidden" id="profile-view" style="max-height:85vh;overflow-y:auto">
-    <h2 style="color:#4A7C59;text-align:center;margin-bottom:20px">學生資料登入</h2>
-    <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px">
-      <div id="avatar-box" onclick="openAvatarModal()" style="width:84px;height:84px;border-radius:50%;border:2px dashed #4A7C59;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;color:#4A7C59;cursor:pointer;overflow:hidden;flex-shrink:0">點擊選擇頭像</div>
-      <div style="flex:1"><input type="text" id="stu-name" placeholder="輸入你的學生暱稱" style="margin:0"></div>
-    </div>
-    <button type="button" class="btn" id="save-profile-btn">完成設定並進入空間</button>
+    <p style="text-align:center;font-size:14px;color:#666;margin-bottom:0">
+      <span id="toggle-hint">尚未建立帳號？</span>
+      <span id="toggle-link" style="color:#4A7C59;font-weight:bold;text-decoration:underline;cursor:pointer">點此建立新帳號</span>
+    </p>
   </div>
 
-  <!-- 頭像選擇浮框 (Modal) -->
-  <div id="avatar-modal" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;justify-content:center;align-items:center;padding:20px;z-index:99">
+  <!-- 2. 個人讀書主畫面 -->
+  <div class="card hidden" id="dashboard-view">
+    <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:6px">
+      <img id="dash-avatar" src="" class="hidden" style="width:40px;height:40px;border-radius:50%;object-fit:cover;border:1.5px solid #4A7C59">
+      <h2 style="color:#4A7C59;margin:0">🎉 歡迎回來！</h2>
+    </div>
+    <p id="user-greeting" style="text-align:center;color:#666;font-size:14px;margin-top:4px;margin-bottom:16px"></p>
+    <div style="background:#F4F5F0;padding:16px;border-radius:16px;margin-bottom:14px;text-align:center">
+      <div id="timer-display" style="font-size:32px;font-weight:bold;margin-bottom:8px">00:00:00</div>
+      <div style="background:#DCE0DC;height:10px;border-radius:5px;overflow:hidden;margin-bottom:12px">
+        <div id="progress-bar" style="background:#4A7C59;height:100%;width:0%"></div>
+      </div>
+      <button type="button" class="btn" id="timer-btn" style="margin:0">▶ 開始計時 (目標60分)</button>
+    </div>
+    <textarea id="cloud-note" placeholder="寫下你的專屬讀書計畫與筆記..." style="width:100%;height:90px;padding:12px;border-radius:12px;border:1.5px solid #DCE0DC;font-size:16px;box-sizing:border-box;margin-bottom:12px"></textarea>
+    <button type="button" class="btn" id="save-btn">☁️ 儲存到個人雲端</button>
+    <button type="button" class="btn" id="view-id-btn" style="background:#5c8d6b">🪪 查看我的學生證</button>
+    <button type="button" class="btn" id="logout-btn" style="background:#888;margin:0">登出帳號</button>
+  </div>
+
+  <!-- 3. 學生資料輸入浮框 (置中、無法關閉) -->
+  <div id="profile-modal" class="modal-overlay hidden">
+    <div class="card" style="max-height:90vh;overflow-y:auto">
+      <div style="text-align:center;font-size:20px;color:#4A7C59;font-weight:bold;margin-bottom:18px">學生資料輸入</div>
+      
+      <!-- 上排：左側圓形頭像 + 右側輸入名稱 (A) -->
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">
+        <div id="avatar-box" onclick="openAvatarModal()" style="width:82px;height:82px;border-radius:50%;border:2px dashed #4A7C59;display:flex;align-items:center;justify-content:center;text-align:center;font-size:15px;color:#000;cursor:pointer;overflow:hidden;flex-shrink:0;background:#F4F5F0">
+          編輯頭像
+        </div>
+        <div style="flex:1">
+          <input type="text" id="input-name" placeholder="輸入名稱" style="margin:0;font-size:15px;color:#000">
+        </div>
+      </div>
+
+      <!-- 出生年（西元）/月/日 (B) -->
+      <label class="field-label" for="input-bday">出生年（西元）/月/日</label>
+      <input type="text" id="input-bday" inputmode="numeric" maxlength="10" placeholder="YYYY/MM/DD" value="    /  /  " style="font-size:15px;color:#000;letter-spacing:1px">
+
+      <!-- 性別 (C) -->
+      <label class="field-label" for="input-gender">性別</label>
+      <input type="text" id="input-gender" placeholder="請輸入性別" style="font-size:15px;color:#000">
+
+      <!-- 學校名稱 (D) -->
+      <label class="field-label" for="input-school">學校名稱</label>
+      <input type="text" id="input-school" value="舒日天晴學院" style="font-size:15px;color:#000">
+
+      <!-- 右下角確認按鈕 -->
+      <div style="text-align:right;margin-top:8px">
+        <button type="button" id="confirm-profile-btn" disabled style="background:#CCC;color:#fff;border:none;padding:10px 28px;border-radius:10px;font-size:16px;font-weight:bold;cursor:not-allowed">確認</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 頭像選擇浮框 (z-index 高於學生資料輸入框) -->
+  <div id="avatar-modal" class="modal-overlay hidden" style="z-index:110">
     <div class="card" style="position:relative;text-align:center;max-width:340px">
       <span onclick="closeAvatarModal()" style="position:absolute;right:18px;top:14px;font-size:22px;color:#888;cursor:pointer;font-weight:bold">×</span>
       <div style="width:120px;height:120px;border-radius:50%;border:2px solid #DCE0DC;margin:10px auto 20px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#F4F5F0">
@@ -55,67 +165,23 @@
       </div>
     </div>
   </div>
-  <div class="card hidden" id="dashboard-view">
-    <h2 style="color:#4A7C59;text-align:center;margin-bottom:6px">🎉 歡迎回來！</h2>
-    <p id="user-greeting" style="text-align:center;color:#666;font-size:14px;margin-bottom:16px"></p>
-    <div style="background:#F4F5F0;padding:16px;border-radius:16px;margin-bottom:14px;text-align:center">
-      <div id="timer-display" style="font-size:32px;font-weight:bold;margin-bottom:8px">00:00:00</div>
-      <div style="background:#DCE0DC;height:10px;border-radius:5px;overflow:hidden;margin-bottom:12px"><div id="progress-bar" style="background:#4A7C59;height:100%;width:0%"></div></div>
-      <button type="button" class="btn" id="timer-btn" style="margin:0">▶ 開始計時 (目標60分)</button>
+
+  <!-- 5. 台灣身分證比例學生證浮框 -->
+  <div id="id-card-modal" class="modal-overlay hidden" style="z-index:120;flex-direction:column;gap:16px">
+    <div class="id-card">
+      <div class="id-card-header" id="card-title">舒日天晴學院 的學生證</div>
+      <div class="id-card-body">
+        <img id="card-avatar" class="id-card-avatar" src="" alt="學生頭像">
+        <div class="id-card-info">
+          <div>名稱: <span id="card-name"></span></div>
+          <div>生日: <span id="card-bday"></span></div>
+          <div>性別: <span id="card-gender"></span></div>
+          <div>註冊日期: <span id="card-regdate"></span></div>
+        </div>
+      </div>
     </div>
-    <textarea id="cloud-note" placeholder="寫下你的專屬讀書計畫與筆記..." style="width:100%;height:90px;padding:12px;border-radius:12px;border:1.5px solid #DCE0DC;font-size:16px;box-sizing:border-box;margin-bottom:12px"></textarea>
-    <button type="button" class="btn" id="save-btn">☁️ 儲存到個人雲端</button>
-    <button type="button" class="btn" id="logout-btn" style="background:#888;margin:0">登出帳號</button>
+    <button type="button" class="btn" id="enter-space-btn" style="max-width:380px;margin:0">進入讀書空間</button>
   </div>
+
   <script type="module">
-    let tempAvatar = "", finalAvatar = "";
-    window.openAvatarModal = () => { document.getElementById('avatar-modal').classList.remove('hidden'); document.getElementById('avatar-modal').style.display = 'flex'; };
-    window.closeAvatarModal = () => { document.getElementById('avatar-modal').classList.add('hidden'); document.getElementById('avatar-modal').style.display = 'none'; };
-    window.selectAvatar = (src) => {
-      tempAvatar = src;
-      const img = document.getElementById('preview-img');
-      img.src = src; img.style.display = 'block';
-      document.getElementById('preview-hint').style.display = 'none';
-      document.getElementById('confirm-avatar-btn').style.background = '#4A7C59'; // 變綠色底
-    };
-    window.uploadAvatar = (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => selectAvatar(ev.target.result);
-      reader.readAsDataURL(file);
-    };
-    window.confirmAvatar = () => {
-      if (!tempAvatar) return;
-      finalAvatar = tempAvatar;
-      document.getElementById('avatar-box').innerHTML = `<img src="${finalAvatar}" style="width:100%;height:100%;object-fit:cover">`;
-      closeAvatarModal();
-    };
-    document.getElementById('save-profile-btn').onclick = async () => {
-      const sName = document.getElementById('stu-name').value.trim() || "同學";
-      await setDoc(doc(db, "users", uid, "data", "study"), { stuName: sName, avatar: finalAvatar }, { merge: true });
-      document.getElementById('profile-view').classList.add('hidden');
-      document.getElementById('profile-view').classList.remove('hidden');
-      document.getElementById('user-greeting').innerText = "你好，" + sName;
-    };
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, signInWithPopup, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-    import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-    const app = initializeApp({ apiKey: "AIzaSyA9tm3LQ5gCU0bCuTOo7aiFViAL_bDdSMc", authDomain: "study-plan-40fe4.firebaseapp.com", projectId: "study-plan-40fe4", appId: "1:987342681729:web:8990bf923c3f4d92b7bf80" });
-    const auth = getAuth(app), db = getFirestore(app, "study");
-    let uid = null, sec = 0, timer = null, isReg = false;
-    const updateUI = () => { document.getElementById('timer-display').innerText = new Date(sec * 1000).toISOString().slice(11, 19); document.getElementById('progress-bar').style.width = Math.min(100, (sec / 3600) * 100) + "%"; };
-    onAuthStateChanged(auth, async (u) => {
-      document.getElementById('login-view').classList.toggle('hidden', !!u);
-      document.getElementById('dashboard-view').classList.toggle('hidden', !u);
-      if (u) { uid = u.uid; document.getElementById('user-greeting').innerText = "你好，" + (u.displayName || u.email.split('@')[0]); const snap = await getDoc(doc(db, "users", uid, "data", "study")); if (snap.exists()) { sec = snap.data().sec || 0; document.getElementById('cloud-note').value = snap.data().note || ""; updateUI(); } }
-    });
-    document.getElementById('google-btn').onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => alert(e.message));
-    document.getElementById('toggle-link').onclick = () => { isReg = !isReg; document.getElementById('submit-btn').innerText = isReg ? '註冊並開始' : '開始今日讀書'; };
-    document.getElementById('email-form').onsubmit = (e) => { e.preventDefault(); const em = document.getElementById('email-input').value, pw = document.getElementById('pwd-input').value; (isReg ? createUserWithEmailAndPassword(auth, em, pw) : signInWithEmailAndPassword(auth, em, pw)).catch(err => alert(err.message)); };
-    document.getElementById('timer-btn').onclick = (e) => { if (timer) { clearInterval(timer); timer = null; e.target.innerText = "▶ 繼續計時"; } else { timer = setInterval(() => { sec++; updateUI(); }, 1000); e.target.innerText = "⏸ 暫停計時"; } };
-    document.getElementById('save-btn').onclick = async (e) => { await setDoc(doc(db, "users", uid, "data", "study"), { sec, note: document.getElementById('cloud-note').value }); e.target.innerText = "✅ 已同步到雲端！"; setTimeout(() => e.target.innerText = "☁️ 儲存到個人雲端", 2000); };
-    document.getElementById('logout-btn').onclick = () => signOut(auth);
-  </script>
-</body>
-</html>
