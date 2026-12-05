@@ -646,13 +646,6 @@ function confirmAvatarSelection() {
   document.getElementById('student-info-modal').style.display = 'flex';
   checkFormComplete();
 }
-          const currentUser = localStorage.getItem('studyApp_user');
-  if (currentUser) {
-    localStorage.setItem('student_profile_' + currentUser, 'true');
-  }
-
-
-
 // 10. 送出學生資料並顯示學生證
 function submitStudentInfo() {
   tempFormData.A = document.getElementById('input-name-A').value.trim();
@@ -674,6 +667,10 @@ function submitStudentInfo() {
   // 關閉輸入框，開啟學生證框
   document.getElementById('student-info-modal').style.display = 'none';
   document.getElementById('student-id-modal').style.display = 'flex';
+const currentUser = localStorage.getItem('studyApp_user');
+  if (currentUser) {
+    localStorage.setItem('student_profile_' + currentUser, 'true');
+  }
 }
 
 function closeIdCard() {
@@ -733,11 +730,11 @@ function closeIdCard() {
     <!-- 下面三個圓框 -->
     <div class="avatar-options-row">
       <!-- 基礎樣式 1（女學生） -->
-      <div class="avatar-option-circle" onclick="selectPresetAvatar('girl.png')">
+      <div class="avatar-option-circle" onclick="selectPresetAvatar('4766.png')">
         <img src="4766.png" alt="女學生">
       </div>
       <!-- 基礎樣式 2（男學生） -->
-      <div class="avatar-option-circle" onclick="selectPresetAvatar('boy.png')">
+      <div class="avatar-option-circle" onclick="selectPresetAvatar('4765.png')">
         <img src="4765.png" alt="男學生">
       </div>
       <!-- 第三個：本機相簿 -->
