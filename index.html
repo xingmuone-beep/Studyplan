@@ -249,6 +249,98 @@ document.getElementById('auth-subtitle').innerText =document.querySelector('h1')
       document.getElementById('auth-form').reset();
     }
   </script>
+<!-- 1. 學生資料輸入浮框 -->
+<div id="student-info-modal" class="custom-modal-overlay" style="display: none;">
+  <div class="custom-modal-box">
+    <h2 class="modal-title-green">學生資料輸入</h2>
+    
+    <div class="info-form-layout">
+      <!-- 左側頭像區塊 -->
+      <div class="avatar-upload-circle" id="open-avatar-btn" onclick="openAvatarModal()">
+        <img id="preview-avatar-img" src="" alt="頭像" style="display: none;">
+        <span id="avatar-placeholder-text">編輯頭像</span>
+      </div>
+
+      <!-- 右側資料輸入欄位 -->
+      <div class="info-inputs-group">
+        <div class="input-row">
+          <input type="text" id="input-name-A" placeholder="輸入名稱" oninput="checkFormComplete()">
+        </div>
+        <div class="input-row">
+          <input type="text" id="input-bday-B" placeholder="出生年(西元)/月/日" maxlength="10" oninput="formatBirthdayInput(this); checkFormComplete()">
+        </div>
+        <div class="input-row">
+          <input type="text" id="input-gender-C" placeholder="性別" oninput="checkFormComplete()">
+        </div>
+        <div class="input-row">
+          <input type="text" id="input-school-D" value="舒日天晴學院" oninput="checkFormComplete()">
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button id="confirm-info-btn" class="confirm-btn-gray" disabled onclick="submitStudentInfo()">確認</button>
+    </div>
+  </div>
+</div>
+
+<!-- 2. 選擇與調整頭像浮框 -->
+<div id="avatar-select-modal" class="custom-modal-overlay" style="display: none;">
+  <div class="custom-modal-box">
+    <!-- 最中間上面：圓形預覽與縮放調整 -->
+    <div class="avatar-cropper-area">
+      <div class="avatar-crop-circle" id="crop-circle">
+        <img id="crop-target-img" src="" alt="預覽頭像" style="display: none;">
+      </div>
+      <div class="zoom-control" id="zoom-control-box" style="display: none;">
+        <label>調整大小：</label>
+        <input type="range" id="avatar-zoom-slider" min="1" max="2.5" step="0.05" value="1" oninput="updateAvatarZoom(this.value)">
+      </div>
+    </div>
+
+    <!-- 下面三個圓框 -->
+    <div class="avatar-options-row">
+      <!-- 基礎樣式 1（女學生） -->
+      <div class="avatar-option-circle" onclick="selectPresetAvatar('girl.png')">
+        <img src="girl.png" alt="女學生頭像">
+      </div>
+      <!-- 基礎樣式 2（男學生） -->
+      <div class="avatar-option-circle" onclick="selectPresetAvatar('boy.png')">
+        <img src="boy.png" alt="男學生頭像">
+      </div>
+      <!-- 第三個：本機相簿 -->
+      <div class="avatar-option-circle album-btn" onclick="document.getElementById('local-avatar-input').click()">
+        <span>相簿</span>
+        <input type="file" id="local-avatar-input" accept="image/*" style="display: none;" onchange="handleLocalImage(event)">
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button id="confirm-avatar-btn" class="confirm-btn-gray" disabled onclick="confirmAvatarSelection()">確認</button>
+    </div>
+  </div>
+</div>
+
+<!-- 3. 台灣身分證比例學生證浮框 -->
+<div id="student-id-modal" class="custom-modal-overlay" style="display: none;">
+  <div class="id-card-box">
+    <div class="id-card-header"><span id="card-school-D"></span> 的學生證</div>
+    <div class="id-card-body">
+      <div class="id-card-avatar">
+        <img id="card-avatar-img" src="" alt="學生證頭像">
+      </div>
+      <div class="id-card-details">
+        <p>名稱: <span id="card-name-A"></span></p>
+        <p>生日: <span id="card-bday-B"></span></p>
+        <p>性別: <span id="card-gender-C"></span></p>
+        <p>註冊日期: <span id="card-regdate-E"></span></p>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="confirm-btn-green" onclick="closeIdCard()">開始使用</button>
+    </div>
+  </div>
+</div>
 
 </body>
 </html>
