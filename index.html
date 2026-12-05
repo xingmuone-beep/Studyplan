@@ -654,11 +654,11 @@ function submitStudentInfo() {
   tempFormData.C = document.getElementById('input-gender-C').value.trim();
   tempFormData.D = document.getElementById('input-school-D').value.trim();
 
-  // 填入學生證內容
-  document.getElementById('card-school-D').textContent = tempFormData.D;
+  // 填入學生證內容（標題為名稱 A，下方為 性別 C、生日 B、學院 D、註冊日期 E）
   document.getElementById('card-name-A').textContent = tempFormData.A;
-  document.getElementById('card-bday-B').textContent = tempFormData.B;
   document.getElementById('card-gender-C').textContent = tempFormData.C;
+  document.getElementById('card-bday-B').textContent = tempFormData.B;
+  document.getElementById('card-school-D').textContent = tempFormData.D;
   document.getElementById('card-regdate-E').textContent = tempFormData.E;
 
   const cardImg = document.getElementById('card-avatar-img');
@@ -668,11 +668,14 @@ function submitStudentInfo() {
   // 關閉輸入框，開啟學生證框
   document.getElementById('student-info-modal').style.display = 'none';
   document.getElementById('student-id-modal').style.display = 'flex';
-const currentUser = localStorage.getItem('studyApp_user');
+
+  // 紀錄該帳號已完成資料填寫
+  const currentUser = localStorage.getItem('studyApp_user');
   if (currentUser) {
     localStorage.setItem('student_profile_' + currentUser, 'true');
   }
 }
+
 
 function closeIdCard() {
   document.getElementById('student-id-modal').style.display = 'none';
@@ -754,15 +757,15 @@ function closeIdCard() {
 <!-- 3. 台灣身分證比例學生證浮框 -->
 <div id="student-id-modal" class="custom-modal-overlay" style="display: none;">
   <div class="id-card-box">
-    <div class="id-card-header"><span id="card-school-D"></span> 的學生證</div>
+    <div class="id-card-header"><span id="card-name-A"></span> 的學生證</div>
     <div class="id-card-body">
       <div class="id-card-avatar">
         <img id="card-avatar-img" src="" alt="學生證頭像">
       </div>
       <div class="id-card-details">
-        <p>名稱: <span id="card-name-A"></span></p>
-        <p>生日: <span id="card-bday-B"></span></p>
         <p>性別: <span id="card-gender-C"></span></p>
+        <p>生日: <span id="card-bday-B"></span></p>
+        <p>學院: <span id="card-school-D"></span></p>
         <p>註冊日期: <span id="card-regdate-E"></span></p>
       </div>
     </div>
@@ -771,6 +774,7 @@ function closeIdCard() {
     </div>
   </div>
 </div>
+
 
 </body>
 </html>
