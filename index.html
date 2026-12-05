@@ -361,7 +361,7 @@
   align-items: flex-start;
   gap: 16px;
   flex: 1;
-  padding-left: 30px; /* 👈 調整這個數字就能把頭像和文字一起往右推（覺得不夠右邊可改成 35px） */
+   /* 👈 調整這個數字就能把頭像和文字一起往右推（覺得不夠右邊可改成 35px） */
 }
 
 
@@ -374,6 +374,7 @@
   flex-shrink: 0;
   background: #fff;
   margin-top: -5px;          /* 微調高度，讓圓框視覺上精準對齊「名稱」旁 */
+padding-left: 18px;
 }
 
 .id-card-avatar img {
@@ -389,6 +390,7 @@
   justify-content: center;
   text-align: left;
   gap: 6px;
+    padding-left: 30px;
 }
 
 .id-card-details p {
@@ -866,8 +868,65 @@ function cancelLongPress() {
   const promptTextEl = document.getElementById('long-press-prompt');
   const progressBoxEl = document.getElementById('long-press-progress');
   const progressCircleEl = document.getElementById('progress-ring-circle');
+let pressTimer = null;
+let pressStartTime = 0;
+let isCardStamped = false;
+const PRESS_DURATION = 5000;
+const CIRCLE_CIRCUMFERENCE = 138.23;
 
-  // 未滿 5 秒放開，恢復成「長按註冊學生證」文字
+function isIdModalVisible() {
+  const modal = document.getElementById('student-id-modal');
+  return modal && modal.style.display !== 'none';
+}
+
+function startLongPress() {
+  if (!isIdModalVisible()) return;
+  if (isCardStamped) {
+    closeIdCard();
+    return;
+  }
+  if (pressTimer) return;
+
+  const promptTextEl = document.getElementById('long-press-prompt');
+  const progressBoxEl = document.getElementById('long-press-progress');
+  const progressCircleEl = document.getElementById('progress-ring-circle');
+  const progressSecEl = document.getElementById('progress-seconds-text');
+
+  if (promptTextEl) promptTextEl.style.display = 'none';
+  if (progressBoxEl) progressBoxEl.style.display = 'flex';
+  pressStartTime = Date.now();
+
+  pressTimer = setInterval(function() {
+    const elapsed = Date.now() - pressStartTime;
+    const progress = Math.min(elapsed / PRESS_DURATION, 1);
+
+    if (progressCircleEl) {
+      progressCircleEl.style.strokeDashoffset = CIRCLE_CIRCUMFERENCE * (1 - progress);
+    }
+    if (progressSecEl) {
+      const remainSec = Math.ceil((PRESS_DURATION - elapsed) / 1000);
+      progressSecEl.textContent = remainSec > 0 ? remainSec : 0;
+    }
+
+    if (progress >= 1) {
+      clearInterval(pressTimer);
+      pressTimer = null;
+      completeStampRegistration();
+    }
+  }, 30);
+}
+
+function cancelLongPress() {
+  if (!isIdModalVisible() || isCardStamped) return;
+  if (pressTimer) {
+    clearInterval(pressTimer);
+    pressTimer = null;
+  }
+
+  const promptTextEl = document.getElementById('long-press-prompt');
+  const progressBoxEl = document.getElementById('long-press-progress');
+  const progressCircleEl = document.getElementById('progress-ring-circle');
+
   if (progressBoxEl) progressBoxEl.style.display = 'none';
   if (progressCircleEl) progressCircleEl.style.strokeDashoffset = CIRCLE_CIRCUMFERENCE;
   if (promptTextEl) promptTextEl.style.display = 'block';
@@ -875,31 +934,30 @@ function cancelLongPress() {
 
 function completeStampRegistration() {
   isCardStamped = true;
-  document.getElementById('long-press-progress').style.display = 'none';
-
-  // 顯示右下角 PASSED 印章
-  document.getElementById('id-stamp-img').style.display = 'block';
-
-  // 更新下方提示文字
+  const progressBoxEl = document.getElementById('long-press-progress');
+  const stampImgEl = document.getElementById('id-stamp-img');
   const promptTextEl = document.getElementById('long-press-prompt');
-  promptTextEl.textContent = '註冊完成！點擊任意處開始使用';
-  promptTextEl.style.display = 'block';
+
+  if (progressBoxEl) progressBoxEl.style.display = 'none';
+  if (stampImgEl) stampImgEl.style.display = 'block';
+  if (promptTextEl) {
+    promptTextEl.textContent = '註冊完成！點擊任意處開始使用';
+    promptTextEl.style.display = 'block';
+  }
 }
 
-// 綁定全域手機觸控與電腦滑鼠長按事件，並防止手機長按跳出系統選單
-document.addEventListener('mousedown', startLongPress);
-document.addEventListener('touchstart', startLongPress, { passive: true });
-document.addEventListener('mouseup', cancelLongPress);
-document.addEventListener('touchend', cancelLongPress);
-document.addEventListener('touchcancel', cancelLongPress);
-document.addEventListener('contextmenu', function(e) {
+window.addEventListener('mousedown', startLongPress);
+window.addEventListener('touchstart', startLongPress, { passive: true });
+window.addEventListener('mouseup', cancelLongPress);
+window.addEventListener('touchend', cancelLongPress);
+window.addEventListener('touchcancel', cancelLongPress);
+window.addEventListener('contextmenu', function(e) {
   if (isIdModalVisible()) e.preventDefault();
 });
 
 function closeIdCard() {
   document.getElementById('student-id-modal').style.display = 'none';
 }
-
 
   </script>
 <!-- 1. 學生資料輸入浮框 -->
@@ -976,7 +1034,6 @@ function closeIdCard() {
 
 <!-- 3. 台灣身分證比例學生證浮框（含長按 5 秒蓋章功能） -->
 <div id="student-id-modal" class="custom-modal-overlay id-modal-column" style="display: none;">
-  <!-- 自動去除印章黑底的濾鏡 -->
   <svg width="0" height="0" style="position: absolute;">
     <filter id="stamp-transparent-bg">
       <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  1.5 0 0 0 0"/>
@@ -985,12 +1042,10 @@ function closeIdCard() {
 
   <div class="id-card-box">
     <div class="id-card-header">學生證</div>
-    
     <div class="id-card-body">
       <div class="id-card-avatar">
         <img id="card-avatar-img" src="" alt="學生證頭像">
       </div>
-      
       <div class="id-card-details">
         <div class="id-field-row">
           <span class="field-label">名稱:</span>
@@ -1014,15 +1069,11 @@ function closeIdCard() {
         </div>
       </div>
     </div>
-
-    <!-- 右下角 PASSED 註冊章 -->
     <img id="id-stamp-img" src="passed-stamp.png" alt="註冊章" class="id-card-stamp" style="display: none;">
   </div>
 
-  <!-- 學生證下方提示文字 / 圓形進度條區 -->
   <div class="stamp-action-area">
     <div id="long-press-prompt" class="press-prompt-text">長按註冊學生證</div>
-    
     <div id="long-press-progress" class="circular-progress-box" style="display: none;">
       <svg class="progress-ring" width="54" height="54">
         <circle class="progress-ring-bg" stroke="rgba(255,255,255,0.3)" stroke-width="5" fill="transparent" r="22" cx="27" cy="27"/>
