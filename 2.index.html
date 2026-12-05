@@ -301,7 +301,7 @@
       width: 100%;
       aspect-ratio: 85.6 / 54; /* 台灣身分證比例 */
       /* 2. 使用第二張粉彩波浪照片作為學生證背景，並疊加微透明白底讓文字清晰 */
-      background-image: linear-gradient(rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.25)), url('card-bg.png');
+      background-image: linear-gradient(rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.25)), url('pngtree-abstract-backgrouns-set-grunge-texture-minimalistic-art-brush-strokes-style-design-image_739359.jpg');
       background-size: cover;
       background-position: center;
       border: 2.5px solid #2e7d32;
@@ -367,7 +367,7 @@
       object-fit: contain;
       z-index: 20; /* 在學生證所有內容的上方 */
       pointer-events: none;
-      opacity: 0;
+      opacity: 20;
       transform: scale(2.2) rotate(-12deg);
       transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
       /* 若你的 passed.png 仍是黑底紅字，開啟下面這行可自動濾掉純黑背景，只留紅印章 */
@@ -479,12 +479,12 @@
     </form>
 
     <div class="switch-mode">
-      <p id="switch-text">尚未建立帳號：<span onclick="toggleMode()">點此建立新帳號</span></p>
+      <p id="switch-text">尚未建立帳號: <span onclick="toggleMode()">點此建立新帳號</span></p>
     </div>
   </div>
 
   <div class="login-card hidden" id="dashboard-box" style="text-align: center;">
-    <h1 style="color: var(--accent-10); margin-bottom: 16px;">🎉 歡迎回來！</h1>
+    <h1 style="color: var(--accent-10); margin-bottom: 16px;">努力就是成長！</h1>
     <p id="welcome-user" style="font-size: 18px; margin-bottom: 24px;"></p>
     <button type="button" class="btn-primary" onclick="alert('準備進入讀書計時器！')">開始</button>
     <button type="button" class="btn-secondary" onclick="logout()">登出帳號</button>
@@ -492,7 +492,7 @@
 
   <div id="modalProfileInput" class="modal-overlay">
     <div class="modal-box">
-      <div class="modal-title-green">學生資料輸入</div>
+      <div class="modal-title-green">學生資料建檔</div>
       <div class="profile-form-body">
         <div id="btnOpenAvatarModal" class="avatar-trigger">
           <span id="avatarPlaceholderText">編輯頭像</span>
@@ -512,7 +512,7 @@
           </div>
           <div>
             <label for="inputSchoolD">學校名稱</label>
-            <input type="text" id="inputSchoolD" value="舒日天晴學院">
+            <input type="text" id="inputSchoolD" value="書慕楓情學院">
           </div>
         </div>
       </div>
@@ -536,10 +536,10 @@
       </div>
       <div class="avatar-choices">
         <div class="choice-circle" id="choicePreset1" data-src="4765.png">
-          <img src="4765.png" alt="頭像 4765">
+          <img src="4765.png" alt="女生頭像 4765">
         </div>
         <div class="choice-circle" id="choicePreset2" data-src="4766.png">
-          <img src="4766.png" alt="頭像 4766">
+          <img src="4766.png" alt="男生頭像 4766">
         </div>
         <div class="choice-circle" id="choiceLocalAlbum">從相簿選擇</div>
         <input type="file" id="localImageInput" accept="image/*" style="display:none;">
@@ -553,7 +553,7 @@
   <div id="modalStudentCard" class="modal-overlay">
     <div class="card-modal-wrapper">
       <div class="student-id-card">
-        <div id="cardHeaderTitle" class="id-card-header">舒日天晴學院 的學生證</div>
+        <div id="cardHeaderTitle" class="id-card-header">學生證</div>
         <div class="id-card-body">
           <div class="id-card-avatar">
             <img id="cardAvatarImg" src="" alt="學生頭像">
@@ -565,7 +565,7 @@
             <div id="cardFieldRegDate">註冊日期: </div>
           </div>
         </div>
-        <img id="passedStampImg" class="passed-stamp" src="passed.png" alt="PASSED">
+        <img id="passedStampImg" class="passed-stamp" src="4887~2.png" alt="PASSED">
       </div>
 
       <div class="hold-register-area" id="holdArea">
@@ -574,9 +574,9 @@
             <circle class="hold-progress-bg" cx="42" cy="42" r="36"></circle>
             <circle class="hold-progress-bar" id="holdProgressCircle" cx="42" cy="42" r="36"></circle>
           </svg>
-          <div class="hold-inner-circle">按住<br>蓋章</div>
+          <div class="hold-inner-circle"></div>
         </div>
-        <div class="hold-label-text" id="holdStatusText">長按註冊學生證</div>
+        <div class="hold-label-text" id="holdStatusText">長按完成建檔</div>
       </div>
     </div>
   </div>
@@ -590,7 +590,7 @@
       A: "",
       B: "",
       C: "",
-      D: "舒日天晴學院",
+      D: "書慕楓情學院",
       E: ""
     };
 
@@ -644,11 +644,11 @@
       const users = getUsersDB();
 
       if (!acc || !pwd) {
-        alert("請輸入完整的帳號與密碼！");
+        alert("請輸入正確的帳號與密碼！");
         return;
       }
       if (pwd.length < 4) {
-        alert("密碼長度至少需要 4 個字元！");
+        alert("至少需要 4 個字元！");
         return;
       }
 
@@ -669,7 +669,7 @@
         enterDashboard(acc);
       } else {
         if (!users[acc]) {
-          alert("找不到此帳號，請先點擊「點此建立新帳號」註冊！");
+          alert("找不到此帳號，請先註冊帳號！");
           return;
         }
         if (users[acc].password !== pwd) {
