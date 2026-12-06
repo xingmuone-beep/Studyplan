@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>我的讀書空間</title>
+  <style>
+    body { font-family: "Microsoft JhengHei", sans-serif; background: #f4f7f5; padding: 20px; text-align: center; }
+    .card { background: #fff; max-width: 480px; margin: 20px auto; padding: 28px; border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
+    .avatar { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 2px solid #2e7d32; }
+    .btn-logout { margin-top: 20px; padding: 10px 20px; background: #e0e0e0; border: none; border-radius: 8px; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <img id="userAvatar" class="avatar" src="" alt="頭像">
+    <h2 id="welcomeTitle" style="color: #2e7d32; margin: 12px 0;">努力就是成長！</h2>
+    <p id="schoolInfo" style="color: #666;"></p>
+
+    <!-- 之後你的讀書計時器、課表、筆記功能都可以直接寫在這裡 -->
+
+    <button class="btn-logout" onclick="logout()">登出帳號</button>
+  </div>
+
+  <script>
+    // 1. 檢查是否有登入（防止有人直接輸入網址偷跑進來）
+    const currentAcc = localStorage.getItem("currentUser");
+    const users = JSON.parse(localStorage.getItem("studyAppUsers") || "{}");
+
+    if (!currentAcc || !users[currentAcc]) {
+      // 沒登入就踢回登入頁
+      window.location.href = "index.html";
+    } else {
+      // 2. 讀取該帳號在 index.html 填寫的學生資料
+      const info = users[currentAcc].studentData;
+      if (info) {
+        document.getElementById("welcomeTitle").textContent = `你好，${info.A}！`;
+        document.getElementById("schoolInfo").textContent = `${info.D} 學生`;
+        document.getElementById("userAvatar").src = info.avatarSrc;
+      }
+    }
+
+    // 3. 登出並跳回 index.html
+    function logout() {
+      localStorage.removeItem("currentUser");
+      window.location.href = "index.html";
+    }
+  </script>
+</body>
+</html>
