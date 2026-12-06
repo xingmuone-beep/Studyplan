@@ -680,9 +680,17 @@
     });
 
     function enterDashboard(acc) {
-      const users = getUsersDB();
-      document.getElementById("auth-box").classList.add("hidden");
-      document.getElementById("dashboard-box").classList.remove("hidden");
+  const users = getUsersDB();
+  localStorage.setItem("currentUser", acc); // ★ 記住是誰登入的
+
+  if (!users[acc].profileCompleted) {
+    studentData.E = users[acc].regDate || getTodayFormatted();
+    document.getElementById("modalProfileInput").classList.add("active");
+  } else {
+    // ★ 已經填過學生證的老帳號，直接跳轉到 study.html
+    window.location.href = "study.html";
+  }
+}
 
       const displayName = (users[acc].studentData && users[acc].studentData.A) || acc;
       document.getElementById("welcome-user").textContent = `你好，${displayName}！`;
@@ -889,10 +897,8 @@ function updateHoldProgress(timestamp) {
     holdStatusText.textContent = "註冊完成！正在進入讀書空間...";
 
     setTimeout(() => {
-      document
-        .getElementById("modalStudentCard")
-        .classList.remove("active");
-    }, 1300);
+  window.location.href = "study.html"; // ★ 蓋章完成，跳轉到讀書空間
+}, 1300);
   }
 }
 
