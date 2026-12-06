@@ -687,20 +687,16 @@
 
     function enterDashboard(acc) {
   const users = getUsersDB();
-
-  // 記住目前登入者
   localStorage.setItem("currentUser", acc);
 
   if (!users[acc].profileCompleted) {
     studentData.E = users[acc].regDate || getTodayFormatted();
-
-    document.getElementById("modalProfileInput")
-      .classList.add("active");
+    document.getElementById("modalProfileInput").classList.add("active");
   } else {
-    // 已完成學生資料，直接進入讀書頁面
     window.location.href = "study.html";
   }
-    }
+}
+
 
     function logout() {
       currentLoggedInAccount = "";
@@ -866,8 +862,7 @@
     });
 
     
-    const btnHold = document.getElementById("btnHoldRegister");
-cons    const holdArea = document.getElementById("holdArea");
+    const holdArea = document.getElementById("holdArea");
     const btnHold = document.getElementById("btnHoldRegister");
     const progressCircle = document.getElementById("holdProgressCircle");
     const passedStampImg = document.getElementById("passedStampImg");
