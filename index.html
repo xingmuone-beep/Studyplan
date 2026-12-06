@@ -494,6 +494,8 @@
   </div>
 
   <div id="modalProfileInput" class="modal-overlay">
+    <!-- 3. 浮框一：學生資料建檔 -->
+  <div id="modalProfileInput" class="modal-overlay">
     <div class="modal-box">
       <div class="modal-title-green">學生資料建檔</div>
       <div class="profile-form-body">
@@ -502,12 +504,10 @@
           <img id="profileAvatarPreview" src="" alt="頭像" style="display:none;">
         </div>
         <div class="profile-inputs">
-                  <div class="profile-inputs">
           <div>
             <label for="inputNameA">名稱</label>
-            <input type="text" id="inputNameA" placeholder="請輸入名稱">
+            <input type="text" id="inputNameA" placeholder="輸入名稱">
           </div>
-
           <div>
             <label for="inputBirthB">出生年(西元)/月/日</label>
             <input type="text" id="inputBirthB" placeholder="YYYY/MM/DD" maxlength="10" inputmode="numeric">
@@ -516,24 +516,18 @@
             <label for="inputGenderC">性別</label>
             <input type="text" id="inputGenderC" placeholder="請輸入性別">
           </div>
-                    <div>
+          <div>
             <label for="inputSchoolD">學院名稱</label>
             <input type="text" id="inputSchoolD" value="書慕楓情">
           </div>
-        </div> <!-- 1. 關閉右側輸入欄 (profile-inputs) -->
-      </div>   <!-- 2. 關閉左右並排區 (profile-form-body) ★必須在確認鍵前面！ -->
-
-      <div class="modal-footer">
-        <button id="btnConfirmProfile" class="btn-confirm" disabled>確認</button>
+        </div>
       </div>
-    </div>     <!-- 3. 關閉白色浮框 (modal-box) -->
-  </div>       <!-- 4. 關閉黑色遮罩 (modalProfileInput) -->
-
       <div class="modal-footer">
         <button id="btnConfirmProfile" class="btn-confirm" disabled>確認</button>
       </div>
     </div>
   </div>
+
 
   <div id="modalAvatarSelect" class="modal-overlay">
     <div class="modal-box">
