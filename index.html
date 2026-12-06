@@ -361,21 +361,41 @@
     }
 
     /* 3. PASSED 印章：位於學生證右下角、學生證上方圖層 */
-    .passed-stamp {
-  position: absolute;
-  right: 16px;
-  bottom: 12px;
-  width: 115px;
-  height: 115px;
-  object-fit: contain;
-  z-index: 20;
-  pointer-events: none;
-  opacity: 0;
-  transform: scale(2.2) rotate(-12deg);
-  transition: opacity 0.25s ease,
-              transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  filter: contrast(1.2);
+        .passed-stamp {
+      position: absolute;
+      right: 16px;
+      bottom: 12px;
+      width: 115px;
+      height: 115px;
+      object-fit: contain;
+      z-index: 20;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(3.8) rotate(-22deg);
+      filter: contrast(1.2);
     }
+
+    .passed-stamp.show,
+    .passed-stamp.visible,
+    .passed-stamp.active {
+      animation: stampSlam 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes stampSlam {
+      0% {
+        opacity: 0;
+        transform: scale(3.8) rotate(-25deg);
+      }
+      70% {
+        opacity: 1;
+        transform: scale(0.9) rotate(-10deg);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) rotate(-12deg);
+      }
+    }
+
     /* 4. 長按註冊學生證區塊（徹底防止手機長按反白選取） */
     /* ★ 1. 在這裡修改圓形進度條整體大小（例如 80px、96px、120px） */
     :root {
@@ -578,7 +598,7 @@
             <circle class="hold-progress-bg" cx="50" cy="50" r="46"></circle>
             <circle class="hold-progress-bar" id="holdProgressCircle" cx="50" cy="50" r="46"></circle>
           </svg>
-          <div class="hold-center-text" id="holdStatusText">完成最後一步<br> （長按） </div>
+          <div class="hold-center-text" id="holdStatusText">完成建檔<br> （長按） </div>
         </div>
       </div>
     </div>
