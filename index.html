@@ -503,7 +503,8 @@
         </div>
         <div class="profile-inputs">
           <div>
-            <input type="text" id="inputNameA" placeholder="輸入名稱">
+            <label for="inputGenderA">名稱</label>
+            <input type="text" id="inputNameA" placeholder="請輸入名稱">
           </div>
           <div>
             <label for="inputBirthB">出生年(西元)/月/日</label>
@@ -631,7 +632,7 @@
       const switchText = document.getElementById("switch-text");
 
       if (isRegisterMode) {
-        subtitle.textContent = "建立新帳號";
+        subtitle.textContent = "註冊";
         submitBtn.textContent = "確認建立帳號";
         switchText.innerHTML = '已有帳號：<span onclick="toggleMode()">點此返回登入</span>';
       } else {
