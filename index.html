@@ -377,79 +377,84 @@
   filter: contrast(1.2);
     }
     /* 4. 長按註冊學生證區塊（徹底防止手機長按反白選取） */
+    /* ★ 1. 在這裡修改圓形進度條整體大小（例如 80px、96px、120px） */
+    :root {
+      --hold-size: 96px;
+    }
+
+    /* 長按按鈕外層容器（徹底防止手機長按反白） */
     .hold-register-area {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
       user-select: none;
       -webkit-user-select: none;
       -webkit-touch-callout: none;
+      touch-action: none;
     }
+
+    /* 透明圓形按鈕本體 */
     .hold-btn-wrapper {
       position: relative;
-      width: 84px;
-      height: 84px;
+      width: var(--hold-size);
+      height: var(--hold-size);
+      border-radius: 50%;
+      background: transparent; /* 完全透明 */
       display: flex;
       justify-content: center;
       align-items: center;
       cursor: pointer;
-      touch-action: none; /* 防止觸控滑動或系統長按選單 */
+      touch-action: none;
       user-select: none;
       -webkit-user-select: none;
       -webkit-touch-callout: none;
     }
+
+    /* SVG 進度條圖層（使用 viewBox 0 0 100 100 自動跟隨外層大小縮放） */
     .hold-progress-svg {
       position: absolute;
       inset: 0;
-      width: 84px;
-      height: 84px;
+      width: 100%;
+      height: 100%;
       transform: rotate(-90deg);
       pointer-events: none;
     }
+
+    /* 平時外框淡線（若希望未按時完全看不見外框，可把 stroke 改成 transparent） */
     .hold-progress-bg {
-      fill: rgba(255, 255, 255, 0.2);
-      stroke: rgba(255, 255, 255, 0.45);
-      stroke-width: 6;
+      fill: transparent;
+      stroke: rgba(0, 0, 0, 0.25);
+      stroke-width: 4;
     }
+
+    /* 長按時沿著圓邊跑出的黑線（圓周長固定為 2 * PI * 46 = 289.03） */
     .hold-progress-bar {
       fill: none;
-      stroke: #4caf50;
-      stroke-width: 6;
+      stroke: #000000; /* 黑色進度線 */
+      stroke-width: 4.5;
       stroke-linecap: round;
-      stroke-dasharray: 226.2; /* 2 * PI * 36 */
-      stroke-dashoffset: 226.2;
-      transition: stroke-dashoffset 0.05s linear;
+      stroke-dasharray: 289.03;
+      stroke-dashoffset: 289.03;
     }
-    .hold-inner-circle {
-      width: 64px;
-      height: 64px;
-      border-radius: 50%;
-      background: #2e7d32;
-      color: #ffffff;
-      font-size: 13px;
+
+    /* 圓形正中央的「長按...」文字（透明底、黑字，若背景較暗可改 #ffffff） */
+    .hold-center-text {
+      color: #000000;
+      font-size: 14px;
       font-weight: bold;
-      display: flex;
-      justify-content: center;
-      align-items: center;
       text-align: center;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-      pointer-events: none;
-      transition: transform 0.15s;
-    }
-    .hold-btn-wrapper:active .hold-inner-circle,
-    .hold-btn-wrapper.pressing .hold-inner-circle {
-      transform: scale(0.92);
-      background: #1b5e20;
-    }
-    .hold-label-text {
-      color: #ffffff;
-      font-size: 15px;
-      font-weight: bold;
-      letter-spacing: 0.5px;
+      line-height: 1.3;
+      padding: 0 8px;
       pointer-events: none;
       user-select: none;
       -webkit-user-select: none;
+      transition: opacity 0.12s ease;
+    }
+
+    /* 長按期間隱藏「長按...」文字 */
+    .hold-btn-wrapper.pressing .hold-center-text,
+    .hold-btn-wrapper.done .hold-center-text {
+      opacity: 0;
     }
   </style>
 </head>
@@ -567,17 +572,18 @@
       </div>
 
       <div class="hold-register-area" id="holdArea">
+            <div class="hold-register-area" id="holdArea">
         <div class="hold-btn-wrapper" id="btnHoldRegister">
-          <svg class="hold-progress-svg" viewBox="0 0 84 84">
-            <circle class="hold-progress-bg" cx="42" cy="42" r="36"></circle>
-            <circle class="hold-progress-bar" id="holdProgressCircle" cx="42" cy="42" r="36"></circle>
+          <svg class="hold-progress-svg" viewBox="0 0 100 100">
+            <circle class="hold-progress-bg" cx="50" cy="50" r="46"></circle>
+            <circle class="hold-progress-bar" id="holdProgressCircle" cx="50" cy="50" r="46"></circle>
           </svg>
-          <div class="hold-inner-circle"></div>
+          <div class="hold-center-text" id="holdStatusText">長按完成建檔</div>
         </div>
-        <div class="hold-label-text" id="holdStatusText">長按完成建檔</div>
       </div>
     </div>
   </div>
+
   <script>
     let isRegisterMode = false;
     let currentLoggedInAccount = "";
@@ -861,77 +867,55 @@
 
     
     const btnHold = document.getElementById("btnHoldRegister");
-const progressCircle = document.getElementById("holdProgressCircle");
-const passedStampImg = document.getElementById("passedStampImg");
-const holdStatusText = document.getElementById("holdStatusText");
+cons    const holdArea = document.getElementById("holdArea");
+    const btnHold = document.getElementById("btnHoldRegister");
+    const progressCircle = document.getElementById("holdProgressCircle");
+    const passedStampImg = document.getElementById("passedStampImg");
+    const CIRCUMFERENCE = 289.03;
+    const HOLD_DURATION = 1200;
+    let holdStartTime = null, holdRafId = null, isStamped = false;
 
-const CIRCUMFERENCE = 2 * Math.PI * 36;
-const HOLD_DURATION = 1200;
+    function updateHoldProgress(timestamp) {
+      if (!holdStartTime) holdStartTime = timestamp;
+      const ratio = Math.min((timestamp - holdStartTime) / HOLD_DURATION, 1);
+      progressCircle.style.strokeDashoffset = CIRCUMFERENCE * (1 - ratio);
 
-let holdStartTime = null;
-let holdRafId = null;
-let isStamped = false;
+      if (ratio < 1) {
+        holdRafId = requestAnimationFrame(updateHoldProgress);
+      } else {
+        isStamped = true;
+        btnHold.classList.remove("pressing");
+        btnHold.classList.add("done");
+        passedStampImg.classList.add("stamped");
+        setTimeout(() => {
+          window.location.href = "study.html";
+        }, 1300);
+      }
+    }
 
-function updateHoldProgress(timestamp) {
-  if (holdStartTime === null) {
-    holdStartTime = timestamp;
-  }
+    function startHold(e) {
+      if (e.cancelable) e.preventDefault();
+      if (isStamped) return;
+      btnHold.classList.add("pressing");
+      holdStartTime = null;
+      cancelAnimationFrame(holdRafId);
+      holdRafId = requestAnimationFrame(updateHoldProgress);
+    }
 
-  const elapsed = timestamp - holdStartTime;
-  const ratio = Math.min(elapsed / HOLD_DURATION, 1);
+    function cancelHold() {
+      if (isStamped) return;
+      btnHold.classList.remove("pressing");
+      cancelAnimationFrame(holdRafId);
+      holdStartTime = null;
+      progressCircle.style.strokeDashoffset = CIRCUMFERENCE;
+    }
 
-  progressCircle.style.strokeDashoffset =
-    String(CIRCUMFERENCE * (1 - ratio));
-
-  if (ratio < 1) {
-    holdRafId = requestAnimationFrame(updateHoldProgress);
-  } else {
-    isStamped = true;
-    btnHold.classList.remove("pressing");
-    passedStampImg.classList.add("stamped");
-    holdStatusText.textContent = "註冊完成！正在進入讀書空間...";
-
-    setTimeout(() => {
-  window.location.href = "study.html";
-}, 1300);
-  }
-}
-
-function startHold(event) {
-  if (event.cancelable) {
-    event.preventDefault();
-  }
-
-  if (isStamped) return;
-
-  btnHold.classList.add("pressing");
-  holdStartTime = null;
-  cancelAnimationFrame(holdRafId);
-  holdRafId = requestAnimationFrame(updateHoldProgress);
-}
-  
-function cancelHold() {
-  if (isStamped) return;
-
-  btnHold.classList.remove("pressing");
-
-  if (holdRafId !== null) {
-    cancelAnimationFrame(holdRafId);
-  }
-
-  holdStartTime = null;
-  holdRafId = null;
-  progressCircle.style.strokeDashoffset = String(CIRCUMFERENCE);
-}
-
-btnHold.addEventListener("contextmenu", event => event.preventDefault());
-btnHold.addEventListener("touchstart", startHold, { passive: false });
-btnHold.addEventListener("touchend", cancelHold);
-btnHold.addEventListener("touchcancel", cancelHold);
-btnHold.addEventListener("pointerleave", cancelHold);
-btnHold.addEventListener("mousedown", startHold);
-window.addEventListener("mouseup", cancelHold);
+    holdArea.addEventListener("contextmenu", (e) => e.preventDefault());
+    holdArea.addEventListener("touchstart", startHold, { passive: false });
+    holdArea.addEventListener("touchend", cancelHold);
+    holdArea.addEventListener("touchcancel", cancelHold);
+    holdArea.addEventListener("mousedown", startHold);
+    window.addEventListener("mouseup", cancelHold);
   </script>
 </body>
 </html>
-
