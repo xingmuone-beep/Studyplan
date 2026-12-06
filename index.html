@@ -516,12 +516,19 @@
             <label for="inputGenderC">性別</label>
             <input type="text" id="inputGenderC" placeholder="請輸入性別">
           </div>
-          <div>
+                    <div>
             <label for="inputSchoolD">學院名稱</label>
             <input type="text" id="inputSchoolD" value="書慕楓情">
           </div>
-        </div>
+        </div> <!-- 1. 關閉右側輸入欄 (profile-inputs) -->
+      </div>   <!-- 2. 關閉左右並排區 (profile-form-body) ★必須在確認鍵前面！ -->
+
+      <div class="modal-footer">
+        <button id="btnConfirmProfile" class="btn-confirm" disabled>確認</button>
       </div>
+    </div>     <!-- 3. 關閉白色浮框 (modal-box) -->
+  </div>       <!-- 4. 關閉黑色遮罩 (modalProfileInput) -->
+
       <div class="modal-footer">
         <button id="btnConfirmProfile" class="btn-confirm" disabled>確認</button>
       </div>
