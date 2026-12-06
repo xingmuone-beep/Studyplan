@@ -514,8 +514,8 @@
             <input type="text" id="inputGenderC" placeholder="請輸入性別">
           </div>
           <div>
-            <label for="inputSchoolD">學校名稱</label>
-            <input type="text" id="inputSchoolD" value="書慕楓情學院">
+            <label for="inputSchoolD">學院名稱</label>
+            <input type="text" id="inputSchoolD" value="書慕楓情">
           </div>
         </div>
       </div>
@@ -594,7 +594,7 @@
       A: "",
       B: "",
       C: "",
-      D: "書慕楓情學院",
+      D: "書慕楓情",
       E: ""
     };
 
@@ -844,7 +844,7 @@
     document.getElementById("btnConfirmProfile").addEventListener("click", () => {
       document.getElementById("modalProfileInput").classList.remove("active");
 
-      document.getElementById("cardHeaderTitle").textContent = `${studentData.D} 的學生證`;
+      document.getElementById("cardHeaderTitle").textContent = `${studentData.D}學院 學生證`;
       const cardImg = document.getElementById("cardAvatarImg");
       cardImg.src = studentData.avatarSrc;
       cardImg.style.transform = `scale(${studentData.avatarScale})`;
