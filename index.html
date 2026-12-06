@@ -579,7 +579,7 @@
             <circle class="hold-progress-bg" cx="50" cy="50" r="46"></circle>
             <circle class="hold-progress-bar" id="holdProgressCircle" cx="50" cy="50" r="46"></circle>
           </svg>
-          <div class="hold-center-text" id="holdStatusText">長按完成建檔</div>
+          <div class="hold-center-text" id="holdStatusText">長按<br>為學生建檔</div>
         </div>
       </div>
     </div>
@@ -859,6 +859,13 @@
       }
 
       document.getElementById("welcome-user").textContent = `你好，${studentData.A}！`;
+            // ★ 加上這兩行：隱藏一開始的註冊與歡迎畫面，讓背景變空白
+      document.getElementById("auth-box").classList.add("hidden");
+      document.getElementById("dashboard-box").classList.add("hidden");
+
+      document.getElementById("modalStudentCard").classList.add("active");
+    });
+
             document.getElementById("modalStudentCard").classList.add("active");
     });
 
