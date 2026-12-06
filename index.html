@@ -362,19 +362,23 @@
 
     /* 3. PASSED 印章：位於學生證右下角、學生證上方圖層 */
     .passed-stamp {
-  position: absolute;
-  right: 16px;
-  bottom: 12px;
-  width: 115px;
-  height: 115px;
-  object-fit: contain;
-  z-index: 20;
-  pointer-events: none;
-  opacity: 0;
-  transform: scale(2.2) rotate(-12deg);
-  transition: opacity 0.25s ease,
-              transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  filter: contrast(1.2);
+      /* 註冊章（預設放大隱藏，蓋章時縮小重重蓋在學生證右下角上方） */
+    .passed-stamp {
+      position: absolute;
+      right: 12px;
+      bottom: 8px;
+      width: 120px;
+      height: 120px;
+      object-fit: contain;
+      z-index: 30;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(2.4) rotate(-12deg);
+      transition: opacity 0.2s ease, transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .passed-stamp.stamped {
+      opacity: 1;
+      transform: scale(1) rotate(-12deg);
     }
     /* 4. 長按註冊學生證區塊（徹底防止手機長按反白選取） */
     /* ★ 1. 在這裡修改圓形進度條整體大小（例如 80px、96px、120px） */
@@ -864,13 +868,33 @@
       document.getElementById("modalStudentCard").classList.add("active");
     });
     
-    const holdArea = document.getElementById("holdArea");
+        const holdArea = document.getElementById("holdArea");
     const btnHold = document.getElementById("btnHoldRegister");
     const progressCircle = document.getElementById("holdProgressCircle");
     const passedStampImg = document.getElementById("passedStampImg");
     const CIRCUMFERENCE = 289.03;
-    const HOLD_DURATION = 1200;
+    const HOLD_DURATION = 1200; // 長按 1.2 秒跑完一圈
     let holdStartTime = null, holdRafId = null, isStamped = false;
+
+    // 自動去除印章圖片的純黑背景（只保留紅色印章）
+    passedStampImg.addEventListener("load", function () {
+      if (this.dataset.cleaned === "true") return;
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = this.naturalWidth;
+        canvas.height = this.naturalHeight;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(this, 0, 0);
+        const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const d = imgData.data;
+        for (let i = 0; i < d.length; i += 4) {
+          if (d[i] < 45 && d[i + 1] < 45 && d[i + 2] < 45) d[i + 3] = 0;
+        }
+        ctx.putImageData(imgData, 0, 0);
+        this.dataset.cleaned = "true";
+        this.src = canvas.toDataURL("image/png");
+      } catch (e) {}
+    });
 
     function updateHoldProgress(timestamp) {
       if (!holdStartTime) holdStartTime = timestamp;
@@ -880,13 +904,16 @@
       if (ratio < 1) {
         holdRafId = requestAnimationFrame(updateHoldProgress);
       } else {
+        // 1. 進度條轉滿：隱藏按鈕文字並蓋下註冊章
         isStamped = true;
         btnHold.classList.remove("pressing");
         btnHold.classList.add("done");
         passedStampImg.classList.add("stamped");
+
+        // 2. 停留 2.2 秒讓使用者看清楚蓋章效果後，跳轉到下一頁 study.html
         setTimeout(() => {
           window.location.href = "study.html";
-        }, 1300);
+        }, 2200);
       }
     }
 
@@ -913,6 +940,7 @@
     holdArea.addEventListener("touchcancel", cancelHold);
     holdArea.addEventListener("mousedown", startHold);
     window.addEventListener("mouseup", cancelHold);
+
   </script>
 </body>
 </html>
