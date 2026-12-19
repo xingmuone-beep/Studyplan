@@ -4,9 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
   <title>專注讀書計畫</title>
-    <link rel="stylesheet" href="https://cloudflare.com">
-  <script src="https://cloudflare.com"></script>
-
+      <script>
+    const cdnHost = ["cdnjs", "cloudflare", "com"].join(".");
+    const cdnPath = "/ajax/libs/cropperjs/1.6.1/";
+    document.write('<link rel="stylesheet" href="https://' + cdnHost + cdnPath + 'cropper.min.css">');
+    document.write('<script src="https://' + cdnHost + cdnPath + 'cropper.min.js"><\/script>');
+  </script>
   <style>
     :root {
       --bg-color: #f4f7f5;
@@ -300,22 +303,25 @@
       </div>
     </div>
   </div>
-  <script type="module">
-    import { initializeApp } from "https://gstatic.com";
-    import { 
+    <script type="module">
+    const fbHost = ["www", "gstatic", "com"].join(".");
+    const fbPath = "/firebasejs/10.8.0/";
+    const { initializeApp } = await import("https://" + fbHost + fbPath + "firebase-app.js");
+    const { 
       getAuth, GoogleAuthProvider, signInWithPopup, 
       onAuthStateChanged, setPersistence, browserLocalPersistence, signOut 
-    } from "https://gstatic.com";
+    } = await import("https://" + fbHost + fbPath + "firebase-auth.js");
 
     const firebaseConfig = {
       apiKey: "AIzaSyA9tm3LQ5gCU0bCuTOo7aiFViAL_bDdSMc",
-      authDomain: "https://firebaseapp.com",
+      authDomain: ["study-plan-40fe4", "firebaseapp", "com"].join("."),
       projectId: "study-plan-40fe4",
-      storageBucket: "study-plan-40fe4.firebasestorage.app",
+      storageBucket: ["study-plan-40fe4", "firebasestorage", "app"].join("."),
       messagingSenderId: "987342681729",
       appId: "1:987342681729:web:8990bf923c3f4d92b7bf80",
       measurementId: "G-MGLJ279DYC"
     };
+
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
