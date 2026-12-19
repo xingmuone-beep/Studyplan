@@ -1,5 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
+  <link rel="stylesheet" href="https://cloudflare.com">
+<script src="https://cloudflare.com"></script>
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
@@ -479,15 +482,22 @@
     .hold-btn-wrapper.done .hold-center-text {
       opacity: 0;
     }
+    .cropper-view-box,
+.cropper-face {
+  border-radius: 50%;
+}
+
   </style>
 </head>
 <body>
 
-  <div class="login-card" id="auth-box">
-    <div class="header">
-      <h1 id="form-title">🚪 | 進入讀書空間</h1>
-      <p id="auth-subtitle">登入</p>
-    </div>
+  <div id="auth-box">
+  <h1>🚪 | 進入讀書空間</h1>
+  <p style="margin-bottom: 20px;">請使用 Google 帳號登入</p>
+  <button type="button" onclick="loginWithGoogle()" style="width: 100%; padding: 12px; font-size: 16px; font-weight: bold; border-radius: 8px; border: none; background: #fff; color: #333; cursor: pointer;">
+    G 使用 Google 帳號登入
+  </button>
+</div>
 
     <form id="auth-form">
       <div class="input-group">
@@ -558,10 +568,7 @@
         <div id="avatarAdjustCircle" class="avatar-preview-circle">
           <img id="adjustPreviewImg" src="" alt="預覽頭像" style="display:none;">
         </div>
-        <div class="zoom-control">
-          <span>調整大小：</span>
-          <input type="range" id="avatarZoomRange" min="1" max="2.5" step="0.05" value="1">
-        </div>
+  
       </div>
       <div class="avatar-choices">
         <div class="choice-circle" id="choicePreset1" data-src="4765.png">
@@ -607,18 +614,42 @@
     </div>
   </div>
 
-  <script>
-    let isRegisterMode = false;
+    <script type="module">
+    // 1. 使用瀏覽器專用的完整 CDN 網址引入 Firebase
+    import { initializeApp } from "https://gstatic.com";
+    import { 
+      getAuth, GoogleAuthProvider, signInWithPopup, 
+      onAuthStateChanged, setPersistence, browserLocalPersistence, signOut 
+    } from "https://gstatic.com";
+
+    // 2. 你的 study-plan-40fe4 專屬設定金鑰
+    const firebaseConfig = {
+      apiKey: "AIzaSyA9tm3LQ5gCU0bCuTOo7aiFViAL_bDdSMc",
+      authDomain: "study-plan-40fe4.firebaseapp.com",
+      projectId: "study-plan-40fe4",
+      storageBucket: "study-plan-40fe4.firebasestorage.app",
+      messagingSenderId: "987342681729",
+      appId: "1:987342681729:web:8990bf923c3f4d92b7bf80",
+      measurementId: "G-MGLJ279DYC"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+
+    // 設定本機持久登入（關閉瀏覽器下次開啟也不會登出）
+    setPersistence(auth, browserLocalPersistence);
+
+    // 設定本機持久登入（關閉瀏覽器下次開啟也不會登出）
+    setPersistence(auth, browserLocalPersistence);
+
     let currentLoggedInAccount = "";
+    let cropper = null;
 
     const studentData = {
       avatarSrc: "",
-      avatarScale: 1,
-      A: "",
-      B: "",
-      C: "",
-      D: "書慕楓情",
-      E: ""
+      A: "", B: "", C: "", D: "書慕楓情", E: ""
     };
 
     function getUsersDB() {
@@ -629,106 +660,105 @@
     }
     function getTodayFormatted() {
       const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, "0");
-      const d = String(now.getDate()).padStart(2, "0");
-      return `${y}/${m}/${d}`;
+      return `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, "0")}/${String(now.getDate()).padStart(2, "0")}`;
     }
 
-    function togglePassword() {
-      const pwdInput = document.getElementById("password");
-      const btn = document.querySelector(".toggle-pwd");
-      if (pwdInput.type === "password") {
-        pwdInput.type = "text";
-        btn.textContent = "隱藏";
-      } else {
-        pwdInput.type = "password";
-        btn.textContent = "顯示";
-      }
-    }
+    // 2. Google 登入與自動狀態檢查
+    window.loginWithGoogle = function() {
+      signInWithPopup(auth, provider).catch((error) => {
+        alert("Google 登入失敗：" + error.message);
+      });
+    };
 
-    function toggleMode() {
-      isRegisterMode = !isRegisterMode;
-      const subtitle = document.getElementById("auth-subtitle");
-      const submitBtn = document.getElementById("submit-btn");
-      const switchText = document.getElementById("switch-text");
+    window.logout = function() {
+      signOut(auth).then(() => {
+        currentLoggedInAccount = "";
+        localStorage.removeItem("currentUser");
+        document.getElementById("dashboard-box").classList.add("hidden");
+        document.getElementById("auth-box").classList.remove("hidden");
+      });
+    };
 
-      if (isRegisterMode) {
-        subtitle.textContent = "註冊";
-        submitBtn.textContent = "確認建立帳號";
-        switchText.innerHTML = '已有帳號：<span onclick="toggleMode()">點此返回登入</span>';
-      } else {
-        subtitle.textContent = "登入";
-        submitBtn.textContent = "開始今日讀書";
-        switchText.innerHTML = '尚未建立帳號：<span onclick="toggleMode()">點此建立新帳號</span>';
-      }
-    }
-
-    document.getElementById("auth-form").addEventListener("submit", function (e) {
-      e.preventDefault();
-      const acc = document.getElementById("username").value.trim();
-      const pwd = document.getElementById("password").value.trim();
-      const users = getUsersDB();
-
-      if (!acc || !pwd) {
-        alert("請輸入正確的帳號與密碼！");
-        return;
-      }
-      if (pwd.length < 4) {
-        alert("至少需要 4 個字元！");
-        return;
-      }
-
-      if (isRegisterMode) {
-        if (users[acc]) {
-          alert("此帳號已經註冊過了，請直接登入！");
-          return;
-        }
-        users[acc] = {
-          password: pwd,
-          profileCompleted: false,
-          regDate: getTodayFormatted(),
-          studentData: null
-        };
-        saveUsersDB(users);
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        const acc = user.email; // 取得真實 Google 信箱作為唯一帳號
         currentLoggedInAccount = acc;
-        alert("註冊成功！請填寫學生資料。");
-        enterDashboard(acc);
-      } else {
+        localStorage.setItem("currentUser", acc);
+        const users = getUsersDB();
+
         if (!users[acc]) {
-          alert("找不到此帳號，請先註冊帳號！");
-          return;
+          users[acc] = { profileCompleted: false, regDate: getTodayFormatted(), studentData: null };
+          saveUsersDB(users);
         }
-        if (users[acc].password !== pwd) {
-          alert("密碼錯誤，請重新輸入！");
-          return;
+
+        document.getElementById("auth-box").classList.add("hidden");
+        if (!users[acc].profileCompleted) {
+          studentData.E = users[acc].regDate || getTodayFormatted();
+          document.getElementById("modalProfileInput").classList.add("active");
+        } else {
+          window.location.href = "study.html";
         }
-        currentLoggedInAccount = acc;
-        enterDashboard(acc);
+      } else {
+        document.getElementById("auth-box").classList.remove("hidden");
       }
     });
 
-    function enterDashboard(acc) {
-  const users = getUsersDB();
-  localStorage.setItem("currentUser", acc);
+    // 3. Cropper.js 頭像拖曳縮放邏輯
+    const adjustPreviewImg = document.getElementById("adjustPreviewImg");
+    const btnConfirmAvatar = document.getElementById("btnConfirmAvatar");
 
-  if (!users[acc].profileCompleted) {
-    studentData.E = users[acc].regDate || getTodayFormatted();
-    document.getElementById("modalProfileInput").classList.add("active");
-  } else {
-    window.location.href = "study.html";
-  }
-}
+    function loadAvatarToCropper(src) {
+      adjustPreviewImg.src = src;
+      adjustPreviewImg.style.display = "block";
+      btnConfirmAvatar.disabled = false;
+      btnConfirmAvatar.classList.add("ready");
 
-
-    function logout() {
-      currentLoggedInAccount = "";
-      document.getElementById("username").value = "";
-      document.getElementById("password").value = "";
-      document.getElementById("dashboard-box").classList.add("hidden");
-      document.getElementById("auth-box").classList.remove("hidden");
+      if (cropper) cropper.destroy();
+      cropper = new Cropper(adjustPreviewImg, {
+        aspectRatio: 1,
+        viewMode: 1,
+        dragMode: 'move',
+        cropBoxMovable: true,
+        cropBoxResizable: true,
+        guides: false,
+        background: false
+      });
     }
 
+    // 綁定兩個預設頭像點擊
+    ["choicePreset1", "choicePreset2"].forEach(id => {
+      document.getElementById(id).addEventListener("click", function() {
+        loadAvatarToCropper(this.getAttribute("data-src"));
+      });
+    });
+
+    // 綁定從相簿選擇照片
+    document.getElementById("choiceLocalAlbum").addEventListener("click", () => {
+      document.getElementById("localImageInput").click();
+    });
+    document.getElementById("localImageInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (ev) => loadAvatarToCropper(ev.target.result);
+        reader.readAsDataURL(file);
+      }
+    });
+
+    // 按下頭像「確認」按鈕：匯出裁切好的圓形圖片
+    btnConfirmAvatar.addEventListener("click", () => {
+      if (cropper) {
+        const croppedDataUrl = cropper.getCroppedCanvas({ width: 300, height: 300 }).toDataURL("image/png");
+        studentData.avatarSrc = croppedDataUrl;
+        // 同步更新外層建檔畫面的頭像預覽（若有對應 img id）
+        const profileImg = document.querySelector("#modalProfileInput img");
+        if (profileImg) profileImg.src = croppedDataUrl;
+      }
+      document.getElementById("modalAvatarSelect").classList.remove("active");
+      validateProfileForm();
+    });
+
+    // 4. 學生資料驗證與生日自動斜線
     function validateProfileForm() {
       const nameVal = document.getElementById("inputNameA").value.trim();
       const birthVal = document.getElementById("inputBirthB").value.trim();
@@ -740,43 +770,26 @@
       studentData.C = genderVal;
       studentData.D = schoolVal;
 
-      const isComplete =
-        studentData.avatarSrc !== "" &&
-        nameVal.length > 0 &&
-        birthVal.length === 10 &&
-        genderVal.length > 0 &&
-        schoolVal.length > 0;
-
+      const isComplete = studentData.avatarSrc !== "" && nameVal && birthVal.length === 10 && genderVal && schoolVal;
       const btn = document.getElementById("btnConfirmProfile");
-      if (isComplete) {
-        btn.classList.add("ready");
-        btn.disabled = false;
-      } else {
-        btn.classList.remove("ready");
-        btn.disabled = true;
-      }
+      btn.disabled = !isComplete;
+      btn.classList.toggle("ready", Boolean(isComplete));
     }
 
     ["inputNameA", "inputGenderC", "inputSchoolD"].forEach(id => {
       document.getElementById(id).addEventListener("input", validateProfileForm);
     });
 
-    const inputBirthB = document.getElementById("inputBirthB");
-    inputBirthB.addEventListener("input", (e) => {
+    document.getElementById("inputBirthB").addEventListener("input", (e) => {
       const digits = e.target.value.replace(/\D/g, "").slice(0, 8);
-      let formatted = "";
-      if (digits.length <= 4) {
-        formatted = digits + (digits.length === 4 ? "/" : "");
-      } else if (digits.length <= 6) {
-        formatted = digits.slice(0, 4) + "/" + digits.slice(4) + (digits.length === 6 ? "/" : "");
-      } else {
-        formatted = digits.slice(0, 4) + "/" + digits.slice(4, 6) + "/" + digits.slice(6, 8);
-      }
+      let formatted = digits;
+      if (digits.length > 4) formatted = digits.slice(0, 4) + "/" + digits.slice(4);
+      if (digits.length > 6) formatted = digits.slice(0, 4) + "/" + digits.slice(4, 6) + "/" + digits.slice(6, 8);
       e.target.value = formatted;
       validateProfileForm();
     });
-
-    inputBirthB.addEventListener("keydown", (e) => {
+        // 生日欄位按 Backspace 時自動刪除斜線
+    document.getElementById("inputBirthB").addEventListener("keydown", (e) => {
       if (e.key === "Backspace" && e.target.value.endsWith("/")) {
         e.preventDefault();
         e.target.value = e.target.value.slice(0, -2);
@@ -784,37 +797,24 @@
       }
     });
 
+    // 點擊編輯頭像時打開頭像選擇視窗
     document.getElementById("btnOpenAvatarModal").addEventListener("click", () => {
       validateProfileForm();
       document.getElementById("modalProfileInput").classList.remove("active");
       document.getElementById("modalAvatarSelect").classList.add("active");
     });
 
-    let tempAvatarSrc = "";
-    let tempAvatarScale = 1;
-    const adjustPreviewImg = document.getElementById("adjustPreviewImg");
-    const avatarZoomRange = document.getElementById("avatarZoomRange");
-    const btnConfirmAvatar = document.getElementById("btnConfirmAvatar");
-
-    function setPreviewAvatar(src) {
-      tempAvatarSrc = src;
-      tempAvatarScale = 1;
-      avatarZoomRange.value = 1;
-      adjustPreviewImg.src = src;
-      adjustPreviewImg.style.transform = "scale(1)";
-      adjustPreviewImg.style.display = "block";
-      btnConfirmAvatar.classList.add("ready");
-      btnConfirmAvatar.disabled = false;
-    }
-
-    [document.getElementById("choicePreset1"), document.getElementById("choicePreset2")].forEach(el => {
+    // 綁定兩個預設頭像點擊（加上綠框選取效果並啟動裁切）
+    ["choicePreset1", "choicePreset2"].forEach(id => {
+      const el = document.getElementById(id);
       el.addEventListener("click", () => {
         document.querySelectorAll(".choice-circle").forEach(c => c.classList.remove("selected"));
         el.classList.add("selected");
-        setPreviewAvatar(el.getAttribute("data-src"));
+        loadAvatarToCropper(el.getAttribute("data-src"));
       });
     });
 
+    // 綁定從相簿選擇照片
     const localImageInput = document.getElementById("localImageInput");
     document.getElementById("choiceLocalAlbum").addEventListener("click", () => {
       localImageInput.click();
@@ -827,31 +827,20 @@
       reader.onload = (ev) => {
         document.querySelectorAll(".choice-circle").forEach(c => c.classList.remove("selected"));
         document.getElementById("choiceLocalAlbum").classList.add("selected");
-        setPreviewAvatar(ev.target.result);
+        loadAvatarToCropper(ev.target.result);
       };
       reader.readAsDataURL(file);
     });
 
-    avatarZoomRange.addEventListener("input", (e) => {
-      tempAvatarScale = parseFloat(e.target.value);
-      adjustPreviewImg.style.transform = `scale(${tempAvatarScale})`;
-    });
-
-    document.getElementById("avatarAdjustCircle").addEventListener("click", () => {
-      if (!tempAvatarSrc) return;
-      tempAvatarScale = tempAvatarScale >= 2 ? 1 : +(tempAvatarScale + 0.25).toFixed(2);
-      avatarZoomRange.value = tempAvatarScale;
-      adjustPreviewImg.style.transform = `scale(${tempAvatarScale})`;
-    });
-
+    // 頭像視窗按「確認」：匯出裁切好的圓形圖片並更新建檔畫面
     btnConfirmAvatar.addEventListener("click", () => {
-      if (!tempAvatarSrc) return;
-      studentData.avatarSrc = tempAvatarSrc;
-      studentData.avatarScale = tempAvatarScale;
+      if (!cropper) return;
+      const croppedDataUrl = cropper.getCroppedCanvas({ width: 300, height: 300 }).toDataURL("image/png");
+      studentData.avatarSrc = croppedDataUrl;
 
       const previewImg = document.getElementById("profileAvatarPreview");
       previewImg.src = studentData.avatarSrc;
-      previewImg.style.transform = `scale(${studentData.avatarScale})`;
+      previewImg.style.transform = "scale(1)";
       previewImg.style.display = "block";
       document.getElementById("avatarPlaceholderText").style.display = "none";
 
@@ -860,13 +849,14 @@
       validateProfileForm();
     });
 
+    // 學生資料建檔按「確認」：生成學生證
     document.getElementById("btnConfirmProfile").addEventListener("click", () => {
       document.getElementById("modalProfileInput").classList.remove("active");
-
       document.getElementById("cardHeaderTitle").textContent = `${studentData.D}學院 學生證`;
+
       const cardImg = document.getElementById("cardAvatarImg");
       cardImg.src = studentData.avatarSrc;
-      cardImg.style.transform = `scale(${studentData.avatarScale})`;
+      cardImg.style.transform = "scale(1)";
 
       document.getElementById("cardFieldName").textContent = `名稱: ${studentData.A}`;
       document.getElementById("cardFieldBirth").textContent = `生日: ${studentData.B}`;
@@ -881,12 +871,12 @@
       }
 
       document.getElementById("welcome-user").textContent = `你好，${studentData.A}！`;
-            // ★ 加上這兩行：隱藏一開始的註冊與歡迎畫面，讓背景變空白
       document.getElementById("auth-box").classList.add("hidden");
       document.getElementById("dashboard-box").classList.add("hidden");
       document.getElementById("modalStudentCard").classList.add("active");
     });
-    
+
+    // 長按完成建檔蓋章並跳轉至 study.html
     const holdArea = document.getElementById("holdArea");
     const btnHold = document.getElementById("btnHoldRegister");
     const progressCircle = document.getElementById("holdProgressCircle");
@@ -939,3 +929,4 @@
   </script>
 </body>
 </html>
+
