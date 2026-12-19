@@ -1,12 +1,11 @@
-<!DOCTYPE html>
+   <!DOCTYPE html>
 <html lang="zh-TW">
-  <link rel="stylesheet" href="https://cloudflare.com">
-<script src="https://cloudflare.com"></script>
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
   <title>專注讀書計畫</title>
+  <link rel="stylesheet" href="https://cloudflare.com">
+  <script src="https://cloudflare.com"></script>
   <style>
     :root {
       --bg-color: #f4f7f5;
@@ -15,6 +14,7 @@
       --accent-hover: #1b5e20;
       --text-main: #222222;
       --text-sub: #666666;
+      --hold-size: 96px;
     }
     * {
       box-sizing: border-box;
@@ -31,11 +31,7 @@
       align-items: center;
       padding: 16px;
     }
-    .hidden {
-      display: none !important;
-    }
-
-    /* 登入 / 歡迎卡片 */
+    .hidden { display: none !important; }
     .login-card {
       background: var(--card-bg);
       width: 100%;
@@ -43,408 +39,491 @@
       padding: 32px 28px;
       border-radius: 16px;
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
-    }
-    .header {
       text-align: center;
-      margin-bottom: 24px;
     }
-    .header h1 {
-      font-size: 22px;
-      color: var(--text-main);
-      margin-bottom: 8px;
-    }
-    .header p {
-      font-size: 16px;
-      color: var(--accent-10);
-      font-weight: bold;
-    }
-    .input-group {
-      margin-bottom: 16px;
-      position: relative;
-    }
-    .input-group label {
-      display: block;
-      font-size: 14px;
-      margin-bottom: 6px;
-      color: var(--text-main);
-    }
-    .input-group input {
+    .header { text-align: center; margin-bottom: 24px; }
+    .header h1 { font-size: 22px; color: var(--text-main); margin-bottom: 8px; }
+    .header p { font-size: 15px; color: var(--accent-10); font-weight: bold; }
+    .btn-google {
       width: 100%;
-      padding: 10px 12px;
-      font-size: 15px;
-      border: 1px solid #cccccc;
+      padding: 12px 16px;
+      background-color: #ffffff;
+      color: #333333;
+      border: 1.5px solid #dadce0;
       border-radius: 8px;
-      outline: none;
-    }
-    .input-group input:focus {
-      border-color: var(--accent-10);
-    }
-    .toggle-pwd {
-      position: absolute;
-      right: 10px;
-      bottom: 8px;
-      background: #eeeeee;
-      border: none;
-      padding: 4px 10px;
-      border-radius: 6px;
-      font-size: 13px;
+      font-size: 16px;
+      font-weight: bold;
       cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
     }
+    .btn-google:active { background-color: #f1f3f4; }
     .btn-primary {
-      width: 100%;
-      padding: 12px;
-      background-color: var(--accent-10);
-      color: #ffffff;
-      border: none;
-      border-radius: 8px;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-      margin-top: 8px;
-    }
-    .btn-primary:hover {
-      background-color: var(--accent-hover);
+      width: 100%; padding: 12px; background-color: var(--accent-10);
+      color: #ffffff; border: none; border-radius: 8px;
+      font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 8px;
     }
     .btn-secondary {
-      width: 100%;
-      padding: 10px;
-      background-color: #e0e0e0;
-      color: #333333;
-      border: none;
-      border-radius: 8px;
-      font-size: 15px;
-      cursor: pointer;
-      margin-top: 10px;
+      width: 100%; padding: 10px; background-color: #e0e0e0;
+      color: #333333; border: none; border-radius: 8px;
+      font-size: 15px; cursor: pointer; margin-top: 10px;
     }
-    .switch-mode {
-      text-align: center;
-      margin-top: 18px;
-      font-size: 14px;
-      color: var(--text-sub);
-    }
-    .switch-mode span {
-      color: var(--accent-10);
-      font-weight: bold;
-      cursor: pointer;
-      text-decoration: underline;
-    }
-
-    /* ==================== 浮框系統（不可隨意關閉） ==================== */
     .modal-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.7);
-      z-index: 9999;
-      justify-content: center;
-      align-items: center;
-      padding: 12px;
+      display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.7);
+      z-index: 9999; justify-content: center; align-items: center; padding: 12px;
     }
-    .modal-overlay.active {
-      display: flex;
-    }
+    .modal-overlay.active { display: flex; }
     .modal-box {
-      background: #ffffff;
-      border-radius: 16px;
-      padding: 24px;
-      width: 100%;
-      max-width: 480px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+      background: #ffffff; border-radius: 16px; padding: 24px;
+      width: 100%; max-width: 480px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
     }
     .modal-title-green {
-      font-size: 20px;
-      font-weight: bold;
-      color: #2e7d32;
-      text-align: center;
-      margin-bottom: 20px;
+      font-size: 20px; font-weight: bold; color: #2e7d32;
+      text-align: center; margin-bottom: 20px;
     }
-    .profile-form-body {
-      display: flex;
-      gap: 18px;
-      align-items: flex-start;
-    }
+    .profile-form-body { display: flex; gap: 18px; align-items: flex-start; }
     .avatar-trigger {
-      width: 105px;
-      height: 105px;
-      border-radius: 50%;
-      border: 2px dashed #888888;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      cursor: pointer;
-      flex-shrink: 0;
-      overflow: hidden;
-      background: #fafafa;
+      width: 105px; height: 105px; border-radius: 50%; border: 2px dashed #888888;
+      display: flex; justify-content: center; align-items: center;
+      cursor: pointer; flex-shrink: 0; overflow: hidden; background: #fafafa;
     }
-    .avatar-trigger span {
-      font-size: 15px;
-      color: #000000;
-      text-align: center;
-    }
-    .avatar-trigger img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-    .profile-inputs {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .profile-inputs label {
-      display: block;
-      font-size: 15px;
-      color: #000000;
-      margin-bottom: 4px;
-    }
+    .avatar-trigger span { font-size: 15px; color: #000000; text-align: center; }
+    .avatar-trigger img { width: 100%; height: 100%; object-fit: cover; }
+    .profile-inputs { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+    .profile-inputs label { display: block; font-size: 15px; color: #000000; margin-bottom: 4px; }
     .profile-inputs input {
-      width: 100%;
-      padding: 8px 10px;
-      font-size: 15px;
-      color: #000000;
-      border: 1px solid #cccccc;
-      border-radius: 8px;
+      width: 100%; padding: 8px 10px; font-size: 15px; color: #000000;
+      border: 1px solid #cccccc; border-radius: 8px;
     }
-    .modal-footer {
-      display: flex;
-      justify-content: flex-end;
-      margin-top: 20px;
-    }
+    .modal-footer { display: flex; justify-content: flex-end; margin-top: 20px; }
     .btn-confirm {
-      padding: 8px 22px;
-      font-size: 15px;
-      color: #ffffff;
-      background-color: #9e9e9e;
-      border: none;
-      border-radius: 8px;
-      cursor: not-allowed;
-      transition: background-color 0.2s;
+      padding: 8px 22px; font-size: 15px; color: #ffffff;
+      background-color: #9e9e9e; border: none; border-radius: 8px; cursor: not-allowed;
     }
-    .btn-confirm.ready {
-      background-color: #2e7d32;
-      cursor: pointer;
-    }
-
-    /* 浮框 2：選擇頭像 */
-    .avatar-preview-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      margin-bottom: 16px;
-    }
+    .btn-confirm.ready { background-color: #2e7d32; cursor: pointer; }
+    .avatar-preview-wrap { display: flex; flex-direction: column; align-items: center; margin-bottom: 16px; }
     .avatar-preview-circle {
-      width: 130px;
-      height: 130px;
-      border-radius: 50%;
-      border: 3px solid #2e7d32;
-      overflow: hidden;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      background: #f0f0f0;
-      cursor: pointer;
+      width: 210px; height: 210px; border-radius: 50%; border: 3px solid #2e7d32;
+      overflow: hidden; display: flex; justify-content: center; align-items: center;
+      background: #f0f0f0; position: relative;
     }
-    .avatar-preview-circle img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transition: transform 0.15s ease;
-    }
-    .zoom-control {
-      margin-top: 10px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 14px;
-      color: #000000;
-    }
-    .avatar-choices {
-      display: flex;
-      justify-content: center;
-      gap: 20px;
-      margin-top: 10px;
-    }
+    .avatar-preview-circle img { max-width: 100%; display: block; }
+    .cropper-view-box, .cropper-face { border-radius: 50%; }
+    .crop-hint { font-size: 13px; color: #666666; margin-top: 8px; }
+    .avatar-choices { display: flex; justify-content: center; gap: 20px; margin-top: 10px; }
     .choice-circle {
-      width: 74px;
-      height: 74px;
-      border-radius: 50%;
-      border: 2px solid #cccccc;
-      overflow: hidden;
-      cursor: pointer;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      background: #fafafa;
-      font-size: 13px;
-      color: #000000;
-      text-align: center;
-      padding: 0px;
+      width: 74px; height: 74px; border-radius: 50%; border: 2px solid #cccccc;
+      overflow: hidden; cursor: pointer; display: flex; justify-content: center;
+      align-items: center; background: #fafafa; font-size: 13px; color: #000000;
+      text-align: center; padding: 0;
     }
-
-.choice-circle img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;           /* 讓圖片填滿整個圓圈，不留空白 */
-  object-position: center top; /* 改為對齊圖片頂部，避免頭髮或頭頂被切掉 */
-}
-
-    .choice-circle.selected {
-      border-color: #2e7d32;
-      border-width: 3px;
-    }
-
-    /* ==================== 浮框 3：加寬學生證 + 背景圖 + 蓋章 ==================== */
+    .choice-circle img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+    .choice-circle.selected { border-color: #2e7d32; border-width: 3px; }
     .card-modal-wrapper {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      width: 96%;
-      max-width: 560px; /* 1. 加寬學生證容器 */
-      gap: 20px;
+      display: flex; flex-direction: column; align-items: center;
+      width: 96%; max-width: 560px; gap: 20px;
     }
     .student-id-card {
-      width: 100%;
-      aspect-ratio: 85.6 / 54; /* 台灣身分證比例 */
-      /* 2. 使用第二張粉彩波浪照片作為學生證背景，並疊加微透明白底讓文字清晰 */
-      background-image:
-  linear-gradient(rgba(255, 255, 255, 0.25),
-                  rgba(255, 255, 255, 0.25)),
-  url('pngtree-abstract-backgrouns-set-grunge-texture-minimalistic-art-brush-strokes-style-design-image_739359.jpg');
-      background-size: cover;
-      background-position: center;
-      border: 2.5px solid #2e7d32;
-      border-radius: 16px;
-      padding: 18px 14px;
+      width: 100%; aspect-ratio: 85.6 / 54;
+      background-image: linear-gradient(rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.25)), url('pngtree-abstract-backgrouns-set-grunge-texture-minimalistic-art-brush-strokes-style-design-image_739359.jpg');
+      background-size: cover; background-position: center;
+      border: 2.5px solid #2e7d32; border-radius: 16px; padding: 18px 14px;
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      position: relative;
-      overflow: hidden;
+      display: flex; flex-direction: column; justify-content: space-between;
+      position: relative; overflow: hidden;
     }
     .id-card-header {
-      text-align: center;
-      font-size: 20px;
-      font-weight: bold;
-      color: #1b5e20;
-      border-bottom: 1.5px solid rgba(46, 125, 50, 0.4);
-      padding-bottom: 8px;
-      position: relative;
-      z-index: 2;
+      text-align: center; font-size: 20px; font-weight: bold; color: #1b5e20;
+      border-bottom: 1.5px solid rgba(46, 125, 50, 0.4); padding-bottom: 8px;
+      position: relative; z-index: 2;
     }
     .id-card-body {
-      display: flex;
-      align-items: center;
-      gap: 18px;
-      flex: 1;
-      padding-top: 8px;
-      position: relative;
-      z-index: 2;
+      display: flex; align-items: center; gap: 18px; flex: 1;
+      padding-top: 8px; position: relative; z-index: 2;
     }
     .id-card-avatar {
-      width: 112px;
-      height: 112px;
-      border-radius: 50%;
-      border: 2.5px solid #2e7d32;
-      overflow: hidden;
-      flex-shrink: 0;
-      background: #ffffff;
+      width: 112px; height: 112px; border-radius: 50%; border: 2.5px solid #2e7d32;
+      overflow: hidden; flex-shrink: 0; background: #ffffff;
     }
-    .id-card-avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
+    .id-card-avatar img { width: 100%; height: 100%; object-fit: cover; }
     .id-card-info {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      font-size: 16px;
-      font-weight: 600;
-      color: #000000;
-      text-align: left;
+      display: flex; flex-direction: column; gap: 8px;
+      font-size: 16px; font-weight: 600; color: #000000; text-align: left;
     }
-
-    /* 3. PASSED 印章：位於學生證右下角、學生證上方圖層 */
-        .passed-stamp {
-      position: absolute;
-      right: 9px;
-      bottom: 10px;
-      width: 80px;
-      height: 80px;
-      object-fit: contain;
-      z-index: 20;
-      pointer-events: none;
-      opacity: 0;
-      transform: scale(3.8) rotate(-22deg);
-      filter: contrast(1.2);
+    .passed-stamp {
+      position: absolute; right: 9px; bottom: 10px; width: 80px; height: 80px;
+      object-fit: contain; z-index: 20; pointer-events: none;
+      opacity: 0; transform: scale(3.8) rotate(-22deg); filter: contrast(1.2);
     }
-    .passed-stamp.stamped,
-    .passed-stamp.show,
-    .passed-stamp.visible,
-    .passed-stamp.active {
-      animation: stampSlam 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
+    .passed-stamp.stamped { animation: stampSlam 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     @keyframes stampSlam {
-      0% {
-        opacity: 0;
-        transform: scale(3.8) rotate(-25deg);
-      }
-      70% {
-        opacity: 1;
-        transform: scale(0.9) rotate(-10deg);
-      }
-      100% {
-        opacity: 1;
-        transform: scale(1) rotate(-12deg);
-      }
+      0% { opacity: 0; transform: scale(3.8) rotate(-25deg); }
+      70% { opacity: 1; transform: scale(0.9) rotate(-10deg); }
+      100% { opacity: 1; transform: scale(1) rotate(-12deg); }
     }
-
-    /* 4. 長按註冊學生證區塊（徹底防止手機長按反白選取） */
-    /* ★ 1. 在這裡修改圓形進度條整體大小（例如 80px、96px、120px） */
-    :root {
-      --hold-size: 96px;
-    }
-
-    /* 長按按鈕外層容器（徹底防止手機長按反白） */
     .hold-register-area {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      user-select: none;
-      -webkit-user-select: none;
-      -webkit-touch-callout: none;
-      touch-action: none;
+      display: flex; flex-direction: column; align-items: center;
+      user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none;
     }
-
-    /* 透明圓形按鈕本體 */
     .hold-btn-wrapper {
-      position: relative;
-      width: var(--hold-size);
-      height: var(--hold-size);
-      border-radius: 50%;
-      background: transparent; /* 完全透明 */
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      cursor: pointer;
-      touch-action: none;
-      user-select: none;
-      -webkit-user-select: none;
-      -webkit-touch-callout: none;
+      position: relative; width: var(--hold-size); height: var(--hold-size);
+      border-radius: 50%; background: transparent; display: flex;
+      justify-content: center; align-items: center; cursor: pointer;
+      touch-action: none; user-select: none;
+    }
+    .hold-progress-svg {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      transform: rotate(-90deg); pointer-events: none;
+    }
+    .hold-progress-bg { fill: rgba(255, 255, 255, 0.2); stroke: rgba(255, 255, 255, 0.4); stroke-width: 6; }
+    .hold-progress-bar {
+      fill: none; stroke: #4caf50; stroke-width: 6; stroke-linecap: round;
+      stroke-dasharray: 289.03; stroke-dashoffset: 289.03;
+    }
+    .hold-center-text {
+      color: #ffffff; font-size: 13px; font-weight: bold;
+      text-align: center; line-height: 1.3; z-index: 2;
+    }
+  </style>
+</head>
+<body>
+<div id="auth-box" class="login-card">
+    <div class="header">
+      <h1>🚪 | 進入讀書空間</h1>
+      <p>請使用 Google 帳號登入以同步學習紀錄</p>
+    </div>
+    <button id="btnGoogleLogin" type="button" class="btn-google">
+      <svg width="20" height="20" viewBox="0 0 48 48">
+        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+      </svg>
+      使用 Google 帳號登入
+    </button>
+  </div>
+
+  <div id="dashboard-box" class="login-card hidden">
+    <div class="header">
+      <h1 id="welcome-user">努力就是成長！</h1>
+      <p>歡迎回到書慕楓情讀書空間</p>
+    </div>
+    <button type="button" class="btn-primary" onclick="window.location.href='study.html'">進入今日計畫</button>
+    <button id="btnLogout" type="button" class="btn-secondary">登出帳號</button>
+  </div>
+
+  <div id="modalProfileInput" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-title-green">學生資料建檔</div>
+      <div class="profile-form-body">
+        <div id="btnOpenAvatarModal" class="avatar-trigger">
+          <span id="avatarPlaceholderText">點擊設定<br>頭像</span>
+          <img id="profileAvatarPreview" src="" alt="頭像預覽" style="display:none;">
+        </div>
+        <div class="profile-inputs">
+          <div>
+            <label for="inputNameA">姓名 / 暱稱</label>
+            <input type="text" id="inputNameA" placeholder="請輸入姓名">
+          </div>
+          <div>
+            <label for="inputBirthB">生日（西元年/月/日）</label>
+            <input type="text" id="inputBirthB" placeholder="例如 2008/05/12" maxlength="10" inputmode="numeric">
+          </div>
+          <div>
+            <label for="inputGenderC">性別</label>
+            <input type="text" id="inputGenderC" placeholder="請輸入性別">
+          </div>
+          <div>
+            <label for="inputSchoolD">學院名稱</label>
+            <input type="text" id="inputSchoolD" value="書慕楓情">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnConfirmProfile" class="btn-confirm" disabled>確認</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalAvatarSelect" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-title-green">選擇頭像</div>
+      <div class="avatar-preview-wrap">
+        <div id="avatarAdjustCircle" class="avatar-preview-circle">
+          <img id="adjustPreviewImg" src="" alt="預覽頭像" style="display:none;">
+        </div>
+        <div class="crop-hint">可用手指拖曳移動、雙指縮放調整位置</div>
+      </div>
+      <div class="avatar-choices">
+        <div class="choice-circle" id="choicePreset1" data-src="4765.png">
+          <img src="4765.png" alt="女生頭像 4765">
+        </div>
+        <div class="choice-circle" id="choicePreset2" data-src="4766.png">
+          <img src="4766.png" alt="男生頭像 4766">
+        </div>
+        <div class="choice-circle" id="choiceLocalAlbum">從相簿選擇</div>
+        <input type="file" id="localImageInput" accept="image/*" style="display:none;">
+      </div>
+      <div class="modal-footer">
+        <button id="btnConfirmAvatar" class="btn-confirm" disabled>確認</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalStudentCard" class="modal-overlay">
+    <div class="card-modal-wrapper">
+      <div class="student-id-card">
+        <div id="cardHeaderTitle" class="id-card-header">學生證</div>
+        <div class="id-card-body">
+          <div class="id-card-avatar"><img id="cardAvatarImg" src="" alt="學生頭像"></div>
+          <div class="id-card-info">
+            <div id="cardFieldName">名稱: </div>
+            <div id="cardFieldBirth">生日: </div>
+            <div id="cardFieldGender">性別: </div>
+            <div id="cardFieldRegDate">註冊日期: </div>
+          </div>
+        </div>
+        <img id="passedStampImg" class="passed-stamp" src="4887.png" alt="PASSED">
+      </div>
+      <div class="hold-register-area" id="holdArea">
+        <div class="hold-btn-wrapper" id="btnHoldRegister">
+          <svg class="hold-progress-svg" viewBox="0 0 100 100">
+            <circle class="hold-progress-bg" cx="50" cy="50" r="46"></circle>
+            <circle class="hold-progress-bar" id="holdProgressCircle" cx="50" cy="50" r="46"></circle>
+          </svg>
+          <div class="hold-center-text" id="holdStatusText">完成建檔<br>（長按）</div>
+        </div>
+      </div>
+    </div>
+  </div>
+ <script type="module">
+    import { initializeApp } from "https://gstatic.com";
+    import { 
+      getAuth, GoogleAuthProvider, signInWithPopup, 
+      onAuthStateChanged, setPersistence, browserLocalPersistence, signOut 
+    } from "https://gstatic.com";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyA9tm3LQ5gCU0bCuTOo7aiFViAL_bDdSMc",
+      authDomain: "https://firebaseapp.com",
+      projectId: "study-plan-40fe4",
+      storageBucket: "study-plan-40fe4.firebasestorage.app",
+      messagingSenderId: "987342681729",
+      appId: "1:987342681729:web:8990bf923c3f4d92b7bf80",
+      measurementId: "G-MGLJ279DYC"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    setPersistence(auth, browserLocalPersistence);
+
+    let currentLoggedInAccount = "";
+    let cropper = null;
+    const studentData = { avatarSrc: "", A: "", B: "", C: "", D: "書慕楓情", E: "" };
+
+    function getUsersDB() { return JSON.parse(localStorage.getItem("studyAppUsers") || "{}"); }
+    function saveUsersDB(db) { localStorage.setItem("studyAppUsers", JSON.stringify(db)); }
+    function getTodayFormatted() {
+      const now = new Date();
+      return `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, "0")}/${String(now.getDate()).padStart(2, "0")}`;
     }
 
-    /* SVG 進度條圖層（使用 viewBox 0 0 100 100 自動跟隨外層大小縮放） */
-    .hold-progress-svg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      transform: rotate(-90deg);
-      pointer-events: none;
+    document.getElementById("btnGoogleLogin").addEventListener("click", () => {
+      signInWithPopup(auth, provider).catch((error) => alert("Google 登入失敗：" + error.message));
+    });
+
+    document.getElementById("btnLogout").addEventListener("click", () => {
+      signOut(auth).then(() => {
+        currentLoggedInAccount = "";
+        localStorage.removeItem("currentUser");
+        document.getElementById("dashboard-box").classList.add("hidden");
+        document.getElementById("auth-box").classList.remove("hidden");
+      });
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        const acc = user.email;
+        currentLoggedInAccount = acc;
+        localStorage.setItem("currentUser", acc);
+        const users = getUsersDB();
+        if (!users[acc]) {
+          users[acc] = { profileCompleted: false, regDate: getTodayFormatted(), studentData: null };
+          saveUsersDB(users);
+        }
+        document.getElementById("auth-box").classList.add("hidden");
+        if (!users[acc].profileCompleted) {
+          studentData.E = users[acc].regDate || getTodayFormatted();
+          document.getElementById("modalProfileInput").classList.add("active");
+        } else {
+          window.location.href = "study.html";
+        }
+      } else {
+        document.getElementById("auth-box").classList.remove("hidden");
+      }
+    });
+
+    const adjustPreviewImg = document.getElementById("adjustPreviewImg");
+    const btnConfirmAvatar = document.getElementById("btnConfirmAvatar");
+
+    function loadAvatarToCropper(src) {
+      adjustPreviewImg.src = src;
+      adjustPreviewImg.style.display = "block";
+      btnConfirmAvatar.disabled = false;
+      btnConfirmAvatar.classList.add("ready");
+      if (cropper) cropper.destroy();
+      cropper = new Cropper(adjustPreviewImg, {
+        aspectRatio: 1, viewMode: 1, dragMode: 'move',
+        cropBoxMovable: true, cropBoxResizable: true, guides: false, background: false
+      });
     }
+
+    ["choicePreset1", "choicePreset2"].forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener("click", () => {
+        document.querySelectorAll(".choice-circle").forEach(c => c.classList.remove("selected"));
+        el.classList.add("selected");
+        loadAvatarToCropper(el.getAttribute("data-src"));
+      });
+    });
+
+    const localImageInput = document.getElementById("localImageInput");
+    document.getElementById("choiceLocalAlbum").addEventListener("click", () => localImageInput.click());
+
+    localImageInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        document.querySelectorAll(".choice-circle").forEach(c => c.classList.remove("selected"));
+        document.getElementById("choiceLocalAlbum").classList.add("selected");
+        loadAvatarToCropper(ev.target.result);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    btnConfirmAvatar.addEventListener("click", () => {
+      if (!cropper) return;
+      const croppedDataUrl = cropper.getCroppedCanvas({ width: 300, height: 300 }).toDataURL("image/png");
+      studentData.avatarSrc = croppedDataUrl;
+      const previewImg = document.getElementById("profileAvatarPreview");
+      previewImg.src = studentData.avatarSrc;
+      previewImg.style.display = "block";
+      document.getElementById("avatarPlaceholderText").style.display = "none";
+      document.getElementById("modalAvatarSelect").classList.remove("active");
+      document.getElementById("modalProfileInput").classList.add("active");
+      validateProfileForm();
+    });
+
+    function validateProfileForm() {
+      const nameVal = document.getElementById("inputNameA").value.trim();
+      const birthVal = document.getElementById("inputBirthB").value.trim();
+      const genderVal = document.getElementById("inputGenderC").value.trim();
+      const schoolVal = document.getElementById("inputSchoolD").value.trim();
+      studentData.A = nameVal; studentData.B = birthVal; studentData.C = genderVal; studentData.D = schoolVal;
+      const isComplete = studentData.avatarSrc !== "" && nameVal && birthVal.length === 10 && genderVal && schoolVal;
+      const btn = document.getElementById("btnConfirmProfile");
+      btn.disabled = !isComplete;
+      btn.classList.toggle("ready", Boolean(isComplete));
+    }
+
+    ["inputNameA", "inputGenderC", "inputSchoolD"].forEach(id => {
+      document.getElementById(id).addEventListener("input", validateProfileForm);
+    });
+
+    const inputBirthB = document.getElementById("inputBirthB");
+    inputBirthB.addEventListener("input", (e) => {
+      const digits = e.target.value.replace(/\D/g, "").slice(0, 8);
+      let formatted = digits;
+      if (digits.length > 4) formatted = digits.slice(0, 4) + "/" + digits.slice(4);
+      if (digits.length > 6) formatted = digits.slice(0, 4) + "/" + digits.slice(4, 6) + "/" + digits.slice(6, 8);
+      e.target.value = formatted;
+      validateProfileForm();
+    });
+
+    inputBirthB.addEventListener("keydown", (e) => {
+      if (e.key === "Backspace" && e.target.value.endsWith("/")) {
+        e.preventDefault();
+        e.target.value = e.target.value.slice(0, -2);
+        validateProfileForm();
+      }
+    });
+
+    document.getElementById("btnOpenAvatarModal").addEventListener("click", () => {
+      validateProfileForm();
+      document.getElementById("modalProfileInput").classList.remove("active");
+      document.getElementById("modalAvatarSelect").classList.add("active");
+    });
+
+    document.getElementById("btnConfirmProfile").addEventListener("click", () => {
+      document.getElementById("modalProfileInput").classList.remove("active");
+      document.getElementById("cardHeaderTitle").textContent = `${studentData.D}學院 學生證`;
+      document.getElementById("cardAvatarImg").src = studentData.avatarSrc;
+      document.getElementById("cardFieldName").textContent = `名稱: ${studentData.A}`;
+      document.getElementById("cardFieldBirth").textContent = `生日: ${studentData.B}`;
+      document.getElementById("cardFieldGender").textContent = `性別: ${studentData.C}`;
+      document.getElementById("cardFieldRegDate").textContent = `註冊日期: ${studentData.E}`;
+
+      const users = getUsersDB();
+      if (currentLoggedInAccount && users[currentLoggedInAccount]) {
+        users[currentLoggedInAccount].profileCompleted = true;
+        users[currentLoggedInAccount].studentData = { ...studentData };
+        saveUsersDB(users);
+      }
+
+      document.getElementById("welcome-user").textContent = `你好，${studentData.A}！`;
+      document.getElementById("auth-box").classList.add("hidden");
+      document.getElementById("dashboard-box").classList.add("hidden");
+      document.getElementById("modalStudentCard").classList.add("active");
+    });
+
+    const holdArea = document.getElementById("holdArea");
+    const progressCircle = document.getElementById("holdProgressCircle");
+    const passedStampImg = document.getElementById("passedStampImg");
+    const CIRCUMFERENCE = 289.03;
+    const HOLD_DURATION = 1200;
+    let holdStartTime = null, holdRafId = null, isStamped = false;
+
+    function updateHoldProgress(timestamp) {
+      if (!holdStartTime) holdStartTime = timestamp;
+      const ratio = Math.min((timestamp - holdStartTime) / HOLD_DURATION, 1);
+      progressCircle.style.strokeDashoffset = CIRCUMFERENCE * (1 - ratio);
+      if (ratio < 1) {
+        holdRafId = requestAnimationFrame(updateHoldProgress);
+      } else {
+        isStamped = true;
+        passedStampImg.classList.add("stamped");
+        setTimeout(() => { window.location.href = "study.html"; }, 3000);
+      }
+    }
+
+    function startHold(e) {
+      if (e.cancelable) e.preventDefault();
+      if (isStamped) return;
+      holdStartTime = null;
+      cancelAnimationFrame(holdRafId);
+      holdRafId = requestAnimationFrame(updateHoldProgress);
+    }
+
+    function cancelHold() {
+      if (isStamped) return;
+      cancelAnimationFrame(holdRafId);
+      holdStartTime = null;
+      progressCircle.style.strokeDashoffset = CIRCUMFERENCE;
+    }
+
+    holdArea.addEventListener("contextmenu", (e) => e.preventDefault());
+    holdArea.addEventListener("touchstart", startHold, { passive: false });
+    holdArea.addEventListener("touchend", cancelHold);
+    holdArea.addEventListener("touchcancel", cancelHold);
+    holdArea.addEventListener("mousedown", startHold);
+    window.addEventListener("mouseup", cancelHold);
+
 
     /* 平時外框淡線（若希望未按時完全看不見外框，可把 stroke 改成 transparent） */
     .hold-progress-bg {
