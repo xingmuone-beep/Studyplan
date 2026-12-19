@@ -67,7 +67,7 @@
   <div id="auth-box" class="login-card">
     <div class="header">
       <h1>🚪 | 進入讀書空間</h1>
-      <p>請使用 Google 帳號登入以同步學習紀錄</p>
+      <p>登入帳戶</p>
     </div>
     <button id="btnGoogleLogin" type="button" class="btn-google">
       <svg width="20" height="20" viewBox="0 0 48 48">
@@ -81,13 +81,6 @@
   </div>
 
   <div id="dashboard-box" class="login-card hidden">
-    <div class="header">
-      <h1 id="welcome-user">努力就是成長！</h1>
-      <p>歡迎回到書慕楓情讀書空間</p>
-    </div>
-    <button type="button" class="btn-primary" onclick="window.location.href='study.html'">進入今日計畫</button>
-    <button id="btnLogout" type="button" class="btn-secondary">登出帳號</button>
-  </div>
 
   <div id="modalProfileInput" class="modal-overlay">
     <div class="modal-box">
@@ -99,7 +92,7 @@
         </div>
         <div class="profile-inputs">
           <div><label for="inputNameA">姓名 / 暱稱</label><input type="text" id="inputNameA" placeholder="請輸入姓名"></div>
-          <div><label for="inputBirthB">生日（西元年/月/日）</label><input type="text" id="inputBirthB" placeholder="例如 2008/05/12" maxlength="10" inputmode="numeric"></div>
+          <div><label for="inputBirthB">生日（西元年/月/日）</label><input type="text" id="inputBirthB" placeholder="輸入出生日期" maxlength="10" inputmode="numeric"></div>
           <div><label for="inputGenderC">性別</label><input type="text" id="inputGenderC" placeholder="請輸入性別"></div>
           <div><label for="inputSchoolD">學院名稱</label><input type="text" id="inputSchoolD" value="書慕楓情"></div>
         </div>
@@ -113,7 +106,7 @@
       <div class="modal-title-green">選擇頭像</div>
       <div class="avatar-preview-wrap">
         <div id="avatarAdjustCircle" class="avatar-preview-circle"><img id="adjustPreviewImg" src="" alt="預覽頭像" style="display:none;"></div>
-        <div class="crop-hint">可用手指拖曳移動、雙指縮放調整位置</div>
+        <div class="crop-hint">使用雙指縮放、拖曳圖片的位置與大小</div>
       </div>
 
       <div class="avatar-choices">
@@ -123,7 +116,7 @@
         <div class="choice-circle" id="choicePreset2" data-src="4766.png">
           <img src="4766.png" alt="男生頭像 4766">
         </div>
-        <div class="choice-circle" id="choiceLocalAlbum">從相簿選擇</div>
+        <div class="choice-circle" id="choiceLocalAlbum">從相簿中選擇</div>
         <input type="file" id="localImageInput" accept="image/*" style="display:none;">
       </div>
       <div class="modal-footer">
@@ -220,7 +213,7 @@
       }
 
       if (!user.email) {
-        alert("無法取得 Google 帳號電子郵件，請重新登入。");
+        alert("無法取得此Google帳號，請重新登入。");
         return;
       }
 
@@ -232,7 +225,7 @@
       try {
         userSnapshot = await getDoc(doc(db, "users", user.uid));
       } catch (error) {
-        alert("讀取雲端學生資料失敗：" + error.message);
+        alert("雲端資料讀取失敗：" + error.message);
         return;
       }
 
@@ -261,7 +254,7 @@
         }
       } catch (error) {
         document.getElementById("auth-box").classList.remove("hidden");
-        alert("同步本機學生資料失敗：" + error.message);
+        alert("資料同步失敗：" + error.message);
       }
     });
 
@@ -360,7 +353,7 @@
     document.getElementById("btnConfirmProfile").addEventListener("click", async () => {
       const user = currentFirebaseUser;
       if (!user || !currentLoggedInAccount) {
-        alert("登入狀態已失效，請重新登入後再儲存學生資料。");
+        alert("請重新登入儲存資料。");
         return;
       }
 
@@ -373,7 +366,7 @@
           studentData: studentData
         });
       } catch (error) {
-        alert("同步學生資料至雲端失敗：" + error.message);
+        alert("學生資料同步失敗：" + error.message);
         confirmButton.disabled = false;
         return;
       }
@@ -387,7 +380,7 @@
         };
         saveUsersDB(users);
       } catch (error) {
-        alert("儲存學生資料至本機失敗：" + error.message);
+        alert("學生資料儲存失敗（本機）：" + error.message);
         confirmButton.disabled = false;
         return;
       }
