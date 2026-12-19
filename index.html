@@ -163,7 +163,7 @@
     const fbPath = "/firebasejs/10.8.0/";
     const { initializeApp } = await import("https://" + fbHost + fbPath + "firebase-app.js");
     const { 
-      getAuth, GoogleAuthProvider, signInWithRedirect, getRedirectResult,
+      getAuth, GoogleAuthProvider, signInWithPopup,
       onAuthStateChanged, setPersistence, browserLocalPersistence, signOut 
     } = await import("https://" + fbHost + fbPath + "firebase-auth.js");
 
@@ -183,7 +183,6 @@
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
     await setPersistence(auth, browserLocalPersistence);
-    getRedirectResult(auth).catch((error) => alert("Google 登入失敗：" + error.message));
 
     let currentLoggedInAccount = "";
     let cropper = null;
@@ -197,7 +196,7 @@
     }
 
     document.getElementById("btnGoogleLogin").addEventListener("click", () => {
-      signInWithRedirect(auth, provider).catch((error) => alert("Google 登入失敗：" + error.message));
+      signInWithPopup(auth, provider).catch((error) => alert("Google 登入失敗：" + error.message));
     });
 
     document.getElementById("btnLogout").addEventListener("click", () => {
