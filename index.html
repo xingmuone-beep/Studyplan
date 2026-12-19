@@ -22,6 +22,8 @@
     .btn-google { width: 100%; padding: 12px 16px; background: #fff; color: #333; border: 1.5px solid #dadce0; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
     .btn-primary { width: 100%; padding: 12px; background: var(--accent-10); color: #fff; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 8px; }
     .btn-secondary { width: 100%; padding: 10px; background: #e0e0e0; color: #333; border: none; border-radius: 8px; font-size: 15px; cursor: pointer; margin-top: 10px; }
+    #welcome-user { margin-bottom: 10px; font-size: 16px; font-weight: bold; }
+    #btnLogout { width: 100%; padding: 10px; background: #e0e0e0; color: #333; border: none; border-radius: 8px; font-size: 15px; cursor: pointer; }
     .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 9999; justify-content: center; align-items: center; padding: 12px; }
     .modal-overlay.active { display: flex; }
     .modal-box { background: #fff; border-radius: 16px; padding: 24px; width: 100%; max-width: 480px; box-shadow: 0 12px 32px rgba(0,0,0,0.28); }
@@ -81,6 +83,9 @@
   </div>
 
   <div id="dashboard-box" class="login-card hidden">
+    <div id="welcome-user"></div>
+    <button id="btnLogout" type="button">登出帳號</button>
+  </div>
 
   <div id="modalProfileInput" class="modal-overlay">
     <div class="modal-box">
@@ -208,12 +213,19 @@
       if (!user) {
         currentFirebaseUser = null;
         currentLoggedInAccount = "";
+        document.getElementById("dashboard-box").classList.add("hidden");
+        document.querySelectorAll(".modal-overlay").forEach(modal => modal.classList.remove("active"));
         document.getElementById("auth-box").classList.remove("hidden");
         return;
       }
 
+      document.getElementById("auth-box").classList.add("hidden");
+      document.getElementById("dashboard-box").classList.add("hidden");
+      document.querySelectorAll(".modal-overlay").forEach(modal => modal.classList.remove("active"));
+
       if (!user.email) {
         alert("無法取得此Google帳號，請重新登入。");
+        document.getElementById("auth-box").classList.remove("hidden");
         return;
       }
 
@@ -225,9 +237,13 @@
       try {
         userSnapshot = await getDoc(doc(db, "users", user.uid));
       } catch (error) {
+        if (currentFirebaseUser?.uid !== user.uid) return;
         alert("雲端資料讀取失敗：" + error.message);
+        document.getElementById("dashboard-box").classList.remove("hidden");
         return;
       }
+
+      if (currentFirebaseUser?.uid !== user.uid) return;
 
       try {
         const cloudUser = userSnapshot.exists() ? userSnapshot.data() : null;
@@ -235,12 +251,12 @@
         const localUser = users[acc] || {};
         localStorage.setItem("currentUser", acc);
 
-        document.getElementById("auth-box").classList.add("hidden");
         if (!cloudUser || !cloudUser.profileCompleted) {
           const regDate = localUser.regDate || getTodayFormatted();
           users[acc] = { ...localUser, profileCompleted: false, regDate, studentData: null };
           saveUsersDB(users);
           studentData.E = regDate;
+          document.getElementById("dashboard-box").classList.remove("hidden");
           document.getElementById("modalProfileInput").classList.add("active");
         } else {
           users[acc] = {
@@ -316,7 +332,14 @@
       const genderVal = document.getElementById("inputGenderC").value.trim();
       const schoolVal = document.getElementById("inputSchoolD").value.trim();
       studentData.A = nameVal; studentData.B = birthVal; studentData.C = genderVal; studentData.D = schoolVal;
-      const isComplete = studentData.avatarSrc !== "" && nameVal && birthVal.length === 10 && genderVal && schoolVal;
+      const match = /^(\d{4})\/(\d{2})\/(\d{2})$/.exec(birthVal);
+      const validBirth = match && (() => {
+        const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+        return date.getFullYear() === Number(match[1])
+          && date.getMonth() === Number(match[2]) - 1
+          && date.getDate() === Number(match[3]);
+      })();
+      const isComplete = Boolean(studentData.avatarSrc && nameVal && validBirth && genderVal && schoolVal);
       const btn = document.getElementById("btnConfirmProfile");
       btn.disabled = !isComplete;
       btn.classList.toggle("ready", Boolean(isComplete));
@@ -395,7 +418,7 @@
 
       document.getElementById("welcome-user").textContent = `你好，${studentData.A}！`;
       document.getElementById("auth-box").classList.add("hidden");
-      document.getElementById("dashboard-box").classList.add("hidden");
+      document.getElementById("dashboard-box").classList.remove("hidden");
       document.getElementById("modalStudentCard").classList.add("active");
     });
 
@@ -440,6 +463,9 @@
     holdArea.addEventListener("touchcancel", cancelHold);
     holdArea.addEventListener("mousedown", startHold);
     window.addEventListener("mouseup", cancelHold);
+    holdArea.addEventListener("pointerdown", startHold);
+    window.addEventListener("pointerup", cancelHold);
+    window.addEventListener("pointercancel", cancelHold);
 
   </script>
 </body>
