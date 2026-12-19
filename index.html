@@ -166,6 +166,7 @@
       getAuth, GoogleAuthProvider, signInWithPopup,
       onAuthStateChanged, setPersistence, browserLocalPersistence, signOut 
     } = await import("https://" + fbHost + fbPath + "firebase-auth.js");
+    const { getFirestore, doc, getDoc, setDoc } = await import("https://" + fbHost + fbPath + "firebase-firestore.js");
 
     const firebaseConfig = {
       apiKey: "AIzaSyA9tm3LQ5gCU0bCuTOo7aiFViAL_bDdSMc",
@@ -180,11 +181,13 @@
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
+    const db = getFirestore(app, "study");
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
     await setPersistence(auth, browserLocalPersistence);
 
     let currentLoggedInAccount = "";
+    let currentFirebaseUser = null;
     let cropper = null;
     const studentData = { avatarSrc: "", A: "", B: "", C: "", D: "書慕楓情", E: "" };
 
@@ -208,25 +211,57 @@
       });
     });
 
-    onAuthStateChanged(auth, (user) => {
-      if (user) {
-        const acc = user.email;
-        currentLoggedInAccount = acc;
-        localStorage.setItem("currentUser", acc);
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        currentFirebaseUser = null;
+        currentLoggedInAccount = "";
+        document.getElementById("auth-box").classList.remove("hidden");
+        return;
+      }
+
+      if (!user.email) {
+        alert("無法取得 Google 帳號電子郵件，請重新登入。");
+        return;
+      }
+
+      currentFirebaseUser = user;
+      const acc = user.email;
+      currentLoggedInAccount = acc;
+
+      let userSnapshot;
+      try {
+        userSnapshot = await getDoc(doc(db, "users", user.uid));
+      } catch (error) {
+        alert("讀取雲端學生資料失敗：" + error.message);
+        return;
+      }
+
+      try {
+        const cloudUser = userSnapshot.exists() ? userSnapshot.data() : null;
         const users = getUsersDB();
-        if (!users[acc]) {
-          users[acc] = { profileCompleted: false, regDate: getTodayFormatted(), studentData: null };
-          saveUsersDB(users);
-        }
+        const localUser = users[acc] || {};
+        localStorage.setItem("currentUser", acc);
+
         document.getElementById("auth-box").classList.add("hidden");
-        if (!users[acc].profileCompleted) {
-          studentData.E = users[acc].regDate || getTodayFormatted();
+        if (!cloudUser || !cloudUser.profileCompleted) {
+          const regDate = localUser.regDate || getTodayFormatted();
+          users[acc] = { ...localUser, profileCompleted: false, regDate, studentData: null };
+          saveUsersDB(users);
+          studentData.E = regDate;
           document.getElementById("modalProfileInput").classList.add("active");
         } else {
+          users[acc] = {
+            ...localUser,
+            profileCompleted: true,
+            regDate: localUser.regDate || getTodayFormatted(),
+            studentData: cloudUser.studentData || null
+          };
+          saveUsersDB(users);
           window.location.href = "study.html";
         }
-      } else {
+      } catch (error) {
         document.getElementById("auth-box").classList.remove("hidden");
+        alert("同步本機學生資料失敗：" + error.message);
       }
     });
 
@@ -322,7 +357,41 @@
       document.getElementById("modalAvatarSelect").classList.add("active");
     });
 
-    document.getElementById("btnConfirmProfile").addEventListener("click", () => {
+    document.getElementById("btnConfirmProfile").addEventListener("click", async () => {
+      const user = currentFirebaseUser;
+      if (!user || !currentLoggedInAccount) {
+        alert("登入狀態已失效，請重新登入後再儲存學生資料。");
+        return;
+      }
+
+      const confirmButton = document.getElementById("btnConfirmProfile");
+      confirmButton.disabled = true;
+      try {
+        await setDoc(doc(db, "users", user.uid), {
+          email: user.email,
+          profileCompleted: true,
+          studentData: studentData
+        });
+      } catch (error) {
+        alert("同步學生資料至雲端失敗：" + error.message);
+        confirmButton.disabled = false;
+        return;
+      }
+
+      try {
+        const users = getUsersDB();
+        users[currentLoggedInAccount] = {
+          ...users[currentLoggedInAccount],
+          profileCompleted: true,
+          studentData: { ...studentData }
+        };
+        saveUsersDB(users);
+      } catch (error) {
+        alert("儲存學生資料至本機失敗：" + error.message);
+        confirmButton.disabled = false;
+        return;
+      }
+
       document.getElementById("modalProfileInput").classList.remove("active");
       document.getElementById("cardHeaderTitle").textContent = `${studentData.D}學院 學生證`;
       document.getElementById("cardAvatarImg").src = studentData.avatarSrc;
@@ -330,13 +399,6 @@
       document.getElementById("cardFieldBirth").textContent = `生日: ${studentData.B}`;
       document.getElementById("cardFieldGender").textContent = `性別: ${studentData.C}`;
       document.getElementById("cardFieldRegDate").textContent = `註冊日期: ${studentData.E}`;
-
-      const users = getUsersDB();
-      if (currentLoggedInAccount && users[currentLoggedInAccount]) {
-        users[currentLoggedInAccount].profileCompleted = true;
-        users[currentLoggedInAccount].studentData = { ...studentData };
-        saveUsersDB(users);
-      }
 
       document.getElementById("welcome-user").textContent = `你好，${studentData.A}！`;
       document.getElementById("auth-box").classList.add("hidden");
