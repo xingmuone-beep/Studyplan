@@ -91,9 +91,456 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
 <header class="top-navbar">
   <button class="nav-btn" id="hamburgerBtn">☰</button>
   <div class="nav-right-group">
-    <button class="nav-btn" id="searchBtn">🔍</button>
+    <button class="nav-btn" id="searchBtn">⌕</button>
     <span class="taipei-clock" id="taipeiClock">0000.00.00| 00:00:00</span>
-    <button class="nav-btn" id="calendarBtn">📅</button>
+    <button class="nav-btn" id="calendarBtn">🗓️</button>
   </div>
 </header>
 <script>
+  <script>
+(function() {
+  var shell = document.createElement("div");
+  shell.innerHTML = [
+    '<div class="dropdown-backdrop" id="dropdownBackdrop"></div>',
+    '<nav class="side-menu-popover" id="sideMenuPopover">',
+      '<button class="menu-item active-page" data-page="home"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3L2 12h3v8h6v-6h2v6h6v-8h3L12 3z"/></svg><span>首頁</span></button>',
+      '<button class="menu-item" data-page="timer"><span>⏱️</span><span>計時器</span></button>',
+      '<button class="menu-item" data-page="notes"><span>📝</span><span>筆記</span></button>',
+      '<button class="menu-item" data-page="tutor"><span>🎓</span><span>讀書小老師</span></button>',
+      '<div class="menu-spacer"></div><hr class="menu-divider">',
+      '<button class="menu-item" data-page="profile"><span>👤</span><span>個人</span></button>',
+    '</nav>',
+    '<div class="calendar-popover" id="calendarPopover">',
+      '<div class="cal-header"><select class="cal-select" id="calYearSelect"></select><select class="cal-select" id="calMonthSelect"></select></div>',
+      '<div class="cal-weekdays"><div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div></div>',
+      '<div class="cal-days-grid" id="calDaysGrid"></div>',
+    '</div>',
+    '<main id="page-home" class="page-section active"><div class="home-wrapper"><div class="schedule-board no-scroll" id="scheduleBoard"></div><div class="add-schedule-bar"><button class="btn-add-main" id="openAddModalBtn">＋ 新增</button></div></div></main>',
+    '<section id="page-timer" class="page-section"><div class="card"><h2 style="color:#2e7d32">讀書計時器</h2><p style="color:#666;margin-top:12px">計時器功能準備中</p></div></section>',
+    '<section id="page-notes" class="page-section"><div class="card"><h2 style="color:#2e7d32">我的筆記</h2><p style="color:#666;margin-top:12px">筆記功能準備中</p></div></section>',
+    '<section id="page-tutor" class="page-section"><div class="card"><h2 style="color:#2e7d32">讀書小老師</h2><p style="color:#666;margin-top:12px">讀書小老師功能準備中</p></div></section>',
+    '<section id="page-profile" class="page-section"><div class="card"><img id="userAvatar" class="avatar" src="" alt="頭像"><h2 id="welcomeTitle" style="color:#2e7d32;margin:12px 0">努力就是成長！</h2><p id="schoolInfo" style="color:#666"></p><button class="btn-logout" id="logoutBtn">登出帳號</button></div></section>',
+    '<div class="modal-overlay" id="addTaskModal"><div class="modal-white-box"><button class="modal-close-x" id="closeAddModalBtn">✕</button><div class="modal-top-datetime"><div style="font-size:13px;color:#555;font-weight:bold">選擇排程日期與時間</div><div class="datetime-inputs"><input type="date" id="taskDateInput"><span>|</span><input type="text" id="taskTimeInput" placeholder="例: 09:00~11:00 或 上午" style="width:195px"></div></div><div class="task-editor-area" id="taskEditorArea"></div><button type="button" class="btn-add-line" id="addNewTaskLineBtn">＋ 新增任務</button><div class="quote-input-box"><input type="text" class="underline-input" id="dailyQuoteInput" placeholder="寫下今天的目標或激勵自己的話..." style="width:100%"></div><div class="modal-footer-right"><button type="button" class="btn-save-task" id="saveTaskBtn" disabled>儲存</button></div></div></div>',
+    '<div class="modal-overlay" id="moveDateModal"><div class="modal-white-box" style="max-width:360px"><button class="modal-close-x" id="closeMoveModalBtn">✕</button><div class="modal-top-datetime" style="border-bottom:none;margin-bottom:6px"><div style="font-size:14px;font-weight:bold;color:#1b4332">更換排程日期與時間</div><div class="datetime-inputs" style="margin-top:6px"><input type="date" id="moveDateInput"><input type="text" id="moveTimeInput" placeholder="幾點幾分 / 上午下午" style="width:185px"></div></div><div class="modal-footer-right"><button type="button" class="btn-save-task" id="confirmMoveBtn" disabled>確認</button></div></div></div>',
+    '<div class="modal-overlay" id="searchModal"><div class="modal-white-box"><button class="modal-close-x" id="closeSearchModalBtn">✕</button><h3 style="color:#1b4332;font-size:16px">搜尋網站功能或排程任務</h3><input type="text" class="search-input-bar" id="searchKeywordInput" placeholder="輸入頁面名稱或任務關鍵字..."><div id="searchResultsList" style="max-height:260px;overflow-y:auto"></div></div></div>',
+    '<div class="save-toast" id="saveToast">儲存成功！</div>'
+  ].join("");
+  document.body.appendChild(shell);
+
+  var currentAcc = localStorage.getItem("currentUser");
+  var users = JSON.parse(localStorage.getItem("studyAppUsers") || "{}");
+  if (!currentAcc || !users[currentAcc]) {
+    window.location.href = "index.html";
+    return;
+  }
+  var info = users[currentAcc].studentData;
+  if (info) {
+    document.getElementById("welcomeTitle").textContent = "你好，" + info.A + "！";
+    document.getElementById("schoolInfo").textContent = info.D + " 學生";
+    if (info.avatarSrc) document.getElementById("userAvatar").src = info.avatarSrc;
+  }
+  document.getElementById("logoutBtn").onclick = function() {
+    localStorage.removeItem("currentUser");
+    window.location.href = "index.html";
+  };
+
+  function getTaipeiNow() {
+    return new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Taipei" }));
+  }
+  function formatDateKey(d) {
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function updateTaipeiClock() {
+    var t = getTaipeiNow();
+    document.getElementById("taipeiClock").textContent =
+      t.getFullYear() + "." + String(t.getMonth() + 1).padStart(2, "0") + "." + String(t.getDate()).padStart(2, "0") +
+      "| " + String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0") + ":" + String(t.getSeconds()).padStart(2, "0");
+  }
+  setInterval(updateTaipeiClock, 1000);
+  updateTaipeiClock();
+
+  var STORAGE_KEY = "studySchedules_" + currentAcc;
+  var scheduleData = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+  var deleteModeDates = {};
+  function saveScheduleData() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(scheduleData));
+    renderCalendar();
+  }
+
+  var sideMenuPopover = document.getElementById("sideMenuPopover");
+  var calendarPopover = document.getElementById("calendarPopover");
+  var dropdownBackdrop = document.getElementById("dropdownBackdrop");
+  function closeAllPopovers() {
+    sideMenuPopover.classList.remove("active");
+    calendarPopover.classList.remove("active");
+    dropdownBackdrop.classList.remove("active");
+  }
+  document.getElementById("hamburgerBtn").onclick = function(e) {
+    e.stopPropagation();
+    var isOpen = sideMenuPopover.classList.contains("active");
+    closeAllPopovers();
+    if (!isOpen) { sideMenuPopover.classList.add("active"); dropdownBackdrop.classList.add("active"); }
+  };
+  document.getElementById("calendarBtn").onclick = function(e) {
+    e.stopPropagation();
+    var isOpen = calendarPopover.classList.contains("active");
+    closeAllPopovers();
+    if (!isOpen) { renderCalendar(); calendarPopover.classList.add("active"); dropdownBackdrop.classList.add("active"); }
+  };
+  dropdownBackdrop.onclick = closeAllPopovers;
+
+  function switchPage(pageName) {
+    document.querySelectorAll(".page-section").forEach(function(s) { s.classList.remove("active"); });
+    document.getElementById("page-" + pageName).classList.add("active");
+    document.querySelectorAll(".menu-item").forEach(function(b) {
+      b.classList.toggle("active-page", b.getAttribute("data-page") === pageName);
+    });
+    closeAllPopovers();
+  }
+  document.querySelectorAll(".menu-item").forEach(function(btn) {
+    btn.onclick = function() { switchPage(btn.getAttribute("data-page")); };
+  });
+  var calYearSelect = document.getElementById("calYearSelect");
+  var calMonthSelect = document.getElementById("calMonthSelect");
+  var calDaysGrid = document.getElementById("calDaysGrid");
+  function initCalendar() {
+    var now = getTaipeiNow();
+    var cy = now.getFullYear();
+    for (var y = cy - 5; y <= cy + 5; y++) {
+      var opt = document.createElement("option");
+      opt.value = y; opt.textContent = y + " 年";
+      if (y === cy) opt.selected = true;
+      calYearSelect.appendChild(opt);
+    }
+    for (var m = 1; m <= 12; m++) {
+      var optM = document.createElement("option");
+      optM.value = m; optM.textContent = m + " 月";
+      if (m === now.getMonth() + 1) optM.selected = true;
+      calMonthSelect.appendChild(optM);
+    }
+    calYearSelect.onchange = renderCalendar;
+    calMonthSelect.onchange = renderCalendar;
+  }
+  function renderCalendar() {
+    var year = parseInt(calYearSelect.value, 10);
+    var month = parseInt(calMonthSelect.value, 10);
+    var todayKey = formatDateKey(getTaipeiNow());
+    var firstDay = new Date(year, month - 1, 1).getDay();
+    var totalDays = new Date(year, month, 0).getDate();
+    calDaysGrid.innerHTML = "";
+    for (var i = 0; i < firstDay; i++) {
+      var emp = document.createElement("div"); emp.className = "cal-day-cell empty"; calDaysGrid.appendChild(emp);
+    }
+    for (var d = 1; d <= totalDays; d++) {
+      (function(dayNum) {
+        var dKey = year + "-" + String(month).padStart(2, "0") + "-" + String(dayNum).padStart(2, "0");
+        var cell = document.createElement("div");
+        cell.className = "cal-day-cell" + (dKey === todayKey ? " is-today" : "");
+        var sp = document.createElement("span"); sp.textContent = dayNum; cell.appendChild(sp);
+        var hasTasks = scheduleData[dKey] && scheduleData[dKey].tasks && scheduleData[dKey].tasks.length > 0;
+        if (hasTasks) {
+          cell.classList.add("has-task");
+          var dot = document.createElement("span"); dot.className = "cal-red-dot"; cell.appendChild(dot);
+          cell.onclick = function() { closeAllPopovers(); switchPage("home"); jumpToScheduleDate(dKey); };
+        }
+        calDaysGrid.appendChild(cell);
+      })(d);
+    }
+  }
+  function jumpToScheduleDate(dateKey) {
+    renderScheduleBoard(dateKey);
+    setTimeout(function() {
+      var card = document.getElementById("card-" + dateKey);
+      if (card) {
+        card.scrollIntoView({ behavior: "smooth", block: "center" });
+        card.classList.add("highlight-card");
+        setTimeout(function() { card.classList.remove("highlight-card"); }, 1600);
+      }
+    }, 60);
+  }
+
+  var scheduleBoard = document.getElementById("scheduleBoard");
+  function renderScheduleBoard(forceDate) {
+    var today = getTaipeiNow();
+    var yesterday = new Date(today); yesterday.setDate(today.getDate() - 1);
+    var tomorrow = new Date(today); tomorrow.setDate(today.getDate() + 1);
+    var yKey = formatDateKey(yesterday), tKey = formatDateKey(today), tmKey = formatDateKey(tomorrow);
+    var dateSet = new Set([yKey, tKey, tmKey]);
+    var hasFuture = false;
+    Object.keys(scheduleData).forEach(function(dKey) {
+      if (scheduleData[dKey] && scheduleData[dKey].tasks && scheduleData[dKey].tasks.length > 0 && dKey > tmKey) {
+        dateSet.add(dKey); hasFuture = true;
+      }
+    });
+    if (forceDate) dateSet.add(forceDate);
+    var sortedDates = Array.from(dateSet).sort();
+    scheduleBoard.className = "schedule-board " + (hasFuture || sortedDates.length > 3 ? "can-scroll" : "no-scroll");
+    scheduleBoard.innerHTML = "";
+
+    sortedDates.forEach(function(dateKey) {
+      var entry = scheduleData[dateKey] || { tasks: new Array(), quote: "" };
+      var tasks = entry.tasks || new Array();
+      var tag = dateKey === yKey ? "（昨天）" : (dateKey === tKey ? "（今天）" : (dateKey === tmKey ? "（明天）" : ""));
+      var total = 0, done = 0;
+      tasks.forEach(function(t) {
+        total++; if (t.done) done++;
+        (t.subtasks || new Array()).forEach(function(st) { total++; if (st.done) done++; });
+      });
+      var pct = total === 0 ? 0 : Math.round((done / total) * 100);
+
+      var card = document.createElement("div");
+      card.className = "day-card" + (deleteModeDates[dateKey] ? " delete-mode" : "");
+      card.id = "card-" + dateKey;
+
+      var header = document.createElement("div"); header.className = "day-card-header";
+      var title = document.createElement("span"); title.className = "day-card-title"; title.textContent = dateKey.replace(/-/g, ".") + " " + tag;
+      var setBtn = document.createElement("button"); setBtn.className = "day-settings-btn"; setBtn.textContent = "⚙";
+      setBtn.onclick = function() { deleteModeDates[dateKey] = !deleteModeDates[dateKey]; renderScheduleBoard(); };
+      header.appendChild(title); header.appendChild(setBtn); card.appendChild(header);
+
+      var progRow = document.createElement("div"); progRow.className = "progress-row";
+      progRow.innerHTML = '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%"></div></div><span>' + pct + '%</span>';
+      card.appendChild(progRow);
+
+      var listEl = document.createElement("div"); listEl.className = "task-list";
+      if (tasks.length === 0) {
+        var emptyMsg = document.createElement("div");
+        emptyMsg.style.cssText = "font-size:13px;color:#999;text-align:center;padding:8px 0";
+        emptyMsg.textContent = "尚無排程任務";
+        listEl.appendChild(emptyMsg);
+      } else {
+        tasks.forEach(function(task, tIdx) {
+          var block = document.createElement("div"); block.className = "task-item-block";
+          var row = document.createElement("div"); row.className = "task-row";
+
+          var cb = document.createElement("input"); cb.type = "checkbox"; cb.className = "task-checkbox"; cb.checked = !!task.done;
+          cb.onchange = function() { task.done = cb.checked; saveScheduleData(); renderScheduleBoard(); };
+
+          var numSpan = document.createElement("span"); numSpan.style.cssText = "font-weight:bold;color:#1b4332"; numSpan.textContent = (tIdx + 1) + ".";
+          var txtSpan = document.createElement("span"); txtSpan.className = "task-text" + (task.done ? " done" : ""); txtSpan.textContent = task.text;
+
+          row.appendChild(cb); row.appendChild(numSpan); row.appendChild(txtSpan);
+          if (task.time) {
+            var tb = document.createElement("span"); tb.className = "task-time-badge"; tb.textContent = task.time; row.appendChild(tb);
+          }
+
+          var acts = document.createElement("div"); acts.className = "task-actions";
+          var mvBtn = document.createElement("button"); mvBtn.className = "move-date-btn"; mvBtn.textContent = "↪";
+          mvBtn.onclick = function() { openMoveDateModal(dateKey, tIdx); };
+          var delBtn = document.createElement("button"); delBtn.className = "delete-item-btn"; delBtn.textContent = "刪除";
+          delBtn.onclick = function() { tasks.splice(tIdx, 1); saveScheduleData(); renderScheduleBoard(); };
+          acts.appendChild(mvBtn); acts.appendChild(delBtn); row.appendChild(acts);
+          block.appendChild(row);
+
+          (task.subtasks || new Array()).forEach(function(sub, sIdx) {
+            var sRow = document.createElement("div"); sRow.className = "subtask-row";
+            var scb = document.createElement("input"); scb.type = "checkbox"; scb.className = "task-checkbox"; scb.checked = !!sub.done;
+            scb.onchange = function() { sub.done = scb.checked; saveScheduleData(); renderScheduleBoard(); };
+            var sNum = document.createElement("span"); sNum.textContent = (sIdx + 1) + ".";
+            var sTxt = document.createElement("span"); sTxt.className = "task-text" + (sub.done ? " done" : ""); sTxt.textContent = sub.text;
+            var sActs = document.createElement("div"); sActs.className = "task-actions";
+            var sDel = document.createElement("button"); sDel.className = "delete-item-btn"; sDel.textContent = "刪除";
+            sDel.onclick = function() { task.subtasks.splice(sIdx, 1); saveScheduleData(); renderScheduleBoard(); };
+            sActs.appendChild(sDel);
+            sRow.appendChild(scb); sRow.appendChild(sNum); sRow.appendChild(sTxt); sRow.appendChild(sActs);
+            block.appendChild(sRow);
+          });
+          listEl.appendChild(block);
+        });
+      }
+      card.appendChild(listEl);
+      if (entry.quote) {
+        var qDiv = document.createElement("div"); qDiv.className = "day-quote"; qDiv.textContent = "目標 / 激勵：" + entry.quote;
+        card.appendChild(qDiv);
+      }
+      scheduleBoard.appendChild(card);
+    });
+  }
+    var addTaskModal = document.getElementById("addTaskModal");
+  var taskDateInput = document.getElementById("taskDateInput");
+  var taskTimeInput = document.getElementById("taskTimeInput");
+  var taskEditorArea = document.getElementById("taskEditorArea");
+  var dailyQuoteInput = document.getElementById("dailyQuoteInput");
+  var saveTaskBtn = document.getElementById("saveTaskBtn");
+  var draftTasks = new Array();
+
+  document.getElementById("openAddModalBtn").onclick = function() {
+    taskDateInput.value = formatDateKey(getTaipeiNow());
+    taskTimeInput.value = "";
+    dailyQuoteInput.value = "";
+    draftTasks = [{ text: "", subtasks: new Array() }];
+    renderTaskEditor();
+    addTaskModal.classList.add("active");
+  };
+  document.getElementById("closeAddModalBtn").onclick = function() { addTaskModal.classList.remove("active"); };
+  document.getElementById("addNewTaskLineBtn").onclick = function() {
+    draftTasks.push({ text: "", subtasks: new Array() });
+    renderTaskEditor(draftTasks.length - 1);
+  };
+
+  function renderTaskEditor(focusIdx) {
+    taskEditorArea.innerHTML = "";
+    draftTasks.forEach(function(tObj, tIdx) {
+      var group = document.createElement("div"); group.className = "editor-task-group";
+      var row = document.createElement("div"); row.className = "editor-line-row";
+      var prefix = document.createElement("span"); prefix.className = "editor-prefix";
+      prefix.textContent = tObj.text.trim().length > 0 ? (tIdx + 1) + "_" : "";
+
+      var input = document.createElement("input"); input.type = "text"; input.className = "underline-input";
+      input.placeholder = "點擊此橫線輸入任務..."; input.value = tObj.text;
+      input.oninput = function(e) {
+        tObj.text = e.target.value;
+        prefix.textContent = tObj.text.trim().length > 0 ? (tIdx + 1) + "_" : "";
+        updateSaveBtn();
+      };
+      input.onkeydown = function(e) {
+        if (e.key === "Enter" && tObj.text.trim() !== "") {
+          e.preventDefault();
+          if (tIdx === draftTasks.length - 1) {
+            draftTasks.push({ text: "", subtasks: new Array() });
+            renderTaskEditor(draftTasks.length - 1);
+          }
+        }
+      };
+
+      var branchBtn = document.createElement("button"); branchBtn.type = "button"; branchBtn.className = "branch-toggle-btn"; branchBtn.textContent = ">";
+      branchBtn.onclick = function() { tObj.subtasks.push(""); renderTaskEditor(); };
+      row.appendChild(prefix); row.appendChild(input); row.appendChild(branchBtn); group.appendChild(row);
+
+      tObj.subtasks.forEach(function(subText, sIdx) {
+        var sRow = document.createElement("div"); sRow.className = "editor-subtask-row";
+        var sPrefix = document.createElement("span"); sPrefix.className = "editor-prefix";
+        sPrefix.textContent = subText.trim().length > 0 ? "（" + (sIdx + 1) + "）" : "";
+        var sInput = document.createElement("input"); sInput.type = "text"; sInput.className = "underline-input";
+        sInput.placeholder = "輸入任務分支..."; sInput.value = subText;
+        sInput.oninput = function(e) {
+          tObj.subtasks[sIdx] = e.target.value;
+          sPrefix.textContent = tObj.subtasks[sIdx].trim().length > 0 ? "（" + (sIdx + 1) + "）" : "";
+        };
+        var delBtn = document.createElement("button"); delBtn.type = "button"; delBtn.className = "editor-del-sub"; delBtn.textContent = "刪除";
+        delBtn.onclick = function() { tObj.subtasks.splice(sIdx, 1); renderTaskEditor(); };
+        sRow.appendChild(sPrefix); sRow.appendChild(sInput); sRow.appendChild(delBtn); group.appendChild(sRow);
+      });
+      taskEditorArea.appendChild(group);
+      if (focusIdx === tIdx) setTimeout(function() { input.focus(); }, 30);
+    });
+    updateSaveBtn();
+  }
+
+  function updateSaveBtn() {
+    var ok = draftTasks.some(function(t) { return t.text.trim().length > 0; }) && !!taskDateInput.value;
+    saveTaskBtn.disabled = !ok;
+    saveTaskBtn.classList.toggle("ready", ok);
+  }
+  taskDateInput.onchange = updateSaveBtn;
+
+  saveTaskBtn.onclick = function() {
+    var dateKey = taskDateInput.value;
+    if (!dateKey) return;
+    var valid = draftTasks.filter(function(t) { return t.text.trim().length > 0; }).map(function(t) {
+      return {
+        text: t.text.trim(),
+        time: taskTimeInput.value.trim(),
+        done: false,
+        subtasks: t.subtasks.filter(function(s) { return s.trim().length > 0; }).map(function(s) { return { text: s.trim(), done: false }; })
+      };
+    });
+    if (valid.length === 0) return;
+    if (!scheduleData[dateKey]) scheduleData[dateKey] = { tasks: new Array(), quote: "" };
+    scheduleData[dateKey].tasks.push.apply(scheduleData[dateKey].tasks, valid);
+    if (dailyQuoteInput.value.trim()) scheduleData[dateKey].quote = dailyQuoteInput.value.trim();
+    saveScheduleData();
+    addTaskModal.classList.remove("active");
+    renderScheduleBoard();
+    var toast = document.getElementById("saveToast");
+    toast.style.display = "block";
+    setTimeout(function() { toast.style.display = "none"; }, 1600);
+  };
+
+  var moveDateModal = document.getElementById("moveDateModal");
+  var moveDateInput = document.getElementById("moveDateInput");
+  var moveTimeInput = document.getElementById("moveTimeInput");
+  var confirmMoveBtn = document.getElementById("confirmMoveBtn");
+  var movingCtx = null;
+
+  function openMoveDateModal(fromDate, taskIdx) {
+    var task = scheduleData[fromDate].tasks[taskIdx];
+    movingCtx = { fromDate: fromDate, taskIdx: taskIdx, origDate: fromDate, origTime: task.time || "" };
+    moveDateInput.value = fromDate;
+    moveTimeInput.value = task.time || "";
+    confirmMoveBtn.disabled = true; confirmMoveBtn.classList.remove("ready");
+    moveDateModal.classList.add("active");
+  }
+  function checkMoveChanged() {
+    if (!movingCtx) return;
+    var changed = (moveDateInput.value !== movingCtx.origDate || moveTimeInput.value.trim() !== movingCtx.origTime) && !!moveDateInput.value;
+    confirmMoveBtn.disabled = !changed;
+    confirmMoveBtn.classList.toggle("ready", changed);
+  }
+  moveDateInput.onchange = checkMoveChanged;
+  moveTimeInput.oninput = checkMoveChanged;
+  document.getElementById("closeMoveModalBtn").onclick = function() { moveDateModal.classList.remove("active"); };
+  moveDateModal.onclick = function(e) { if (e.target === moveDateModal) moveDateModal.classList.remove("active"); };
+  confirmMoveBtn.onclick = function() {
+    if (!movingCtx) return;
+    var moved = scheduleData[movingCtx.fromDate].tasks.splice(movingCtx.taskIdx, 1)[0];
+    moved.time = moveTimeInput.value.trim();
+    var target = moveDateInput.value;
+    if (!scheduleData[target]) scheduleData[target] = { tasks: new Array(), quote: "" };
+    scheduleData[target].tasks.push(moved);
+    saveScheduleData();
+    moveDateModal.classList.remove("active");
+    renderScheduleBoard();
+  };
+
+  var searchModal = document.getElementById("searchModal");
+  var searchKeywordInput = document.getElementById("searchKeywordInput");
+  var searchResultsList = document.getElementById("searchResultsList");
+  document.getElementById("searchBtn").onclick = function() {
+    closeAllPopovers(); searchKeywordInput.value = ""; renderSearchResults("");
+    searchModal.classList.add("active"); setTimeout(function() { searchKeywordInput.focus(); }, 50);
+  };
+  document.getElementById("closeSearchModalBtn").onclick = function() { searchModal.classList.remove("active"); };
+  searchModal.onclick = function(e) { if (e.target === searchModal) searchModal.classList.remove("active"); };
+  searchKeywordInput.oninput = function(e) { renderSearchResults(e.target.value.trim()); };
+
+  function renderSearchResults(kw) {
+    searchResultsList.innerHTML = "";
+    var k = kw.toLowerCase();
+    var pages = [
+      { title: "首頁（排程看板）", fn: function() { switchPage("home"); } },
+      { title: "計時器", fn: function() { switchPage("timer"); } },
+      { title: "筆記", fn: function() { switchPage("notes"); } },
+      { title: "讀書小老師", fn: function() { switchPage("tutor"); } },
+      { title: "個人資料與帳號", fn: function() { switchPage("profile"); } },
+      { title: "新增排程事件", fn: function() { switchPage("home"); document.getElementById("openAddModalBtn").click(); } }
+    ];
+    pages.forEach(function(p) {
+      if (!k || p.title.toLowerCase().indexOf(k) !== -1) {
+        var item = document.createElement("div"); item.className = "search-result-item";
+        item.textContent = "📌 " + p.title + "（前往 →）";
+        item.onclick = function() { searchModal.classList.remove("active"); p.fn(); };
+        searchResultsList.appendChild(item);
+      }
+    });
+    Object.keys(scheduleData).sort().forEach(function(dKey) {
+      (scheduleData[dKey].tasks || new Array()).forEach(function(t) {
+        var hit = t.text.toLowerCase().indexOf(k) !== -1 || (t.subtasks || new Array()).some(function(st) { return st.text.toLowerCase().indexOf(k) !== -1; });
+        if (k && hit) {
+          var item = document.createElement("div"); item.className = "search-result-item";
+          item.textContent = "📅 [" + dKey + "] " + t.text + "（查看排程）";
+          item.onclick = function() { searchModal.classList.remove("active"); switchPage("home"); jumpToScheduleDate(dKey); };
+          searchResultsList.appendChild(item);
+        }
+      });
+    });
+  }
+
+  initCalendar();
+  renderCalendar();
+  renderScheduleBoard();
+})();
+</script>
+</body>
+</html>
+
