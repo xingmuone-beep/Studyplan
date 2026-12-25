@@ -1,51 +1,99 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>我的讀書空間</title>
-  <style>
-    body { font-family: "Microsoft JhengHei", sans-serif; background: #f4f7f5; padding: 20px; text-align: center; }
-    .card { background: #fff; max-width: 480px; margin: 20px auto; padding: 28px; border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
-    .avatar { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 2px solid #2e7d32; }
-    .btn-logout { margin-top: 20px; padding: 10px 20px; background: #e0e0e0; border: none; border-radius: 8px; cursor: pointer; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>我的讀書空間</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;padding-top:54px;min-height:100vh}
+.top-navbar{position:fixed;top:0;left:0;right:0;height:54px;background:#1b4332;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 12px;z-index:1000;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.nav-btn{background:none;border:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:6px;border-radius:6px}
+.nav-right-group{display:flex;align-items:center;gap:6px}
+.taipei-clock{font-size:12px;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dropdown-backdrop{display:none;position:fixed;inset:0;z-index:900}
+.dropdown-backdrop.active{display:block}
+.side-menu-popover{display:none;position:fixed;top:58px;left:10px;width:210px;max-height:75vh;overflow-y:auto;background:#fff;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:10px 0;z-index:950;border:1px solid #e0e6e2}
+.side-menu-popover.active{display:block}
+.menu-item{width:100%;background:none;border:none;padding:12px 18px;display:flex;align-items:center;gap:12px;font-size:15px;color:#222;cursor:pointer;text-align:left}
+.menu-item.active-page{background:#eef5f0;color:#1b4332;font-weight:700}
+.menu-spacer{height:14px}
+.menu-divider{border:none;border-top:1px solid #dcdcdc;margin:4px 14px 8px}
+.calendar-popover{display:none;position:fixed;top:58px;right:10px;width:310px;background:#fff;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:14px;z-index:950;border:1px solid #e0e6e2}
+.calendar-popover.active{display:block}
+.cal-header{display:flex;justify-content:center;align-items:center;gap:10px;margin-bottom:10px}
+.cal-select{padding:4px 8px;border-radius:6px;border:1px solid #ccc;font-size:14px;font-weight:700;color:#1b4332;background:#f9fbf9}
+.cal-weekdays{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:12px;font-weight:700;color:#666;margin-bottom:6px}
+.cal-days-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-day-cell{height:38px;background:#fff;border:1px solid #e5e5e5;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px}
+.cal-day-cell.empty{border:none;background:transparent}
+.cal-day-cell.is-today{background:#2e7d32;color:#fff;font-weight:700}
+.cal-day-cell.has-task{cursor:pointer}
+.cal-red-dot{width:6px;height:6px;background:#e53935;border-radius:50%;margin-top:2px}
+.page-section{display:none}
+.page-section.active{display:block}
+.home-wrapper{padding:12px;max-width:600px;margin:0 auto}
+.schedule-board{min-height:calc(100vh * 5 / 7);display:flex;flex-direction:column;gap:12px}
+.schedule-board.no-scroll{height:calc(100vh * 5 / 7);overflow:hidden}
+.schedule-board.can-scroll{height:auto;overflow-y:visible}
+.day-card{background:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 2px 8px rgba(0,0,0,.06);border:1px solid #e2eae5;display:flex;flex-direction:column}
+.schedule-board.no-scroll .day-card{flex:1;overflow-y:auto}
+.day-card.highlight-card{box-shadow:0 0 0 2px #2e7d32,0 6px 16px rgba(46,125,50,.25)}
+.day-card-header{display:flex;align-items:center;justify-content:center;position:relative;padding-bottom:6px;border-bottom:1px solid #eef2ef;margin-bottom:8px}
+.day-card-title{font-size:15px;font-weight:700;color:#1b4332}
+.day-settings-btn{position:absolute;right:0;background:none;border:none;color:#555;cursor:pointer;padding:4px;font-size:16px}
+.progress-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:12px;color:#555}
+.progress-track{flex:1;height:7px;background:#e6ece8;border-radius:99px;overflow:hidden}
+.progress-fill{height:100%;background:#2e7d32;width:0%;transition:width .25s}
+.task-list{display:flex;flex-direction:column;gap:6px}
+.task-item-block{display:flex;flex-direction:column;gap:4px}
+.task-row{display:flex;align-items:center;gap:6px;font-size:14px}
+.subtask-row{display:flex;align-items:center;gap:6px;padding-left:22px;font-size:13px;color:#444}
+.task-checkbox{width:16px;height:16px;accent-color:#2e7d32;cursor:pointer}
+.task-text.done{text-decoration:line-through;color:#999}
+.task-time-badge{font-size:11px;background:#eef5f0;color:#1b4332;padding:1px 6px;border-radius:4px}
+.task-actions{margin-left:auto;display:flex;align-items:center;gap:6px}
+.move-date-btn{background:none;border:1px solid #ccc;border-radius:4px;padding:1px 5px;font-size:13px;color:#333;cursor:pointer}
+.delete-item-btn{display:none;background:#e53935;color:#fff;border:none;border-radius:4px;padding:2px 6px;font-size:11px;cursor:pointer}
+.day-card.delete-mode .delete-item-btn{display:inline-block}
+.day-quote{margin-top:8px;padding-top:6px;border-top:1px dashed #e0e6e2;font-size:12px;color:#2e7d32;font-style:italic}
+.add-schedule-bar{margin-top:14px}
+.btn-add-main{width:100%;padding:13px;background:#1b4332;color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1100;align-items:center;justify-content:center;padding:16px}
+.modal-overlay.active{display:flex}
+.modal-white-box{background:#fff;width:100%;max-width:440px;max-height:85vh;overflow-y:auto;border-radius:16px;padding:18px;position:relative}
+.modal-close-x{position:absolute;top:12px;right:14px;background:none;border:none;font-size:22px;color:#666;cursor:pointer}
+.modal-top-datetime{display:flex;flex-direction:column;align-items:center;gap:8px;margin:8px 0 16px;padding-bottom:12px;border-bottom:1px solid #eee}
+.datetime-inputs{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px}
+.datetime-inputs input{padding:6px 8px;border:1px solid #ccc;border-radius:6px;font-size:13px}
+.task-editor-area{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.editor-task-group{display:flex;flex-direction:column;gap:6px}
+.editor-line-row{display:flex;align-items:center;gap:6px}
+.editor-prefix{font-size:14px;font-weight:700;color:#1b4332}
+.underline-input{flex:1;border:none;border-bottom:1.5px solid #999;padding:5px 4px;font-size:14px;outline:none;background:transparent}
+.branch-toggle-btn{background:#eef5f0;border:1px solid #cce0d3;color:#1b4332;border-radius:4px;padding:2px 7px;font-weight:700;cursor:pointer}
+.editor-subtask-row{display:flex;align-items:center;gap:6px;padding-left:22px}
+.editor-del-sub{background:#ffebee;color:#c62828;border:1px solid #ffcdd2;border-radius:4px;padding:2px 6px;font-size:12px;cursor:pointer}
+.btn-add-line{align-self:flex-start;background:#f0f4f1;border:1px dashed #2e7d32;color:#1b4332;padding:6px 12px;border-radius:8px;font-size:13px;cursor:pointer}
+.quote-input-box{margin:10px 0 16px}
+.modal-footer-right{display:flex;justify-content:flex-end}
+.btn-save-task{padding:9px 20px;border:none;border-radius:8px;font-size:14px;font-weight:700;background:#bdbdbd;color:#fff;cursor:not-allowed}
+.btn-save-task.ready{background:#2e7d32;cursor:pointer}
+.save-toast{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(27,67,50,.95);color:#fff;padding:14px 28px;border-radius:10px;font-size:16px;font-weight:700;z-index:2000}
+.search-input-bar{width:100%;padding:10px 12px;border:1.5px solid #1b4332;border-radius:8px;font-size:15px;margin:14px 0 10px}
+.search-result-item{padding:10px;border-bottom:1px solid #eee;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.card{background:#fff;max-width:480px;margin:20px auto;padding:28px;border-radius:16px;box-shadow:0 4px 12px rgba(0,0,0,.08);text-align:center}
+.avatar{width:80px;height:80px;border-radius:50%;object-fit:cover;border:2px solid #2e7d32}
+.btn-logout{margin-top:20px;padding:10px 20px;background:#e0e0e0;border:none;border-radius:8px;cursor:pointer;font-size:14px}
+</style>
 </head>
 <body>
-
-  <div class="card">
-    <img id="userAvatar" class="avatar" src="" alt="頭像">
-    <h2 id="welcomeTitle" style="color: #2e7d32; margin: 12px 0;">努力就是成長！</h2>
-    <p id="schoolInfo" style="color: #666;"></p>
-
-    <!-- 之後你的讀書計時器、課表、筆記功能都可以直接寫在這裡 -->
-
-    <button class="btn-logout" onclick="logout()">登出帳號</button>
+<header class="top-navbar">
+  <button class="nav-btn" id="hamburgerBtn">☰</button>
+  <div class="nav-right-group">
+    <button class="nav-btn" id="searchBtn">🔍</button>
+    <span class="taipei-clock" id="taipeiClock">0000.00.00| 00:00:00</span>
+    <button class="nav-btn" id="calendarBtn">📅</button>
   </div>
-
-  <script>
-    // 1. 檢查是否有登入（防止有人直接輸入網址偷跑進來）
-    const currentAcc = localStorage.getItem("currentUser");
-    const users = JSON.parse(localStorage.getItem("studyAppUsers") || "{}");
-
-    if (!currentAcc || !users[currentAcc]) {
-      // 沒登入就踢回登入頁
-      window.location.href = "index.html";
-    } else {
-      // 2. 讀取該帳號在 index.html 填寫的學生資料
-      const info = users[currentAcc].studentData;
-      if (info) {
-        document.getElementById("welcomeTitle").textContent = `你好，${info.A}！`;
-        document.getElementById("schoolInfo").textContent = `${info.D} 學生`;
-        document.getElementById("userAvatar").src = info.avatarSrc;
-      }
-    }
-
-    // 3. 登出並跳回 index.html
-    function logout() {
-      localStorage.removeItem("currentUser");
-      window.location.href = "index.html";
-    }
-  </script>
-</body>
-</html>
+</header>
+<script>
