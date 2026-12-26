@@ -350,10 +350,10 @@
       btn.classList.toggle("ready", Boolean(isComplete));
     }
 
-
-    ["inputNameA", "inputGenderC", "inputSchoolD", "inputgradeF"].forEach(id => {
+    ["inputNameA", "inputGenderC", "inputSchoolD", "inputGradeF"].forEach(id => {
       document.getElementById(id).addEventListener("input", validateProfileForm);
     });
+
 
     const inputBirthB = document.getElementById("inputBirthB");
     inputBirthB.addEventListener("input", (e) => {
