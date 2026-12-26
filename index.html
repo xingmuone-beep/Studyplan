@@ -99,6 +99,7 @@
           <div><label for="inputNameA">暱稱</label><input type="text" id="inputNameA" placeholder="請輸入暱稱"></div>
           <div><label for="inputBirthB">生日（西元年/月/日）</label><input type="text" id="inputBirthB" placeholder="輸入出生日期" maxlength="10" inputmode="numeric"></div>
           <div><label for="inputGenderC">性別</label><input type="text" id="inputGenderC" placeholder="請輸入性別"></div>
+          <div><label for="inputGradeF">年級</label><input type="text" id="inputGradeF" placeholder="ex: 國一七年級"></div>
           <div><label for="inputSchoolD">學院名稱</label><input type="text" id="inputSchoolD" value="書慕楓情"></div>
         </div>
       </div>
@@ -341,13 +342,13 @@
           && date.getMonth() === Number(match[2]) - 1
           && date.getDate() === Number(match[3]);
       })();
-      const isComplete = Boolean(studentData.avatarSrc && nameVal && validBirth && genderVal && schoolVal);
+      const isComplete = Boolean(studentData.avatarSrc && nameVal && validBirth && genderVal && schoolVal && gradeVal);
       const btn = document.getElementById("btnConfirmProfile");
       btn.disabled = !isComplete;
       btn.classList.toggle("ready", Boolean(isComplete));
     }
 
-    ["inputNameA", "inputGenderC", "inputSchoolD"].forEach(id => {
+    ["inputNameA", "inputGenderC", "inputSchoolD", "inputgradeF"].forEach(id => {
       document.getElementById(id).addEventListener("input", validateProfileForm);
     });
 
