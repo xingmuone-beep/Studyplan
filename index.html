@@ -140,6 +140,7 @@
             <div id="cardFieldName">名稱: </div>
             <div id="cardFieldBirth">生日: </div>
             <div id="cardFieldGender">性別: </div>
+            <div id="cardFieldgrade">註冊日期: </div>
             <div id="cardFieldRegDate">註冊日期: </div>
           </div>
         </div>
@@ -187,7 +188,7 @@
     let currentLoggedInAccount = "";
     let currentFirebaseUser = null;
     let cropper = null;
-    const studentData = { avatarSrc: "", A: "", B: "", C: "", D: "書慕楓情", E: "" };
+    const studentData = { avatarSrc: "", A: "", B: "", C: "", F:"", D: "書慕楓情", E: "" };
 
     function getUsersDB() { return JSON.parse(localStorage.getItem("studyAppUsers") || "{}"); }
     function saveUsersDB(db) { localStorage.setItem("studyAppUsers", JSON.stringify(db)); }
@@ -330,6 +331,7 @@
       const nameVal = document.getElementById("inputNameA").value.trim();
       const birthVal = document.getElementById("inputBirthB").value.trim();
       const genderVal = document.getElementById("inputGenderC").value.trim();
+      const gradeVal = document.getElementById("inputgradeF").value.trim();
       const schoolVal = document.getElementById("inputSchoolD").value.trim();
       studentData.A = nameVal; studentData.B = birthVal; studentData.C = genderVal; studentData.D = schoolVal;
       const match = /^(\d{4})\/(\d{2})\/(\d{2})$/.exec(birthVal);
@@ -414,7 +416,9 @@
       document.getElementById("cardFieldName").textContent = `名稱: ${studentData.A}`;
       document.getElementById("cardFieldBirth").textContent = `生日: ${studentData.B}`;
       document.getElementById("cardFieldGender").textContent = `性別: ${studentData.C}`;
+      document.getElementById("cardFieldgrade").textContent = `年級: ${studentData.F}`;
       document.getElementById("cardFieldRegDate").textContent = `註冊日期: ${studentData.E}`;
+
 
       document.getElementById("welcome-user").textContent = `你好，${studentData.A}！`;
       document.getElementById("auth-box").classList.add("hidden");
