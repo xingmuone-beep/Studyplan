@@ -33,32 +33,13 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
 .page-section{display:none}
 .page-section.active{display:block}
 .home-wrapper{padding:12px;max-width:600px;margin:0 auto}
-.schedule-board{min-height:calc(100vh * 5 / 7);display:flex;flex-direction:column;gap:12px}
-.schedule-board.no-scroll{height:calc(100vh * 5 / 7);overflow:hidden}
-.schedule-board.can-scroll{height:auto;overflow-y:visible}
-.day-card{background:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 2px 8px rgba(0,0,0,.06);border:1px solid #e2eae5;display:flex;flex-direction:column}
-.schedule-board.no-scroll .day-card{flex:1;overflow-y:auto}
-.day-card.highlight-card{box-shadow:0 0 0 2px #2e7d32,0 6px 16px rgba(46,125,50,.25)}
-.day-card-header{display:flex;align-items:center;justify-content:center;position:relative;padding-bottom:6px;border-bottom:1px solid #eef2ef;margin-bottom:8px}
-.day-card-title{font-size:15px;font-weight:700;color:#1b4332}
-.day-settings-btn{position:absolute;right:0;background:none;border:none;color:#555;cursor:pointer;padding:4px;font-size:16px}
-.progress-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:12px;color:#555}
-.progress-track{flex:1;height:7px;background:#e6ece8;border-radius:99px;overflow:hidden}
-.progress-fill{height:100%;background:#2e7d32;width:0%;transition:width .25s}
-.task-list{display:flex;flex-direction:column;gap:6px}
-.task-item-block{display:flex;flex-direction:column;gap:4px}
-.task-row{display:flex;align-items:center;gap:6px;font-size:14px}
-.subtask-row{display:flex;align-items:center;gap:6px;padding-left:22px;font-size:13px;color:#444}
-.task-checkbox{width:16px;height:16px;accent-color:#2e7d32;cursor:pointer}
-.task-text.done{text-decoration:line-through;color:#999}
-.task-time-badge{font-size:11px;background:#eef5f0;color:#1b4332;padding:1px 6px;border-radius:4px}
-.task-actions{margin-left:auto;display:flex;align-items:center;gap:6px}
-.move-date-btn{background:none;border:1px solid #ccc;border-radius:4px;padding:1px 5px;font-size:13px;color:#333;cursor:pointer}
-.delete-item-btn{display:none;background:#e53935;color:#fff;border:none;border-radius:4px;padding:2px 6px;font-size:11px;cursor:pointer}
-.day-card.delete-mode .delete-item-btn{display:inline-block}
-.day-quote{margin-top:8px;padding-top:6px;border-top:1px dashed #e0e6e2;font-size:12px;color:#2e7d32;font-style:italic}
-.add-schedule-bar{margin-top:14px}
-.btn-add-main{width:100%;padding:13px;background:#1b4332;color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer}
+.add-schedule-bar{display:flex;justify-content:flex-end;margin-bottom:8px}
+.btn-add-main{padding:5px 12px;background:#1b4332;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer}
+.schedule-board{height:calc(100vh * 5 / 7);display:flex;flex-direction:column;gap:12px}
+.schedule-board.no-scroll{overflow-y:hidden}
+.schedule-board.can-scroll{overflow-y:auto;padding-right:2px}
+.day-card{background:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 2px 8px rgba(0,0,0,.06);border:1px solid #e2eae5;display:flex;flex-direction:column;height:calc((100% - 24px) / 3);flex-shrink:0;overflow-y:auto}
+
 .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1100;align-items:center;justify-content:center;padding:16px}
 .modal-overlay.active{display:flex}
 .modal-white-box{background:#fff;width:100%;max-width:440px;max-height:85vh;overflow-y:auto;border-radius:16px;padding:18px;position:relative}
@@ -114,7 +95,7 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
       '<div class="cal-weekdays"><div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div></div>',
       '<div class="cal-days-grid" id="calDaysGrid"></div>',
     '</div>',
-    '<main id="page-home" class="page-section active"><div class="home-wrapper"><div class="schedule-board no-scroll" id="scheduleBoard"></div><div class="add-schedule-bar"><button class="btn-add-main" id="openAddModalBtn">＋ 新增</button></div></div></main>',
+    '<main id="page-home" class="page-section active"><div class="home-wrapper"><div class="add-schedule-bar"><button class="btn-add-main" id="openAddModalBtn">＋ 新增</button></div><div class="schedule-board no-scroll" id="scheduleBoard"></div></div></main>',
     '<section id="page-timer" class="page-section"><div class="card"><h2 style="color:#2e7d32">讀書計時器</h2><p style="color:#666;margin-top:12px">計時器功能準備中</p></div></section>',
     '<section id="page-notes" class="page-section"><div class="card"><h2 style="color:#2e7d32">我的筆記</h2><p style="color:#666;margin-top:12px">筆記功能準備中</p></div></section>',
     '<section id="page-tutor" class="page-section"><div class="card"><h2 style="color:#2e7d32">讀書小老師</h2><p style="color:#666;margin-top:12px">讀書小老師功能準備中</p></div></section>',
