@@ -8,7 +8,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;padding-top:54px;min-height:100vh}
 .top-navbar{position:fixed;top:0;left:0;right:0;height:54px;background:#1b4332;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 12px;z-index:1000;box-shadow:0 2px 6px rgba(0,0,0,.2)}
-.nav-btn{background:none;border:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:6px;border-radius:6px}
+.nav-btn{background:none;border:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:6px;border-radius:6px;font-size:18px}
 .nav-right-group{display:flex;align-items:center;gap:6px}
 .taipei-clock{font-size:12px;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
 .dropdown-backdrop{display:none;position:fixed;inset:0;z-index:900}
@@ -39,6 +39,7 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
 .schedule-board.no-scroll{height:calc(100vh - 108px);overflow:hidden}
 .schedule-board.can-scroll{height:auto;overflow-y:visible}
 .day-card{background:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 2px 8px rgba(0,0,0,.06);border:1px solid #e2eae5;display:flex;flex-direction:column;height:calc((100vh - 132px) / 3);min-height:165px;flex-shrink:0;overflow-y:auto}
+.day-card.highlight-card{box-shadow:0 0 0 2px #2e7d32,0 6px 16px rgba(46,125,50,.25)}
 .day-card-header{display:flex;align-items:center;justify-content:center;position:relative;padding-bottom:6px;border-bottom:1px solid #eef2ef;margin-bottom:8px}
 .day-card-title{font-size:15px;font-weight:700;color:#1b4332}
 .day-settings-btn{position:absolute;right:0;background:none;border:none;color:#555;cursor:pointer;padding:4px;font-size:16px}
@@ -57,7 +58,6 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
 .delete-item-btn{display:none;background:#e53935;color:#fff;border:none;border-radius:4px;padding:2px 6px;font-size:11px;cursor:pointer}
 .day-card.delete-mode .delete-item-btn{display:inline-block}
 .day-quote{margin-top:8px;padding-top:6px;border-top:1px dashed #e0e6e2;font-size:12px;color:#2e7d32;font-style:italic}
-
 .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1100;align-items:center;justify-content:center;padding:16px}
 .modal-overlay.active{display:flex}
 .modal-white-box{background:#fff;width:100%;max-width:440px;max-height:85vh;overflow-y:auto;border-radius:16px;padding:18px;position:relative}
@@ -104,23 +104,23 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
 <header class="top-navbar">
   <button class="nav-btn" id="hamburgerBtn">☰</button>
   <div class="nav-right-group">
-    <button class="nav-btn" id="searchBtn">⌕</button>
+    <button class="nav-btn" id="searchBtn">🔍</button>
     <span class="taipei-clock" id="taipeiClock">0000.00.00| 00:00:00</span>
-    <button class="nav-btn" id="calendarBtn">🗓️</button>
+    <button class="nav-btn" id="calendarBtn">📅</button>
   </div>
 </header>
-  <script>
+<script>
 (function() {
   var shell = document.createElement("div");
   shell.innerHTML = [
     '<div class="dropdown-backdrop" id="dropdownBackdrop"></div>',
     '<nav class="side-menu-popover" id="sideMenuPopover">',
       '<button class="menu-item active-page" data-page="home"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3L2 12h3v8h6v-6h2v6h6v-8h3L12 3z"/></svg><span>首頁</span></button>',
-      '<button class="menu-item" data-page="timer"><span>⌛</span><span>計時器</span></button>',
-      '<button class="menu-item" data-page="notes"><span>📚</span><span>筆記本</span></button>',
-      '<button class="menu-item" data-page="tutor"><span>🧑‍🏫</span><span>小老師</span></button>',
+      '<button class="menu-item" data-page="timer"><span>⏱️</span><span>計時器</span></button>',
+      '<button class="menu-item" data-page="notes"><span>📝</span><span>筆記</span></button>',
+      '<button class="menu-item" data-page="tutor"><span>🎓</span><span>讀書小老師</span></button>',
       '<div class="menu-spacer"></div><hr class="menu-divider">',
-      '<button class="menu-item" data-page="profile"><span></span><span>個人</span></button>',
+      '<button class="menu-item" data-page="profile"><span>👤</span><span>個人</span></button>',
     '</nav>',
     '<div class="calendar-popover" id="calendarPopover">',
       '<div class="cal-header"><select class="cal-select" id="calYearSelect"></select><select class="cal-select" id="calMonthSelect"></select></div>',
@@ -128,18 +128,17 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
       '<div class="cal-days-grid" id="calDaysGrid"></div>',
     '</div>',
     '<main id="page-home" class="page-section active"><div class="home-wrapper"><div class="add-schedule-bar"><button class="btn-add-main" id="openAddModalBtn">＋ 新增</button></div><div class="schedule-board no-scroll" id="scheduleBoard"></div></div></main>',
-    '<section id="page-timer" class="page-section"><div class="card"><h2 style="color:#2e7d32">計時器</h2><p style="color:#666;margin-top:12px">計時器功能準備中</p></div></section>',
+    '<section id="page-timer" class="page-section"><div class="card"><h2 style="color:#2e7d32">讀書計時器</h2><p style="color:#666;margin-top:12px">計時器功能準備中</p></div></section>',
     '<section id="page-notes" class="page-section"><div class="notes-wrapper"><div class="nb-manage-bar"><span id="nbCountText">已建立 0 / 21 本筆記</span><button type="button" class="nb-del-mode-btn" id="toggleNbDelBtn">🗑 刪除模式</button></div><div class="bookshelf-stage" id="bookshelfStage"><div class="bookshelf-canvas is-empty" id="bookshelfCanvas"><img id="bookshelfBg" class="bookshelf-bg" src="0.png" alt="書櫃"><div id="bookSpinesLayer"></div></div><button type="button" class="btn-add-shelf-cat" id="openNewNbModalBtn">＋ 新增分類</button></div></div></section>',
-    '<div class="modal-overlay" id="newNbModal"><div class="modal-white-box" style="max-width:360px"><button class="modal-close-x" id="closeNewNbModalBtn">×</button><div style="text-align:center;font-size:16px;font-weight:700;color:#1b4332;margin-bottom:16px">新增筆記本</div><div style="text-align:left"><div style="display:flex;align-items:center;gap:8px"><span style="font-size:14px;font-weight:700;color:#222;white-space:nowrap">筆記本名稱</span><input type="text" id="newNbNameInput" class="underline-input" placeholder="點擊輸入名稱..."></div><button type="button" class="share-toggle-btn" id="toggleCloudShareBtn">☁️ 開啟雲端分享筆記：關閉</button></div><div class="modal-footer-right" style="margin-top:20px"><button type="button" class="btn-save-task" id="confirmAddNbBtn" disabled>新增</button></div></div></div>',
-    '<section id="page-tutor" class="page-section"><div class="card"><h2 style="color:#2e7d32">小老師</h2><p style="color:#666;margin-top:12px">讀書小老師功能準備中</p></div></section>',
+    '<section id="page-tutor" class="page-section"><div class="card"><h2 style="color:#2e7d32">讀書小老師</h2><p style="color:#666;margin-top:12px">讀書小老師功能準備中</p></div></section>',
     '<section id="page-profile" class="page-section"><div class="card"><img id="userAvatar" class="avatar" src="" alt="頭像"><h2 id="welcomeTitle" style="color:#2e7d32;margin:12px 0">努力就是成長！</h2><p id="schoolInfo" style="color:#666"></p><button class="btn-logout" id="logoutBtn">登出帳號</button></div></section>',
     '<div class="modal-overlay" id="addTaskModal"><div class="modal-white-box"><button class="modal-close-x" id="closeAddModalBtn">✕</button><div class="modal-top-datetime"><div style="font-size:13px;color:#555;font-weight:bold">選擇排程日期與時間</div><div class="datetime-inputs"><input type="date" id="taskDateInput"><span>|</span><input type="text" id="taskTimeInput" placeholder="例: 09:00~11:00 或 上午" style="width:195px"></div></div><div class="task-editor-area" id="taskEditorArea"></div><button type="button" class="btn-add-line" id="addNewTaskLineBtn">＋ 新增任務</button><div class="quote-input-box"><input type="text" class="underline-input" id="dailyQuoteInput" placeholder="寫下今天的目標或激勵自己的話..." style="width:100%"></div><div class="modal-footer-right"><button type="button" class="btn-save-task" id="saveTaskBtn" disabled>儲存</button></div></div></div>',
     '<div class="modal-overlay" id="moveDateModal"><div class="modal-white-box" style="max-width:360px"><button class="modal-close-x" id="closeMoveModalBtn">✕</button><div class="modal-top-datetime" style="border-bottom:none;margin-bottom:6px"><div style="font-size:14px;font-weight:bold;color:#1b4332">更換排程日期與時間</div><div class="datetime-inputs" style="margin-top:6px"><input type="date" id="moveDateInput"><input type="text" id="moveTimeInput" placeholder="幾點幾分 / 上午下午" style="width:185px"></div></div><div class="modal-footer-right"><button type="button" class="btn-save-task" id="confirmMoveBtn" disabled>確認</button></div></div></div>',
     '<div class="modal-overlay" id="searchModal"><div class="modal-white-box"><button class="modal-close-x" id="closeSearchModalBtn">✕</button><h3 style="color:#1b4332;font-size:16px">搜尋網站功能或排程任務</h3><input type="text" class="search-input-bar" id="searchKeywordInput" placeholder="輸入頁面名稱或任務關鍵字..."><div id="searchResultsList" style="max-height:260px;overflow-y:auto"></div></div></div>',
+    '<div class="modal-overlay" id="newNbModal"><div class="modal-white-box" style="max-width:360px"><button class="modal-close-x" id="closeNewNbModalBtn">×</button><div style="text-align:center;font-size:16px;font-weight:700;color:#1b4332;margin-bottom:16px">新增筆記本</div><div style="text-align:left"><div style="display:flex;align-items:center;gap:8px"><span style="font-size:14px;font-weight:700;color:#222;white-space:nowrap">筆記本名稱</span><input type="text" id="newNbNameInput" class="underline-input" placeholder="點擊輸入名稱..."></div><button type="button" class="share-toggle-btn" id="toggleCloudShareBtn">☁️ 開啟雲端分享筆記：關閉</button></div><div class="modal-footer-right" style="margin-top:20px"><button type="button" class="btn-save-task" id="confirmAddNbBtn" disabled>新增</button></div></div></div>',
     '<div class="save-toast" id="saveToast">儲存成功！</div>'
   ].join("");
   document.body.appendChild(shell);
-
   var currentAcc = localStorage.getItem("currentUser");
   var users = JSON.parse(localStorage.getItem("studyAppUsers") || "{}");
   if (!currentAcc || !users[currentAcc]) {
@@ -149,12 +148,12 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
   var info = users[currentAcc].studentData;
   if (info) {
     document.getElementById("welcomeTitle").textContent = "你好，" + info.A + "！";
-    document.getElementById("schoolInfo").textContent = info.D + " 學生";
+    document.getElementById("schoolInfo").textContent = info.D + (info.F ? " ・ " + info.F : "") + " 學生";
     if (info.avatarSrc) document.getElementById("userAvatar").src = info.avatarSrc;
   }
   document.getElementById("logoutBtn").onclick = function() {
     localStorage.removeItem("currentUser");
-    window.location.href = "index.html";
+    window.location.href = "index.html?logout=1";
   };
 
   function getTaipeiNow() {
@@ -293,7 +292,7 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
     sortedDates.forEach(function(dateKey) {
       var entry = scheduleData[dateKey] || { tasks: new Array(), quote: "" };
       var tasks = entry.tasks || new Array();
-      var tag = dateKey === yKey ? " | 昨天" : (dateKey === tKey ? " | 今天" : (dateKey === tmKey ? " | 明天" : ""));
+      var tag = dateKey === yKey ? "（昨天）" : (dateKey === tKey ? "（今天）" : (dateKey === tmKey ? "（明天）" : ""));
       var total = 0, done = 0;
       tasks.forEach(function(t) {
         total++; if (t.done) done++;
@@ -319,24 +318,20 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
       if (tasks.length === 0) {
         var emptyMsg = document.createElement("div");
         emptyMsg.style.cssText = "font-size:13px;color:#999;text-align:center;padding:8px 0";
-        emptyMsg.textContent = "尚無排程";
+        emptyMsg.textContent = "尚無排程任務";
         listEl.appendChild(emptyMsg);
       } else {
         tasks.forEach(function(task, tIdx) {
           var block = document.createElement("div"); block.className = "task-item-block";
           var row = document.createElement("div"); row.className = "task-row";
-
           var cb = document.createElement("input"); cb.type = "checkbox"; cb.className = "task-checkbox"; cb.checked = !!task.done;
           cb.onchange = function() { task.done = cb.checked; saveScheduleData(); renderScheduleBoard(); };
-
           var numSpan = document.createElement("span"); numSpan.style.cssText = "font-weight:bold;color:#1b4332"; numSpan.textContent = (tIdx + 1) + ".";
           var txtSpan = document.createElement("span"); txtSpan.className = "task-text" + (task.done ? " done" : ""); txtSpan.textContent = task.text;
-
           row.appendChild(cb); row.appendChild(numSpan); row.appendChild(txtSpan);
           if (task.time) {
             var tb = document.createElement("span"); tb.className = "task-time-badge"; tb.textContent = task.time; row.appendChild(tb);
           }
-
           var acts = document.createElement("div"); acts.className = "task-actions";
           var mvBtn = document.createElement("button"); mvBtn.className = "move-date-btn"; mvBtn.textContent = "↪";
           mvBtn.onclick = function() { openMoveDateModal(dateKey, tIdx); };
@@ -363,13 +358,13 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
       }
       card.appendChild(listEl);
       if (entry.quote) {
-        var qDiv = document.createElement("div"); qDiv.className = "day-quote"; qDiv.textContent = "目標/激勵：" + entry.quote;
+        var qDiv = document.createElement("div"); qDiv.className = "day-quote"; qDiv.textContent = "目標 / 激勵：" + entry.quote;
         card.appendChild(qDiv);
       }
       scheduleBoard.appendChild(card);
     });
   }
-    var addTaskModal = document.getElementById("addTaskModal");
+  var addTaskModal = document.getElementById("addTaskModal");
   var taskDateInput = document.getElementById("taskDateInput");
   var taskTimeInput = document.getElementById("taskTimeInput");
   var taskEditorArea = document.getElementById("taskEditorArea");
@@ -400,7 +395,7 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
       prefix.textContent = tObj.text.trim().length > 0 ? (tIdx + 1) + "_" : "";
 
       var input = document.createElement("input"); input.type = "text"; input.className = "underline-input";
-      input.placeholder = "點擊輸入主任務"; input.value = tObj.text;
+      input.placeholder = "點擊此橫線輸入任務..."; input.value = tObj.text;
       input.oninput = function(e) {
         tObj.text = e.target.value;
         prefix.textContent = tObj.text.trim().length > 0 ? (tIdx + 1) + "_" : "";
@@ -425,7 +420,7 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
         var sPrefix = document.createElement("span"); sPrefix.className = "editor-prefix";
         sPrefix.textContent = subText.trim().length > 0 ? "（" + (sIdx + 1) + "）" : "";
         var sInput = document.createElement("input"); sInput.type = "text"; sInput.className = "underline-input";
-        sInput.placeholder = "點擊輸入子任務"; sInput.value = subText;
+        sInput.placeholder = "輸入任務分支..."; sInput.value = subText;
         sInput.oninput = function(e) {
           tObj.subtasks[sIdx] = e.target.value;
           sPrefix.textContent = tObj.subtasks[sIdx].trim().length > 0 ? "（" + (sIdx + 1) + "）" : "";
@@ -521,17 +516,17 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
     searchResultsList.innerHTML = "";
     var k = kw.toLowerCase();
     var pages = [
-      { title: "首頁", fn: function() { switchPage("home"); } },
+      { title: "首頁（排程看板）", fn: function() { switchPage("home"); } },
       { title: "計時器", fn: function() { switchPage("timer"); } },
       { title: "筆記", fn: function() { switchPage("notes"); } },
-      { title: "小老師", fn: function() { switchPage("tutor"); } },
-      { title: "個人資料", fn: function() { switchPage("profile"); } },
-      { title: "新增排程", fn: function() { switchPage("home"); document.getElementById("openAddModalBtn").click(); } }
+      { title: "讀書小老師", fn: function() { switchPage("tutor"); } },
+      { title: "個人資料與帳號", fn: function() { switchPage("profile"); } },
+      { title: "新增排程事件", fn: function() { switchPage("home"); document.getElementById("openAddModalBtn").click(); } }
     ];
     pages.forEach(function(p) {
       if (!k || p.title.toLowerCase().indexOf(k) !== -1) {
         var item = document.createElement("div"); item.className = "search-result-item";
-        item.textContent = "▫️" + p.title + "Let's go→";
+        item.textContent = "📌 " + p.title + "（前往 →）";
         item.onclick = function() { searchModal.classList.remove("active"); p.fn(); };
         searchResultsList.appendChild(item);
       }
@@ -541,227 +536,97 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
         var hit = t.text.toLowerCase().indexOf(k) !== -1 || (t.subtasks || new Array()).some(function(st) { return st.text.toLowerCase().indexOf(k) !== -1; });
         if (k && hit) {
           var item = document.createElement("div"); item.className = "search-result-item";
-          item.textContent = "🗓️ [" + dKey + "] " + t.text + "（查看排程）";
+          item.textContent = "📅 [" + dKey + "] " + t.text + "（查看排程）";
           item.onclick = function() { searchModal.classList.remove("active"); switchPage("home"); jumpToScheduleDate(dKey); };
           searchResultsList.appendChild(item);
         }
       });
     });
   }
-  // ================= 筆記分類書櫃系統（0~21.png） =================
-  var NB_STORAGE_KEY = "studyNotebooks_" + currentAcc;
+   var NB_STORAGE_KEY = "studyNotebooks_" + currentAcc;
   var notebooks = JSON.parse(localStorage.getItem(NB_STORAGE_KEY) || "[]");
   var nbDeleteMode = false;
   var nbCloudShare = false;
 
-  // 21 本書在書櫃圖片上的精準百分比座標 (left, top, width, height, rotateDeg)
   var BOOK_SLOTS = [
-    // 上層（第 1~5 本由右往左，第 6~7 本由左往右）
-    { l: 65.5, t: 11.5, w: 4.2, h: 17.5, r: -1 },
-    { l: 61.2, t: 10.2, w: 4.3, h: 18.8, r: 0 },
-    { l: 56.5, t: 11.2, w: 4.5, h: 17.8, r: 4 },
-    { l: 52.3, t: 12.2, w: 4.3, h: 16.8, r: 3 },
-    { l: 47.8, t: 8.8,  w: 4.5, h: 20.2, r: 0 },
-    { l: 31.8, t: 15.8, w: 3.8, h: 13.2, r: -3 },
-    { l: 35.8, t: 10.5, w: 4.2, h: 18.5, r: -7 },
-    // 中層（第 8~14 本由左往右）
-    { l: 31.8, t: 33.2, w: 4.4, h: 20.2, r: -2 },
-    { l: 36.4, t: 34.5, w: 4.4, h: 18.9, r: -4 },
-    { l: 41.0, t: 40.2, w: 4.4, h: 13.2, r: -2 },
-    { l: 45.4, t: 33.8, w: 4.4, h: 19.6, r: -2 },
-    { l: 49.8, t: 33.0, w: 4.1, h: 20.4, r: -2 },
-    { l: 53.9, t: 34.5, w: 4.1, h: 18.9, r: -2 },
-    { l: 58.0, t: 38.2, w: 3.4, h: 15.2, r: -2 },
-    // 下層（第 15~17 本由右往左，第 18~21 本由左往右）
-    { l: 64.8, t: 59.5, w: 4.2, h: 18.8, r: 4 },
-    { l: 60.5, t: 60.8, w: 4.3, h: 17.5, r: 3 },
-    { l: 56.2, t: 58.2, w: 4.4, h: 20.1, r: 2 },
-    { l: 32.0, t: 59.2, w: 4.4, h: 19.1, r: -5 },
-    { l: 36.5, t: 58.0, w: 4.2, h: 20.3, r: -5 },
-    { l: 40.8, t: 62.5, w: 3.9, h: 15.8, r: -5 },
-    { l: 44.8, t: 59.2, w: 4.2, h: 19.1, r: -5 }
+    { l: 65.8, t: 11.8, w: 3.8, h: 17.4, r: -1 },
+    { l: 62.1, t: 10.2, w: 3.7, h: 19.0, r: 0 },
+    { l: 58.1, t: 11.2, w: 3.9, h: 18.0, r: 4 },
+    { l: 54.4, t: 12.2, w: 3.7, h: 17.0, r: 3 },
+    { l: 50.6, t: 8.8,  w: 3.8, h: 20.4, r: 0 },
+    { l: 32.3, t: 16.0, w: 3.4, h: 13.2, r: -3 },
+    { l: 35.6, t: 10.6, w: 3.7, h: 18.6, r: -7 },
+    { l: 32.3, t: 33.2, w: 3.9, h: 20.3, r: -2 },
+    { l: 36.4, t: 34.6, w: 3.9, h: 18.9, r: -4 },
+    { l: 40.5, t: 40.2, w: 3.9, h: 13.3, r: -2 },
+    { l: 44.5, t: 33.8, w: 3.9, h: 19.7, r: -2 },
+    { l: 48.5, t: 33.0, w: 3.7, h: 20.5, r: -2 },
+    { l: 52.3, t: 34.6, w: 3.7, h: 18.9, r: -2 },
+    { l: 56.0, t: 38.2, w: 3.0, h: 15.3, r: -2 },
+    { l: 65.2, t: 59.5, w: 3.8, h: 18.8, r: 4 },
+    { l: 61.4, t: 60.8, w: 3.8, h: 17.5, r: 3 },
+    { l: 57.6, t: 58.2, w: 3.8, h: 20.1, r: 2 },
+    { l: 32.4, t: 59.2, w: 3.9, h: 19.1, r: -5 },
+    { l: 36.4, t: 58.0, w: 3.8, h: 20.3, r: -5 },
+    { l: 40.3, t: 62.5, w: 3.6, h: 15.8, r: -5 },
+    { l: 44.0, t: 59.2, w: 3.8, h: 19.1, r: -5 }
   ];
 
   function saveNotebooks() {
     localStorage.setItem(NB_STORAGE_KEY, JSON.stringify(notebooks));
   }
 
-  // 計算書櫃中未擺書的空白區域，放置半透明「新增分類」長方形按鍵
   function positionAddCategoryBtn(count) {
     var btn = document.getElementById("openNewNbModalBtn");
-    if (count >= 21) {
-      btn.style.display = "none";
-      return;
-    }
+    if (count >= 21) { btn.style.display = "none"; return; }
     btn.style.display = "flex";
     if (count === 0) {
-      btn.style.left = "33%"; btn.style.top = "13%"; btn.style.width = "34%"; btn.style.height = "12%";
+      btn.style.left = "14%"; btn.style.top = "12%"; btn.style.width = "72%"; btn.style.height = "11%";
     } else if (count < 5) {
-      btn.style.left = "32%"; btn.style.top = "13%"; btn.style.width = "15%"; btn.style.height = "12%";
+      btn.style.left = "12%"; btn.style.top = "12%"; btn.style.width = "36%"; btn.style.height = "11%";
     } else if (count < 7) {
-      btn.style.left = "40.5%"; btn.style.top = "13%"; btn.style.width = "7%"; btn.style.height = "12%";
+      btn.style.left = "28%"; btn.style.top = "12%"; btn.style.width = "18%"; btn.style.height = "11%";
     } else if (count === 7) {
-      btn.style.left = "33%"; btn.style.top = "38%"; btn.style.width = "34%"; btn.style.height = "12%";
+      btn.style.left = "14%"; btn.style.top = "38%"; btn.style.width = "72%"; btn.style.height = "11%";
     } else if (count < 14) {
-      var nextMid = BOOK_SLOTS[count];
-      var leftPos = Math.min(nextMid.l + 0.5, 58);
-      var wVal = Math.max(68 - leftPos, 11);
-      btn.style.left = leftPos + "%"; btn.style.top = "38%"; btn.style.width = wVal + "%"; btn.style.height = "12%";
+      var leftPct = Math.min(12 + (count - 7) * 9.5, 68);
+      var widthPct = Math.max(88 - leftPct, 20);
+      btn.style.left = leftPct + "%"; btn.style.top = "38%"; btn.style.width = widthPct + "%"; btn.style.height = "11%";
     } else if (count === 14) {
-      btn.style.left = "33%"; btn.style.top = "63%"; btn.style.width = "34%"; btn.style.height = "12%";
+      btn.style.left = "14%"; btn.style.top = "64%"; btn.style.width = "72%"; btn.style.height = "11%";
     } else if (count < 17) {
-      btn.style.left = "32%"; btn.style.top = "63%"; btn.style.width = "22%"; btn.style.height = "12%";
+      btn.style.left = "12%"; btn.style.top = "64%"; btn.style.width = "48%"; btn.style.height = "11%";
     } else {
-      var nextBot = BOOK_SLOTS[count];
-      var leftBot = nextBot.l + 0.5;
-      var wBot = Math.max(55.5 - leftBot, 6.5);
-      btn.style.left = leftBot + "%"; btn.style.top = "63%"; btn.style.width = wBot + "%"; btn.style.height = "12%";
+      var leftBotPct = 12 + (count - 17) * 9.2;
+      var widthBotPct = Math.max(60 - leftBotPct, 14);
+      btn.style.left = leftBotPct + "%"; btn.style.top = "64%"; btn.style.width = widthBotPct + "%"; btn.style.height = "11%";
     }
   }
-
   function renderBookshelf() {
     var count = Math.min(notebooks.length, 21);
+    var canvas = document.getElementById("bookshelfCanvas");
+    canvas.className = "bookshelf-canvas" + (count === 0 ? " is-empty" : "");
     document.getElementById("bookshelfBg").src = count + ".png";
     document.getElementById("nbCountText").textContent = "已建立 " + count + " / 21 本筆記";
     positionAddCategoryBtn(count);
-
     var layer = document.getElementById("bookSpinesLayer");
     layer.innerHTML = "";
-
     notebooks.slice(0, 21).forEach(function(nb, idx) {
       var slot = BOOK_SLOTS[idx];
       var label = document.createElement("div");
       label.className = "book-spine-label" + (nbDeleteMode ? " del-ready" : "");
-      label.style.left = slot.l + "%";
-      label.style.top = slot.t + "%";
-      label.style.width = slot.w + "%";
-      label.style.height = slot.h + "%";
+      label.style.left = slot.l + "%"; label.style.top = slot.t + "%";
+      label.style.width = slot.w + "%"; label.style.height = slot.h + "%";
       label.style.transform = "rotate(" + slot.r + "deg)";
-
-      // 依字數自動縮小字體並向右換到第二行
       var len = nb.name.length;
-      if (len <= 4) {
-        label.style.fontSize = "11px";
-      } else if (len <= 6) {
-        label.style.fontSize = "9px";
-      } else {
-        label.style.fontSize = "7.5px";
-        label.style.lineHeight = "1.02";
-      }
+      if (len <= 4) { label.style.fontSize = "12px"; }
+      else if (len <= 6) { label.style.fontSize = "10px"; }
+      else { label.style.fontSize = "8px"; label.style.lineHeight = "1.02"; }
       label.textContent = nb.name;
-
       label.onclick = function() {
         if (nbDeleteMode) {
           if (confirm("確定要刪除「" + nb.name + "」筆記本嗎？")) {
-
-    // ================= 筆記分類書櫃系統（0~21.png） =================
-  var NB_STORAGE_KEY = "studyNotebooks_" + currentAcc;
-  var notebooks = JSON.parse(localStorage.getItem(NB_STORAGE_KEY) || "[]");
-  var nbDeleteMode = false;
-  var nbCloudShare = false;
-
-  // 21 本書在書櫃圖片上的精準百分比座標 (left, top, width, height, rotateDeg)
-  var BOOK_SLOTS = [
-    // 上層（第 1~5 本由右往左，第 6~7 本由左往右）
-    { l: 65.5, t: 11.5, w: 4.2, h: 17.5, r: -1 },
-    { l: 61.2, t: 10.2, w: 4.3, h: 18.8, r: 0 },
-    { l: 56.5, t: 11.2, w: 4.5, h: 17.8, r: 4 },
-    { l: 52.3, t: 12.2, w: 4.3, h: 16.8, r: 3 },
-    { l: 47.8, t: 8.8,  w: 4.5, h: 20.2, r: 0 },
-    { l: 31.8, t: 15.8, w: 3.8, h: 13.2, r: -3 },
-    { l: 35.8, t: 10.5, w: 4.2, h: 18.5, r: -7 },
-    // 中層（第 8~14 本由左往右）
-    { l: 31.8, t: 33.2, w: 4.4, h: 20.2, r: -2 },
-    { l: 36.4, t: 34.5, w: 4.4, h: 18.9, r: -4 },
-    { l: 41.0, t: 40.2, w: 4.4, h: 13.2, r: -2 },
-    { l: 45.4, t: 33.8, w: 4.4, h: 19.6, r: -2 },
-    { l: 49.8, t: 33.0, w: 4.1, h: 20.4, r: -2 },
-    { l: 53.9, t: 34.5, w: 4.1, h: 18.9, r: -2 },
-    { l: 58.0, t: 38.2, w: 3.4, h: 15.2, r: -2 },
-    // 下層（第 15~17 本由右往左，第 18~21 本由左往右）
-    { l: 64.8, t: 59.5, w: 4.2, h: 18.8, r: 4 },
-    { l: 60.5, t: 60.8, w: 4.3, h: 17.5, r: 3 },
-    { l: 56.2, t: 58.2, w: 4.4, h: 20.1, r: 2 },
-    { l: 32.0, t: 59.2, w: 4.4, h: 19.1, r: -5 },
-    { l: 36.5, t: 58.0, w: 4.2, h: 20.3, r: -5 },
-    { l: 40.8, t: 62.5, w: 3.9, h: 15.8, r: -5 },
-    { l: 44.8, t: 59.2, w: 4.2, h: 19.1, r: -5 }
-  ];
-
-  function saveNotebooks() {
-    localStorage.setItem(NB_STORAGE_KEY, JSON.stringify(notebooks));
-  }
-
-  // 計算書櫃中未擺書的空白區域，放置半透明「新增分類」長方形按鍵
-  function positionAddCategoryBtn(count) {
-    var btn = document.getElementById("openNewNbModalBtn");
-    if (count >= 21) {
-      btn.style.display = "none";
-      return;
-    }
-    btn.style.display = "flex";
-    if (count === 0) {
-      btn.style.left = "33%"; btn.style.top = "13%"; btn.style.width = "34%"; btn.style.height = "12%";
-    } else if (count < 5) {
-      btn.style.left = "32%"; btn.style.top = "13%"; btn.style.width = "15%"; btn.style.height = "12%";
-    } else if (count < 7) {
-      btn.style.left = "40.5%"; btn.style.top = "13%"; btn.style.width = "7%"; btn.style.height = "12%";
-    } else if (count === 7) {
-      btn.style.left = "33%"; btn.style.top = "38%"; btn.style.width = "34%"; btn.style.height = "12%";
-    } else if (count < 14) {
-      var nextMid = BOOK_SLOTS[count];
-      var leftPos = Math.min(nextMid.l + 0.5, 58);
-      var wVal = Math.max(68 - leftPos, 11);
-      btn.style.left = leftPos + "%"; btn.style.top = "38%"; btn.style.width = wVal + "%"; btn.style.height = "12%";
-    } else if (count === 14) {
-      btn.style.left = "33%"; btn.style.top = "63%"; btn.style.width = "34%"; btn.style.height = "12%";
-    } else if (count < 17) {
-      btn.style.left = "32%"; btn.style.top = "63%"; btn.style.width = "22%"; btn.style.height = "12%";
-    } else {
-      var nextBot = BOOK_SLOTS[count];
-      var leftBot = nextBot.l + 0.5;
-      var wBot = Math.max(55.5 - leftBot, 6.5);
-      btn.style.left = leftBot + "%"; btn.style.top = "63%"; btn.style.width = wBot + "%"; btn.style.height = "12%";
-    }
-  }
-
-  function renderBookshelf() {
-    var count = Math.min(notebooks.length, 21);
-    document.getElementById("bookshelfBg").src = count + ".png";
-    document.getElementById("nbCountText").textContent = "已建立 " + count + " / 21 本筆記";
-    positionAddCategoryBtn(count);
-
-    var layer = document.getElementById("bookSpinesLayer");
-    layer.innerHTML = "";
-
-    notebooks.slice(0, 21).forEach(function(nb, idx) {
-      var slot = BOOK_SLOTS[idx];
-      var label = document.createElement("div");
-      label.className = "book-spine-label" + (nbDeleteMode ? " del-ready" : "");
-      label.style.left = slot.l + "%";
-      label.style.top = slot.t + "%";
-      label.style.width = slot.w + "%";
-      label.style.height = slot.h + "%";
-      label.style.transform = "rotate(" + slot.r + "deg)";
-
-      // 依字數自動縮小字體並向右換到第二行
-      var len = nb.name.length;
-      if (len <= 4) {
-        label.style.fontSize = "11px";
-      } else if (len <= 6) {
-        label.style.fontSize = "9px";
-      } else {
-        label.style.fontSize = "7.5px";
-        label.style.lineHeight = "1.02";
-      }
-      label.textContent = nb.name;
-
-      label.onclick = function() {
-        if (nbDeleteMode) {
-          if (confirm("確定要刪除「" + nb.name + "」筆記本嗎？")) {
-            notebooks.splice(idx, 1);
-            saveNotebooks();
-            renderBookshelf();
+            notebooks.splice(idx, 1); saveNotebooks(); renderBookshelf();
           }
         } else {
           alert("已開啟「" + nb.name + "」筆記本" + (nb.cloudShare ? "（雲端分享已開啟）" : ""));
@@ -777,46 +642,29 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
   var toggleCloudShareBtn = document.getElementById("toggleCloudShareBtn");
 
   document.getElementById("openNewNbModalBtn").onclick = function() {
-    newNbNameInput.value = "";
-    nbCloudShare = false;
+    newNbNameInput.value = ""; nbCloudShare = false;
     toggleCloudShareBtn.classList.remove("active");
     toggleCloudShareBtn.textContent = "☁️ 開啟雲端分享筆記：關閉";
-    confirmAddNbBtn.disabled = true;
-    confirmAddNbBtn.classList.remove("ready");
+    confirmAddNbBtn.disabled = true; confirmAddNbBtn.classList.remove("ready");
     newNbModal.classList.add("active");
     setTimeout(function() { newNbNameInput.focus(); }, 50);
   };
-
-  document.getElementById("closeNewNbModalBtn").onclick = function() {
-    newNbModal.classList.remove("active");
-  };
-
+  document.getElementById("closeNewNbModalBtn").onclick = function() { newNbModal.classList.remove("active"); };
   newNbNameInput.oninput = function() {
     var hasText = newNbNameInput.value.trim().length > 0;
-    confirmAddNbBtn.disabled = !hasText;
-    confirmAddNbBtn.classList.toggle("ready", hasText);
+    confirmAddNbBtn.disabled = !hasText; confirmAddNbBtn.classList.toggle("ready", hasText);
   };
-
   toggleCloudShareBtn.onclick = function() {
     nbCloudShare = !nbCloudShare;
     toggleCloudShareBtn.classList.toggle("active", nbCloudShare);
     toggleCloudShareBtn.textContent = "☁️ 開啟雲端分享筆記：" + (nbCloudShare ? "開啟" : "關閉");
   };
-
   confirmAddNbBtn.onclick = function() {
     var name = newNbNameInput.value.trim();
     if (!name || notebooks.length >= 21) return;
-    notebooks.push({
-      id: Date.now(),
-      name: name,
-      cloudShare: nbCloudShare,
-      pages: []
-    });
-    saveNotebooks();
-    newNbModal.classList.remove("active");
-    renderBookshelf();
+    notebooks.push({ id: Date.now(), name: name, cloudShare: nbCloudShare, pages: new Array() });
+    saveNotebooks(); newNbModal.classList.remove("active"); renderBookshelf();
   };
-
   document.getElementById("toggleNbDelBtn").onclick = function() {
     nbDeleteMode = !nbDeleteMode;
     this.classList.toggle("on", nbDeleteMode);
@@ -824,136 +672,7 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
     renderBookshelf();
   };
 
-    // ================= 筆記分類書櫃系統（0~21.png） =================
-  var NB_STORAGE_KEY = "studyNotebooks_" + currentAcc;
-  var notebooks = JSON.parse(localStorage.getItem(NB_STORAGE_KEY) || "[]");
-  var nbDeleteMode = false;
-  var nbCloudShare = false;
-
-  // 21 本書在書櫃圖片上的精準百分比座標 (left, top, width, height, rotateDeg)
-   function positionAddCategoryBtn(count) {
-    var btn = document.getElementById("openNewNbModalBtn");
-    if (count >= 21) { btn.style.display = "none"; return; }
-    btn.style.display = "flex";
-    if (count === 0) {
-      btn.style.left = "14%"; btn.style.top = "12%"; btn.style.width = "72%"; btn.style.height = "11%";
-    } else if (count < 5) {
-      btn.style.left = "12%"; btn.style.top = "12%"; btn.style.width = "36%"; btn.style.height = "11%";
-    } else if (count < 7) {
-      btn.style.left = "28%"; btn.style.top = "12%"; btn.style.width = "18%"; btn.style.height = "11%";
-    } else if (count === 7) {
-      btn.style.left = "14%"; btn.style.top = "38%"; btn.style.width = "72%"; btn.style.height = "11%";
-    } else if (count < 14) {
-      var leftPct = Math.min(12 + (count - 7) * 9.5, 68);
-      var widthPct = Math.max(88 - leftPct, 20);
-      btn.style.left = leftPct + "%"; btn.style.top = "38%"; btn.style.width = widthPct + "%"; btn.style.height = "11%";
-    } else if (count === 14) {
-      btn.style.left = "14%"; btn.style.top = "64%"; btn.style.width = "72%"; btn.style.height = "11%";
-    } else if (count < 17) {
-      btn.style.left = "12%"; btn.style.top = "64%"; btn.style.width = "48%"; btn.style.height = "11%";
-    } else {
-      var leftBotPct = 12 + (count - 17) * 9.2;
-      var widthBotPct = Math.max(60 - leftBotPct, 14);
-      btn.style.left = leftBotPct + "%"; btn.style.top = "64%"; btn.style.width = widthBotPct + "%"; btn.style.height = "11%";
-    }
-  }
-
-  function renderBookshelf() {
-    var count = Math.min(notebooks.length, 21);
-    var canvas = document.getElementById("bookshelfCanvas");
-    canvas.className = "bookshelf-canvas" + (count === 0 ? " is-empty" : "");
-    document.getElementById("bookshelfBg").src = count + ".png";
-    document.getElementById("nbCountText").textContent = "已建立 " + count + " / 21 本筆記";
-    positionAddCategoryBtn(count);
-    var layer = document.getElementById("bookSpinesLayer");
-    layer.innerHTML = "";
-    notebooks.slice(0, 21).forEach(function(nb, idx) {
-      var slot = BOOK_SLOTS[idx];
-      var label = document.createElement("div");
-      label.className = "book-spine-label" + (nbDeleteMode ? " del-ready" : "");
-      label.style.left = slot.l + "%"; label.style.top = slot.t + "%";
-      label.style.width = slot.w + "%"; label.style.height = slot.h + "%";
-      label.style.transform = "rotate(" + slot.r + "deg)";
-      var len = nb.name.length;
-      if (len <= 4) { label.style.fontSize = "12px"; }
-      else if (len <= 6) { label.style.fontSize = "10px"; }
-      else { label.style.fontSize = "8px"; label.style.lineHeight = "1.02"; }
-      label.textContent = nb.name;
-      label.onclick = function() {
-        if (nbDeleteMode) {
-          if (confirm("確定要刪除「" + nb.name + "」筆記本嗎？")) {
-            notebooks.splice(idx, 1); saveNotebooks(); renderBookshelf();
-          }
-        } else {
-          alert("已開啟「" + nb.name + "」筆記本" + (nb.cloudShare ? "（雲端分享已開啟）" : ""));
-        }
-      };
-      layer.appendChild(label);
-    });
-  }
-    function positionAddCategoryBtn(count) {
-    var btn = document.getElementById("openNewNbModalBtn");
-    if (count >= 21) { btn.style.display = "none"; return; }
-    btn.style.display = "flex";
-    if (count === 0) {
-      btn.style.left = "14%"; btn.style.top = "12%"; btn.style.width = "72%"; btn.style.height = "11%";
-    } else if (count < 5) {
-      btn.style.left = "12%"; btn.style.top = "12%"; btn.style.width = "36%"; btn.style.height = "11%";
-    } else if (count < 7) {
-      btn.style.left = "28%"; btn.style.top = "12%"; btn.style.width = "18%"; btn.style.height = "11%";
-    } else if (count === 7) {
-      btn.style.left = "14%"; btn.style.top = "38%"; btn.style.width = "72%"; btn.style.height = "11%";
-    } else if (count < 14) {
-      var leftPct = Math.min(12 + (count - 7) * 9.5, 68);
-      var widthPct = Math.max(88 - leftPct, 20);
-      btn.style.left = leftPct + "%"; btn.style.top = "38%"; btn.style.width = widthPct + "%"; btn.style.height = "11%";
-    } else if (count === 14) {
-      btn.style.left = "14%"; btn.style.top = "64%"; btn.style.width = "72%"; btn.style.height = "11%";
-    } else if (count < 17) {
-      btn.style.left = "12%"; btn.style.top = "64%"; btn.style.width = "48%"; btn.style.height = "11%";
-    } else {
-      var leftBotPct = 12 + (count - 17) * 9.2;
-      var widthBotPct = Math.max(60 - leftBotPct, 14);
-      btn.style.left = leftBotPct + "%"; btn.style.top = "64%"; btn.style.width = widthBotPct + "%"; btn.style.height = "11%";
-    }
-  }
-
-  function renderBookshelf() {
-    var count = Math.min(notebooks.length, 21);
-    var canvas = document.getElementById("bookshelfCanvas");
-    canvas.className = "bookshelf-canvas" + (count === 0 ? " is-empty" : "");
-    document.getElementById("bookshelfBg").src = count + ".png";
-    document.getElementById("nbCountText").textContent = "已建立 " + count + " / 21 本筆記";
-    positionAddCategoryBtn(count);
-    var layer = document.getElementById("bookSpinesLayer");
-    layer.innerHTML = "";
-    notebooks.slice(0, 21).forEach(function(nb, idx) {
-      var slot = BOOK_SLOTS[idx];
-      var label = document.createElement("div");
-      label.className = "book-spine-label" + (nbDeleteMode ? " del-ready" : "");
-      label.style.left = slot.l + "%"; label.style.top = slot.t + "%";
-      label.style.width = slot.w + "%"; label.style.height = slot.h + "%";
-      label.style.transform = "rotate(" + slot.r + "deg)";
-      var len = nb.name.length;
-      if (len <= 4) { label.style.fontSize = "12px"; }
-      else if (len <= 6) { label.style.fontSize = "10px"; }
-      else { label.style.fontSize = "8px"; label.style.lineHeight = "1.02"; }
-      label.textContent = nb.name;
-      label.onclick = function() {
-        if (nbDeleteMode) {
-          if (confirm("確定要刪除「" + nb.name + "」筆記本嗎？")) {
-            notebooks.splice(idx, 1); saveNotebooks(); renderBookshelf();
-          }
-        } else {
-          alert("已開啟「" + nb.name + "」筆記本" + (nb.cloudShare ? "（雲端分享已開啟）" : ""));
-        }
-      };
-      layer.appendChild(label);
-    });
-  }
-
-
-  
+  renderBookshelf();
   initCalendar();
   renderCalendar();
   renderScheduleBoard();
@@ -961,4 +680,3 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
 </script>
 </body>
 </html>
-
