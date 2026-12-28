@@ -104,9 +104,9 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
 <header class="top-navbar">
   <button class="nav-btn" id="hamburgerBtn">☰</button>
   <div class="nav-right-group">
-    <button class="nav-btn" id="searchBtn">🔍</button>
+    <button class="nav-btn" id="searchBtn">⌕</button>
     <span class="taipei-clock" id="taipeiClock">0000.00.00| 00:00:00</span>
-    <button class="nav-btn" id="calendarBtn">📅</button>
+    <button class="nav-btn" id="calendarBtn">🗓️</button>
   </div>
 </header>
 <script>
@@ -116,11 +116,11 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
     '<div class="dropdown-backdrop" id="dropdownBackdrop"></div>',
     '<nav class="side-menu-popover" id="sideMenuPopover">',
       '<button class="menu-item active-page" data-page="home"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3L2 12h3v8h6v-6h2v6h6v-8h3L12 3z"/></svg><span>首頁</span></button>',
-      '<button class="menu-item" data-page="timer"><span>⏱️</span><span>計時器</span></button>',
-      '<button class="menu-item" data-page="notes"><span>📝</span><span>筆記</span></button>',
-      '<button class="menu-item" data-page="tutor"><span>🎓</span><span>讀書小老師</span></button>',
+      '<button class="menu-item" data-page="timer"><span>⏳︎</span><span>計時器</span></button>',
+      '<button class="menu-item" data-page="notes"><span>📚</span><span>筆記本</span></button>',
+      '<button class="menu-item" data-page="tutor"><span>🧑‍🏫</span><span>AI老師</span></button>',
       '<div class="menu-spacer"></div><hr class="menu-divider">',
-      '<button class="menu-item" data-page="profile"><span>👤</span><span>個人</span></button>',
+      '<button class="menu-item" data-page="profile"><span>📑</span><span>個人資料與帳戶</span></button>',
     '</nav>',
     '<div class="calendar-popover" id="calendarPopover">',
       '<div class="cal-header"><select class="cal-select" id="calYearSelect"></select><select class="cal-select" id="calMonthSelect"></select></div>',
@@ -128,14 +128,14 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
       '<div class="cal-days-grid" id="calDaysGrid"></div>',
     '</div>',
     '<main id="page-home" class="page-section active"><div class="home-wrapper"><div class="add-schedule-bar"><button class="btn-add-main" id="openAddModalBtn">＋ 新增</button></div><div class="schedule-board no-scroll" id="scheduleBoard"></div></div></main>',
-    '<section id="page-timer" class="page-section"><div class="card"><h2 style="color:#2e7d32">讀書計時器</h2><p style="color:#666;margin-top:12px">計時器功能準備中</p></div></section>',
-    '<section id="page-notes" class="page-section"><div class="notes-wrapper"><div class="nb-manage-bar"><span id="nbCountText">已建立 0 / 21 本筆記</span><button type="button" class="nb-del-mode-btn" id="toggleNbDelBtn">🗑 刪除模式</button></div><div class="bookshelf-stage" id="bookshelfStage"><div class="bookshelf-canvas is-empty" id="bookshelfCanvas"><img id="bookshelfBg" class="bookshelf-bg" src="0.png" alt="書櫃"><div id="bookSpinesLayer"></div></div><button type="button" class="btn-add-shelf-cat" id="openNewNbModalBtn">＋ 新增分類</button></div></div></section>',
-    '<section id="page-tutor" class="page-section"><div class="card"><h2 style="color:#2e7d32">讀書小老師</h2><p style="color:#666;margin-top:12px">讀書小老師功能準備中</p></div></section>',
+    '<section id="page-timer" class="page-section"><div class="card"><h2 style="color:#2e7d32">計時器</h2><p style="color:#666;margin-top:12px">計時器功能準備中</p></div></section>',
+    '<section id="page-notes" class="page-section"><div class="notes-wrapper"><div class="nb-manage-bar"><span id="nbCountText">已建立 0 / 21 本筆記</span><button type="button" class="nb-del-mode-btn" id="toggleNbDelBtn"> ⚙ 設定 </button></div><div class="bookshelf-stage" id="bookshelfStage"><div class="bookshelf-canvas is-empty" id="bookshelfCanvas"><img id="bookshelfBg" class="bookshelf-bg" src="0.png" alt="書櫃"><div id="bookSpinesLayer"></div></div><button type="button" class="btn-add-shelf-cat" id="openNewNbModalBtn">＋ 新增筆記本</button></div></div></section>',
+    '<section id="page-tutor" class="page-section"><div class="card"><h2 style="color:#2e7d32">AI老師</h2><p style="color:#666;margin-top:12px">讀書小老師功能準備中</p></div></section>',
     '<section id="page-profile" class="page-section"><div class="card"><img id="userAvatar" class="avatar" src="" alt="頭像"><h2 id="welcomeTitle" style="color:#2e7d32;margin:12px 0">努力就是成長！</h2><p id="schoolInfo" style="color:#666"></p><button class="btn-logout" id="logoutBtn">登出帳號</button></div></section>',
-    '<div class="modal-overlay" id="addTaskModal"><div class="modal-white-box"><button class="modal-close-x" id="closeAddModalBtn">✕</button><div class="modal-top-datetime"><div style="font-size:13px;color:#555;font-weight:bold">選擇排程日期與時間</div><div class="datetime-inputs"><input type="date" id="taskDateInput"><span>|</span><input type="text" id="taskTimeInput" placeholder="例: 09:00~11:00 或 上午" style="width:195px"></div></div><div class="task-editor-area" id="taskEditorArea"></div><button type="button" class="btn-add-line" id="addNewTaskLineBtn">＋ 新增任務</button><div class="quote-input-box"><input type="text" class="underline-input" id="dailyQuoteInput" placeholder="寫下今天的目標或激勵自己的話..." style="width:100%"></div><div class="modal-footer-right"><button type="button" class="btn-save-task" id="saveTaskBtn" disabled>儲存</button></div></div></div>',
-    '<div class="modal-overlay" id="moveDateModal"><div class="modal-white-box" style="max-width:360px"><button class="modal-close-x" id="closeMoveModalBtn">✕</button><div class="modal-top-datetime" style="border-bottom:none;margin-bottom:6px"><div style="font-size:14px;font-weight:bold;color:#1b4332">更換排程日期與時間</div><div class="datetime-inputs" style="margin-top:6px"><input type="date" id="moveDateInput"><input type="text" id="moveTimeInput" placeholder="幾點幾分 / 上午下午" style="width:185px"></div></div><div class="modal-footer-right"><button type="button" class="btn-save-task" id="confirmMoveBtn" disabled>確認</button></div></div></div>',
-    '<div class="modal-overlay" id="searchModal"><div class="modal-white-box"><button class="modal-close-x" id="closeSearchModalBtn">✕</button><h3 style="color:#1b4332;font-size:16px">搜尋網站功能或排程任務</h3><input type="text" class="search-input-bar" id="searchKeywordInput" placeholder="輸入頁面名稱或任務關鍵字..."><div id="searchResultsList" style="max-height:260px;overflow-y:auto"></div></div></div>',
-    '<div class="modal-overlay" id="newNbModal"><div class="modal-white-box" style="max-width:360px"><button class="modal-close-x" id="closeNewNbModalBtn">×</button><div style="text-align:center;font-size:16px;font-weight:700;color:#1b4332;margin-bottom:16px">新增筆記本</div><div style="text-align:left"><div style="display:flex;align-items:center;gap:8px"><span style="font-size:14px;font-weight:700;color:#222;white-space:nowrap">筆記本名稱</span><input type="text" id="newNbNameInput" class="underline-input" placeholder="點擊輸入名稱..."></div><button type="button" class="share-toggle-btn" id="toggleCloudShareBtn">☁️ 開啟雲端分享筆記：關閉</button></div><div class="modal-footer-right" style="margin-top:20px"><button type="button" class="btn-save-task" id="confirmAddNbBtn" disabled>新增</button></div></div></div>',
+    '<div class="modal-overlay" id="addTaskModal"><div class="modal-white-box"><button class="modal-close-x" id="closeAddModalBtn">✕</button><div class="modal-top-datetime"><div style="font-size:13px;color:#555;font-weight:bold">選擇日期與時間</div><div class="datetime-inputs"><input type="date" id="taskDateInput"><span>|</span><input type="text" id="taskTimeInput" placeholder="例: 09:00~11:00 或 上午" style="width:195px"></div></div><div class="task-editor-area" id="taskEditorArea"></div><button type="button" class="btn-add-line" id="addNewTaskLineBtn">＋ 新增任務</button><div class="quote-input-box"><input type="text" class="underline-input" id="dailyQuoteInput" placeholder="今日目標 / 自我勉勵" style="width:100%"></div><div class="modal-footer-right"><button type="button" class="btn-save-task" id="saveTaskBtn" disabled>儲存</button></div></div></div>',
+    '<div class="modal-overlay" id="moveDateModal"><div class="modal-white-box" style="max-width:360px"><button class="modal-close-x" id="closeMoveModalBtn">✕</button><div class="modal-top-datetime" style="border-bottom:none;margin-bottom:6px"><div style="font-size:14px;font-weight:bold;color:#1b4332">調整日期與時間</div><div class="datetime-inputs" style="margin-top:6px"><input type="date" id="moveDateInput"><input type="text" id="moveTimeInput" placeholder="幾點幾分 / 上午 / 下午" style="width:185px"></div></div><div class="modal-footer-right"><button type="button" class="btn-save-task" id="confirmMoveBtn" disabled>確認</button></div></div></div>',
+    '<div class="modal-overlay" id="searchModal"><div class="modal-white-box"><button class="modal-close-x" id="closeSearchModalBtn">✕</button><h3 style="color:#1b4332;font-size:16px">搜尋</h3><input type="text" class="search-input-bar" id="searchKeywordInput" placeholder="輸入關鍵字..."><div id="searchResultsList" style="max-height:260px;overflow-y:auto"></div></div></div>',
+    '<div class="modal-overlay" id="newNbModal"><div class="modal-white-box" style="max-width:360px"><button class="modal-close-x" id="closeNewNbModalBtn">×</button><div style="text-align:center;font-size:16px;font-weight:700;color:#1b4332;margin-bottom:16px">新增筆記本</div><div style="text-align:left"><div style="display:flex;align-items:center;gap:8px"><span style="font-size:14px;font-weight:700;color:#222;white-space:nowrap">筆記本名稱</span><input type="text" id="newNbNameInput" class="underline-input" placeholder="點擊輸入名稱..."></div><button type="button" class="share-toggle-btn" id="toggleCloudShareBtn">⤒分享筆記：關閉</button></div><div class="modal-footer-right" style="margin-top:20px"><button type="button" class="btn-save-task" id="confirmAddNbBtn" disabled>新增</button></div></div></div>',
     '<div class="save-toast" id="saveToast">儲存成功！</div>'
   ].join("");
   document.body.appendChild(shell);
@@ -292,7 +292,7 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
     sortedDates.forEach(function(dateKey) {
       var entry = scheduleData[dateKey] || { tasks: new Array(), quote: "" };
       var tasks = entry.tasks || new Array();
-      var tag = dateKey === yKey ? "（昨天）" : (dateKey === tKey ? "（今天）" : (dateKey === tmKey ? "（明天）" : ""));
+      var tag = dateKey === yKey ? " | 昨天" : (dateKey === tKey ? " | 今天" : (dateKey === tmKey ? " | 明天" : ""));
       var total = 0, done = 0;
       tasks.forEach(function(t) {
         total++; if (t.done) done++;
@@ -318,7 +318,7 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
       if (tasks.length === 0) {
         var emptyMsg = document.createElement("div");
         emptyMsg.style.cssText = "font-size:13px;color:#999;text-align:center;padding:8px 0";
-        emptyMsg.textContent = "尚無排程任務";
+        emptyMsg.textContent = "尚無排程";
         listEl.appendChild(emptyMsg);
       } else {
         tasks.forEach(function(task, tIdx) {
@@ -358,7 +358,7 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
       }
       card.appendChild(listEl);
       if (entry.quote) {
-        var qDiv = document.createElement("div"); qDiv.className = "day-quote"; qDiv.textContent = "目標 / 激勵：" + entry.quote;
+        var qDiv = document.createElement("div"); qDiv.className = "day-quote"; qDiv.textContent = "今日目標 / 自我勉勵：" + entry.quote;
         card.appendChild(qDiv);
       }
       scheduleBoard.appendChild(card);
@@ -395,7 +395,7 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
       prefix.textContent = tObj.text.trim().length > 0 ? (tIdx + 1) + "_" : "";
 
       var input = document.createElement("input"); input.type = "text"; input.className = "underline-input";
-      input.placeholder = "點擊此橫線輸入任務..."; input.value = tObj.text;
+      input.placeholder = "輸入任務..."; input.value = tObj.text;
       input.oninput = function(e) {
         tObj.text = e.target.value;
         prefix.textContent = tObj.text.trim().length > 0 ? (tIdx + 1) + "_" : "";
@@ -420,7 +420,7 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
         var sPrefix = document.createElement("span"); sPrefix.className = "editor-prefix";
         sPrefix.textContent = subText.trim().length > 0 ? "（" + (sIdx + 1) + "）" : "";
         var sInput = document.createElement("input"); sInput.type = "text"; sInput.className = "underline-input";
-        sInput.placeholder = "輸入任務分支..."; sInput.value = subText;
+        sInput.placeholder = "輸入子任務..."; sInput.value = subText;
         sInput.oninput = function(e) {
           tObj.subtasks[sIdx] = e.target.value;
           sPrefix.textContent = tObj.subtasks[sIdx].trim().length > 0 ? "（" + (sIdx + 1) + "）" : "";
@@ -516,12 +516,12 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
     searchResultsList.innerHTML = "";
     var k = kw.toLowerCase();
     var pages = [
-      { title: "首頁（排程看板）", fn: function() { switchPage("home"); } },
+      { title: "首頁", fn: function() { switchPage("home"); } },
       { title: "計時器", fn: function() { switchPage("timer"); } },
-      { title: "筆記", fn: function() { switchPage("notes"); } },
-      { title: "讀書小老師", fn: function() { switchPage("tutor"); } },
+      { title: "筆記本", fn: function() { switchPage("notes"); } },
+      { title: "AI老師", fn: function() { switchPage("tutor"); } },
       { title: "個人資料與帳號", fn: function() { switchPage("profile"); } },
-      { title: "新增排程事件", fn: function() { switchPage("home"); document.getElementById("openAddModalBtn").click(); } }
+      { title: "新增排程", fn: function() { switchPage("home"); document.getElementById("openAddModalBtn").click(); } }
     ];
     pages.forEach(function(p) {
       if (!k || p.title.toLowerCase().indexOf(k) !== -1) {
@@ -536,7 +536,7 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
         var hit = t.text.toLowerCase().indexOf(k) !== -1 || (t.subtasks || new Array()).some(function(st) { return st.text.toLowerCase().indexOf(k) !== -1; });
         if (k && hit) {
           var item = document.createElement("div"); item.className = "search-result-item";
-          item.textContent = "📅 [" + dKey + "] " + t.text + "（查看排程）";
+          item.textContent = "🗓️ [" + dKey + "] " + t.text + "（查看排程）";
           item.onclick = function() { searchModal.classList.remove("active"); switchPage("home"); jumpToScheduleDate(dKey); };
           searchResultsList.appendChild(item);
         }
@@ -644,7 +644,7 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
   document.getElementById("openNewNbModalBtn").onclick = function() {
     newNbNameInput.value = ""; nbCloudShare = false;
     toggleCloudShareBtn.classList.remove("active");
-    toggleCloudShareBtn.textContent = "☁️ 開啟雲端分享筆記：關閉";
+    toggleCloudShareBtn.textContent = "⤒分享筆記：關閉";
     confirmAddNbBtn.disabled = true; confirmAddNbBtn.classList.remove("ready");
     newNbModal.classList.add("active");
     setTimeout(function() { newNbNameInput.focus(); }, 50);
@@ -657,7 +657,7 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
   toggleCloudShareBtn.onclick = function() {
     nbCloudShare = !nbCloudShare;
     toggleCloudShareBtn.classList.toggle("active", nbCloudShare);
-    toggleCloudShareBtn.textContent = "☁️ 開啟雲端分享筆記：" + (nbCloudShare ? "開啟" : "關閉");
+    toggleCloudShareBtn.textContent = "⤒分享筆記：" + (nbCloudShare ? "開啟" : "關閉");
   };
   confirmAddNbBtn.onclick = function() {
     var name = newNbNameInput.value.trim();
@@ -668,7 +668,7 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
   document.getElementById("toggleNbDelBtn").onclick = function() {
     nbDeleteMode = !nbDeleteMode;
     this.classList.toggle("on", nbDeleteMode);
-    this.textContent = nbDeleteMode ? "✓ 完成刪除" : "🗑 刪除模式";
+    this.textContent = nbDeleteMode ? "✓ 完成刪除" : "⚙ 設定";
     renderBookshelf();
   };
 
