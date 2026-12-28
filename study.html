@@ -84,19 +84,20 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
 .card{background:#fff;max-width:480px;margin:20px auto;padding:28px;border-radius:16px;box-shadow:0 4px 12px rgba(0,0,0,.08);text-align:center}
 .avatar{width:80px;height:80px;border-radius:50%;object-fit:cover;border:2px solid #2e7d32}
 .btn-logout{margin-top:20px;padding:10px 20px;background:#e0e0e0;border:none;border-radius:8px;cursor:pointer;font-size:14px}
-.notes-wrapper{max-width:440px;margin:8px auto;padding:0 10px}
-.bookshelf-stage{position:relative;width:100%;aspect-ratio:1/1.28;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.08)}
-.bookshelf-bg{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
-.btn-add-shelf-cat{position:absolute;background:rgba(255,255,255,.88);border:1.5px solid #2e7d32;color:#1b4332;font-weight:700;font-size:14px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.15);z-index:10;transition:all .2s}
-.btn-add-shelf-cat:active{transform:scale(.96)}
-.book-spine-label{position:absolute;writing-mode:vertical-rl;text-orientation:upright;display:flex;align-items:center;justify-content:center;text-align:center;color:#111;font-weight:700;line-height:1.08;letter-spacing:0.5px;overflow:hidden;cursor:pointer;z-index:5;padding:3px 1px;user-select:none}
+.notes-wrapper{max-width:460px;margin:6px auto;padding:0 6px}
+.bookshelf-stage{position:relative;width:100%;aspect-ratio:1/1.48;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.bookshelf-canvas{position:absolute;top:-4.5%;left:-64%;width:224%;height:109%}
+.bookshelf-canvas.is-empty{top:-4%;left:-30%;width:168%;height:108%}
+.bookshelf-bg{width:100%;height:100%;object-fit:fill;display:block;pointer-events:none}
+#bookSpinesLayer{position:absolute;inset:0}
+.btn-add-shelf-cat{position:absolute;background:rgba(255,255,255,.9);border:1.5px solid #2e7d32;color:#1b4332;font-weight:700;font-size:14px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.15);z-index:10}
+.book-spine-label{position:absolute;writing-mode:vertical-rl;text-orientation:upright;display:flex;align-items:center;justify-content:center;text-align:center;color:#111;font-weight:700;line-height:1.05;overflow:hidden;cursor:pointer;z-index:5;padding:2px 0;user-select:none}
 .share-toggle-btn{margin-top:12px;padding:8px 14px;border:1.5px solid #2e7d32;background:#f4f9f6;color:#1b4332;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .share-toggle-btn.active{background:#2e7d32;color:#fff}
-.nb-manage-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:13px;color:#555}
+.nb-manage-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;padding:0 4px;font-size:13px;color:#555}
 .nb-del-mode-btn{background:none;border:1px solid #ccc;border-radius:6px;padding:3px 8px;font-size:12px;color:#555;cursor:pointer}
 .nb-del-mode-btn.on{background:#e53935;color:#fff;border-color:#e53935}
 .book-spine-label.del-ready{background:rgba(229,57,53,.22);border:1.5px dashed #e53935;border-radius:4px}
-
 </style>
 </head>
 <body>
@@ -128,7 +129,7 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
     '</div>',
     '<main id="page-home" class="page-section active"><div class="home-wrapper"><div class="add-schedule-bar"><button class="btn-add-main" id="openAddModalBtn">＋ 新增</button></div><div class="schedule-board no-scroll" id="scheduleBoard"></div></div></main>',
     '<section id="page-timer" class="page-section"><div class="card"><h2 style="color:#2e7d32">計時器</h2><p style="color:#666;margin-top:12px">計時器功能準備中</p></div></section>',
-    '<section id="page-notes" class="page-section"><div class="notes-wrapper"><div class="nb-manage-bar"><span id="nbCountText">已建立 0 / 21 本筆記</span><button type="button" class="nb-del-mode-btn" id="toggleNbDelBtn">🗑 刪除模式</button></div><div class="bookshelf-stage" id="bookshelfStage"><img id="bookshelfBg" class="bookshelf-bg" src="0.png" alt="書櫃"><div id="bookSpinesLayer"></div><button type="button" class="btn-add-shelf-cat" id="openNewNbModalBtn">＋ 新增分類</button></div></div></section>',
+    '<section id="page-notes" class="page-section"><div class="notes-wrapper"><div class="nb-manage-bar"><span id="nbCountText">已建立 0 / 21 本筆記</span><button type="button" class="nb-del-mode-btn" id="toggleNbDelBtn">🗑 刪除模式</button></div><div class="bookshelf-stage" id="bookshelfStage"><div class="bookshelf-canvas is-empty" id="bookshelfCanvas"><img id="bookshelfBg" class="bookshelf-bg" src="0.png" alt="書櫃"><div id="bookSpinesLayer"></div></div><button type="button" class="btn-add-shelf-cat" id="openNewNbModalBtn">＋ 新增分類</button></div></div></section>',
     '<div class="modal-overlay" id="newNbModal"><div class="modal-white-box" style="max-width:360px"><button class="modal-close-x" id="closeNewNbModalBtn">×</button><div style="text-align:center;font-size:16px;font-weight:700;color:#1b4332;margin-bottom:16px">新增筆記本</div><div style="text-align:left"><div style="display:flex;align-items:center;gap:8px"><span style="font-size:14px;font-weight:700;color:#222;white-space:nowrap">筆記本名稱</span><input type="text" id="newNbNameInput" class="underline-input" placeholder="點擊輸入名稱..."></div><button type="button" class="share-toggle-btn" id="toggleCloudShareBtn">☁️ 開啟雲端分享筆記：關閉</button></div><div class="modal-footer-right" style="margin-top:20px"><button type="button" class="btn-save-task" id="confirmAddNbBtn" disabled>新增</button></div></div></div>',
     '<section id="page-tutor" class="page-section"><div class="card"><h2 style="color:#2e7d32">小老師</h2><p style="color:#666;margin-top:12px">讀書小老師功能準備中</p></div></section>',
     '<section id="page-profile" class="page-section"><div class="card"><img id="userAvatar" class="avatar" src="" alt="頭像"><h2 id="welcomeTitle" style="color:#2e7d32;margin:12px 0">努力就是成長！</h2><p id="schoolInfo" style="color:#666"></p><button class="btn-logout" id="logoutBtn">登出帳號</button></div></section>',
