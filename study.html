@@ -653,70 +653,6 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
       label.onclick = function() {
         if (nbDeleteMode) {
           if (confirm("確定要刪除「" + nb.name + "」筆記本嗎？")) {
-            notebooks.splice(idx, 1);
-            saveNotebooks();
-            renderBookshelf();
-          }
-        } else {
-          alert("已開啟「" + nb.name + "」筆記本" + (nb.cloudShare ? "（雲端分享已開啟）" : ""));
-        }
-      };
-      layer.appendChild(label);
-    });
-  }
-
-  var newNbModal = document.getElementById("newNbModal");
-  var newNbNameInput = document.getElementById("newNbNameInput");
-  var confirmAddNbBtn = document.getElementById("confirmAddNbBtn");
-  var toggleCloudShareBtn = document.getElementById("toggleCloudShareBtn");
-
-  document.getElementById("openNewNbModalBtn").onclick = function() {
-    newNbNameInput.value = "";
-    nbCloudShare = false;
-    toggleCloudShareBtn.classList.remove("active");
-    toggleCloudShareBtn.textContent = "☁️ 開啟雲端分享筆記：關閉";
-    confirmAddNbBtn.disabled = true;
-    confirmAddNbBtn.classList.remove("ready");
-    newNbModal.classList.add("active");
-    setTimeout(function() { newNbNameInput.focus(); }, 50);
-  };
-
-  document.getElementById("closeNewNbModalBtn").onclick = function() {
-    newNbModal.classList.remove("active");
-  };
-
-  newNbNameInput.oninput = function() {
-    var hasText = newNbNameInput.value.trim().length > 0;
-    confirmAddNbBtn.disabled = !hasText;
-    confirmAddNbBtn.classList.toggle("ready", hasText);
-  };
-
-  toggleCloudShareBtn.onclick = function() {
-    nbCloudShare = !nbCloudShare;
-    toggleCloudShareBtn.classList.toggle("active", nbCloudShare);
-    toggleCloudShareBtn.textContent = "☁️ 開啟雲端分享筆記：" + (nbCloudShare ? "開啟" : "關閉");
-  };
-
-  confirmAddNbBtn.onclick = function() {
-    var name = newNbNameInput.value.trim();
-    if (!name || notebooks.length >= 21) return;
-    notebooks.push({
-      id: Date.now(),
-      name: name,
-      cloudShare: nbCloudShare,
-      pages: []
-    });
-    saveNotebooks();
-    newNbModal.classList.remove("active");
-    renderBookshelf();
-  };
-
-  document.getElementById("toggleNbDelBtn").onclick = function() {
-    nbDeleteMode = !nbDeleteMode;
-    this.classList.toggle("on", nbDeleteMode);
-    this.textContent = nbDeleteMode ? "✓ 完成刪除" : "🗑 刪除模式";
-    renderBookshelf();
-  };
 
     // ================= 筆記分類書櫃系統（0~21.png） =================
   var NB_STORAGE_KEY = "studyNotebooks_" + currentAcc;
@@ -895,231 +831,37 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
   var nbCloudShare = false;
 
   // 21 本書在書櫃圖片上的精準百分比座標 (left, top, width, height, rotateDeg)
-  var BOOK_SLOTS = [
-    // 上層（第 1~5 本由右往左，第 6~7 本由左往右）
-    { l: 65.5, t: 11.5, w: 4.2, h: 17.5, r: -1 },
-    { l: 61.2, t: 10.2, w: 4.3, h: 18.8, r: 0 },
-    { l: 56.5, t: 11.2, w: 4.5, h: 17.8, r: 4 },
-    { l: 52.3, t: 12.2, w: 4.3, h: 16.8, r: 3 },
-    { l: 47.8, t: 8.8,  w: 4.5, h: 20.2, r: 0 },
-    { l: 31.8, t: 15.8, w: 3.8, h: 13.2, r: -3 },
-    { l: 35.8, t: 10.5, w: 4.2, h: 18.5, r: -7 },
-    // 中層（第 8~14 本由左往右）
-    { l: 31.8, t: 33.2, w: 4.4, h: 20.2, r: -2 },
-    { l: 36.4, t: 34.5, w: 4.4, h: 18.9, r: -4 },
-    { l: 41.0, t: 40.2, w: 4.4, h: 13.2, r: -2 },
-    { l: 45.4, t: 33.8, w: 4.4, h: 19.6, r: -2 },
-    { l: 49.8, t: 33.0, w: 4.1, h: 20.4, r: -2 },
-    { l: 53.9, t: 34.5, w: 4.1, h: 18.9, r: -2 },
-    { l: 58.0, t: 38.2, w: 3.4, h: 15.2, r: -2 },
-    // 下層（第 15~17 本由右往左，第 18~21 本由左往右）
-    { l: 64.8, t: 59.5, w: 4.2, h: 18.8, r: 4 },
-    { l: 60.5, t: 60.8, w: 4.3, h: 17.5, r: 3 },
-    { l: 56.2, t: 58.2, w: 4.4, h: 20.1, r: 2 },
-    { l: 32.0, t: 59.2, w: 4.4, h: 19.1, r: -5 },
-    { l: 36.5, t: 58.0, w: 4.2, h: 20.3, r: -5 },
-    { l: 40.8, t: 62.5, w: 3.9, h: 15.8, r: -5 },
-    { l: 44.8, t: 59.2, w: 4.2, h: 19.1, r: -5 }
-  ];
-
-  function saveNotebooks() {
-    localStorage.setItem(NB_STORAGE_KEY, JSON.stringify(notebooks));
-  }
-
-  // 計算書櫃中未擺書的空白區域，放置半透明「新增分類」長方形按鍵
-  function positionAddCategoryBtn(count) {
-    var btn = document.getElementById("openNewNbModalBtn");
-    if (count >= 21) {
-      btn.style.display = "none";
-      return;
-    }
-    btn.style.display = "flex";
-    if (count === 0) {
-      btn.style.left = "33%"; btn.style.top = "13%"; btn.style.width = "34%"; btn.style.height = "12%";
-    } else if (count < 5) {
-      btn.style.left = "32%"; btn.style.top = "13%"; btn.style.width = "15%"; btn.style.height = "12%";
-    } else if (count < 7) {
-      btn.style.left = "40.5%"; btn.style.top = "13%"; btn.style.width = "7%"; btn.style.height = "12%";
-    } else if (count === 7) {
-      btn.style.left = "33%"; btn.style.top = "38%"; btn.style.width = "34%"; btn.style.height = "12%";
-    } else if (count < 14) {
-      var nextMid = BOOK_SLOTS[count];
-      var leftPos = Math.min(nextMid.l + 0.5, 58);
-      var wVal = Math.max(68 - leftPos, 11);
-      btn.style.left = leftPos + "%"; btn.style.top = "38%"; btn.style.width = wVal + "%"; btn.style.height = "12%";
-    } else if (count === 14) {
-      btn.style.left = "33%"; btn.style.top = "63%"; btn.style.width = "34%"; btn.style.height = "12%";
-    } else if (count < 17) {
-      btn.style.left = "32%"; btn.style.top = "63%"; btn.style.width = "22%"; btn.style.height = "12%";
-    } else {
-      var nextBot = BOOK_SLOTS[count];
-      var leftBot = nextBot.l + 0.5;
-      var wBot = Math.max(55.5 - leftBot, 6.5);
-      btn.style.left = leftBot + "%"; btn.style.top = "63%"; btn.style.width = wBot + "%"; btn.style.height = "12%";
-    }
-  }
-
-  function renderBookshelf() {
-    var count = Math.min(notebooks.length, 21);
-    document.getElementById("bookshelfBg").src = count + ".png";
-    document.getElementById("nbCountText").textContent = "已建立 " + count + " / 21 本筆記";
-    positionAddCategoryBtn(count);
-
-    var layer = document.getElementById("bookSpinesLayer");
-    layer.innerHTML = "";
-
-    notebooks.slice(0, 21).forEach(function(nb, idx) {
-      var slot = BOOK_SLOTS[idx];
-      var label = document.createElement("div");
-      label.className = "book-spine-label" + (nbDeleteMode ? " del-ready" : "");
-      label.style.left = slot.l + "%";
-      label.style.top = slot.t + "%";
-      label.style.width = slot.w + "%";
-      label.style.height = slot.h + "%";
-      label.style.transform = "rotate(" + slot.r + "deg)";
-
-      // 依字數自動縮小字體並向右換到第二行
-      var len = nb.name.length;
-      if (len <= 4) {
-        label.style.fontSize = "11px";
-      } else if (len <= 6) {
-        label.style.fontSize = "9px";
-      } else {
-        label.style.fontSize = "7.5px";
-        label.style.lineHeight = "1.02";
-      }
-      label.textContent = nb.name;
-
-      label.onclick = function() {
-        if (nbDeleteMode) {
-          if (confirm("確定要刪除「" + nb.name + "」筆記本嗎？")) {
-            notebooks.splice(idx, 1);
-            saveNotebooks();
-            renderBookshelf();
-          }
-        } else {
-          alert("已開啟「" + nb.name + "」筆記本" + (nb.cloudShare ? "（雲端分享已開啟）" : ""));
-        }
-      };
-      layer.appendChild(label);
-    });
-  }
-
-  var newNbModal = document.getElementById("newNbModal");
-  var newNbNameInput = document.getElementById("newNbNameInput");
-  var confirmAddNbBtn = document.getElementById("confirmAddNbBtn");
-  var toggleCloudShareBtn = document.getElementById("toggleCloudShareBtn");
-
-  document.getElementById("openNewNbModalBtn").onclick = function() {
-    newNbNameInput.value = "";
-    nbCloudShare = false;
-    toggleCloudShareBtn.classList.remove("active");
-    toggleCloudShareBtn.textContent = "☁️ 開啟雲端分享筆記：關閉";
-    confirmAddNbBtn.disabled = true;
-    confirmAddNbBtn.classList.remove("ready");
-    newNbModal.classList.add("active");
-    setTimeout(function() { newNbNameInput.focus(); }, 50);
-  };
-
-  document.getElementById("closeNewNbModalBtn").onclick = function() {
-    newNbModal.classList.remove("active");
-  };
-
-  newNbNameInput.oninput = function() {
-    var hasText = newNbNameInput.value.trim().length > 0;
-    confirmAddNbBtn.disabled = !hasText;
-    confirmAddNbBtn.classList.toggle("ready", hasText);
-  };
-
-  toggleCloudShareBtn.onclick = function() {
-    nbCloudShare = !nbCloudShare;
-    toggleCloudShareBtn.classList.toggle("active", nbCloudShare);
-    toggleCloudShareBtn.textContent = "☁️ 開啟雲端分享筆記：" + (nbCloudShare ? "開啟" : "關閉");
-  };
-
-  confirmAddNbBtn.onclick = function() {
-    var name = newNbNameInput.value.trim();
-    if (!name || notebooks.length >= 21) return;
-    notebooks.push({
-      id: Date.now(),
-      name: name,
-      cloudShare: nbCloudShare,
-      pages: []
-    });
-    saveNotebooks();
-    newNbModal.classList.remove("active");
-    renderBookshelf();
-  };
-
-  document.getElementById("toggleNbDelBtn").onclick = function() {
-    nbDeleteMode = !nbDeleteMode;
-    this.classList.toggle("on", nbDeleteMode);
-    this.textContent = nbDeleteMode ? "✓ 完成刪除" : "🗑 刪除模式";
-    renderBookshelf();
-  };
-  var NB_STORAGE_KEY = "studyNotebooks_" + currentAcc;
-  var notebooks = JSON.parse(localStorage.getItem(NB_STORAGE_KEY) || "[]");
-  var nbDeleteMode = false;
-  var nbCloudShare = false;
-
-  var BOOK_SLOTS = [
-    { l: 65.5, t: 11.5, w: 4.2, h: 17.5, r: -1 },
-    { l: 61.2, t: 10.2, w: 4.3, h: 18.8, r: 0 },
-    { l: 56.5, t: 11.2, w: 4.5, h: 17.8, r: 4 },
-    { l: 52.3, t: 12.2, w: 4.3, h: 16.8, r: 3 },
-    { l: 47.8, t: 8.8,  w: 4.5, h: 20.2, r: 0 },
-    { l: 31.8, t: 15.8, w: 3.8, h: 13.2, r: -3 },
-    { l: 35.8, t: 10.5, w: 4.2, h: 18.5, r: -7 },
-    { l: 31.8, t: 33.2, w: 4.4, h: 20.2, r: -2 },
-    { l: 36.4, t: 34.5, w: 4.4, h: 18.9, r: -4 },
-    { l: 41.0, t: 40.2, w: 4.4, h: 13.2, r: -2 },
-    { l: 45.4, t: 33.8, w: 4.4, h: 19.6, r: -2 },
-    { l: 49.8, t: 33.0, w: 4.1, h: 20.4, r: -2 },
-    { l: 53.9, t: 34.5, w: 4.1, h: 18.9, r: -2 },
-    { l: 58.0, t: 38.2, w: 3.4, h: 15.2, r: -2 },
-    { l: 64.8, t: 59.5, w: 4.2, h: 18.8, r: 4 },
-    { l: 60.5, t: 60.8, w: 4.3, h: 17.5, r: 3 },
-    { l: 56.2, t: 58.2, w: 4.4, h: 20.1, r: 2 },
-    { l: 32.0, t: 59.2, w: 4.4, h: 19.1, r: -5 },
-    { l: 36.5, t: 58.0, w: 4.2, h: 20.3, r: -5 },
-    { l: 40.8, t: 62.5, w: 3.9, h: 15.8, r: -5 },
-    { l: 44.8, t: 59.2, w: 4.2, h: 19.1, r: -5 }
-  ];
-
-  function saveNotebooks() {
-    localStorage.setItem(NB_STORAGE_KEY, JSON.stringify(notebooks));
-  }
-  function positionAddCategoryBtn(count) {
+   function positionAddCategoryBtn(count) {
     var btn = document.getElementById("openNewNbModalBtn");
     if (count >= 21) { btn.style.display = "none"; return; }
     btn.style.display = "flex";
     if (count === 0) {
-      btn.style.left = "33%"; btn.style.top = "13%"; btn.style.width = "34%"; btn.style.height = "12%";
+      btn.style.left = "14%"; btn.style.top = "12%"; btn.style.width = "72%"; btn.style.height = "11%";
     } else if (count < 5) {
-      btn.style.left = "32%"; btn.style.top = "13%"; btn.style.width = "15%"; btn.style.height = "12%";
+      btn.style.left = "12%"; btn.style.top = "12%"; btn.style.width = "36%"; btn.style.height = "11%";
     } else if (count < 7) {
-      btn.style.left = "40.5%"; btn.style.top = "13%"; btn.style.width = "7%"; btn.style.height = "12%";
+      btn.style.left = "28%"; btn.style.top = "12%"; btn.style.width = "18%"; btn.style.height = "11%";
     } else if (count === 7) {
-      btn.style.left = "33%"; btn.style.top = "38%"; btn.style.width = "34%"; btn.style.height = "12%";
+      btn.style.left = "14%"; btn.style.top = "38%"; btn.style.width = "72%"; btn.style.height = "11%";
     } else if (count < 14) {
-      var nextMid = BOOK_SLOTS[count];
-      var leftPos = Math.min(nextMid.l + 0.5, 58);
-      var wVal = Math.max(68 - leftPos, 11);
-      btn.style.left = leftPos + "%"; btn.style.top = "38%"; btn.style.width = wVal + "%"; btn.style.height = "12%";
+      var leftPct = Math.min(12 + (count - 7) * 9.5, 68);
+      var widthPct = Math.max(88 - leftPct, 20);
+      btn.style.left = leftPct + "%"; btn.style.top = "38%"; btn.style.width = widthPct + "%"; btn.style.height = "11%";
     } else if (count === 14) {
-      btn.style.left = "33%"; btn.style.top = "63%"; btn.style.width = "34%"; btn.style.height = "12%";
+      btn.style.left = "14%"; btn.style.top = "64%"; btn.style.width = "72%"; btn.style.height = "11%";
     } else if (count < 17) {
-      btn.style.left = "32%"; btn.style.top = "63%"; btn.style.width = "22%"; btn.style.height = "12%";
+      btn.style.left = "12%"; btn.style.top = "64%"; btn.style.width = "48%"; btn.style.height = "11%";
     } else {
-      var nextBot = BOOK_SLOTS[count];
-      var leftBot = nextBot.l + 0.5;
-      var wBot = Math.max(55.5 - leftBot, 6.5);
-      btn.style.left = leftBot + "%"; btn.style.top = "63%"; btn.style.width = wBot + "%"; btn.style.height = "12%";
+      var leftBotPct = 12 + (count - 17) * 9.2;
+      var widthBotPct = Math.max(60 - leftBotPct, 14);
+      btn.style.left = leftBotPct + "%"; btn.style.top = "64%"; btn.style.width = widthBotPct + "%"; btn.style.height = "11%";
     }
   }
 
   function renderBookshelf() {
     var count = Math.min(notebooks.length, 21);
+    var canvas = document.getElementById("bookshelfCanvas");
+    canvas.className = "bookshelf-canvas" + (count === 0 ? " is-empty" : "");
     document.getElementById("bookshelfBg").src = count + ".png";
     document.getElementById("nbCountText").textContent = "已建立 " + count + " / 21 本筆記";
     positionAddCategoryBtn(count);
@@ -1133,9 +875,9 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
       label.style.width = slot.w + "%"; label.style.height = slot.h + "%";
       label.style.transform = "rotate(" + slot.r + "deg)";
       var len = nb.name.length;
-      if (len <= 4) { label.style.fontSize = "11px"; }
-      else if (len <= 6) { label.style.fontSize = "9px"; }
-      else { label.style.fontSize = "7.5px"; label.style.lineHeight = "1.02"; }
+      if (len <= 4) { label.style.fontSize = "12px"; }
+      else if (len <= 6) { label.style.fontSize = "10px"; }
+      else { label.style.fontSize = "8px"; label.style.lineHeight = "1.02"; }
       label.textContent = nb.name;
       label.onclick = function() {
         if (nbDeleteMode) {
@@ -1149,42 +891,67 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
       layer.appendChild(label);
     });
   }
-  var newNbModal = document.getElementById("newNbModal");
-  var newNbNameInput = document.getElementById("newNbNameInput");
-  var confirmAddNbBtn = document.getElementById("confirmAddNbBtn");
-  var toggleCloudShareBtn = document.getElementById("toggleCloudShareBtn");
+    function positionAddCategoryBtn(count) {
+    var btn = document.getElementById("openNewNbModalBtn");
+    if (count >= 21) { btn.style.display = "none"; return; }
+    btn.style.display = "flex";
+    if (count === 0) {
+      btn.style.left = "14%"; btn.style.top = "12%"; btn.style.width = "72%"; btn.style.height = "11%";
+    } else if (count < 5) {
+      btn.style.left = "12%"; btn.style.top = "12%"; btn.style.width = "36%"; btn.style.height = "11%";
+    } else if (count < 7) {
+      btn.style.left = "28%"; btn.style.top = "12%"; btn.style.width = "18%"; btn.style.height = "11%";
+    } else if (count === 7) {
+      btn.style.left = "14%"; btn.style.top = "38%"; btn.style.width = "72%"; btn.style.height = "11%";
+    } else if (count < 14) {
+      var leftPct = Math.min(12 + (count - 7) * 9.5, 68);
+      var widthPct = Math.max(88 - leftPct, 20);
+      btn.style.left = leftPct + "%"; btn.style.top = "38%"; btn.style.width = widthPct + "%"; btn.style.height = "11%";
+    } else if (count === 14) {
+      btn.style.left = "14%"; btn.style.top = "64%"; btn.style.width = "72%"; btn.style.height = "11%";
+    } else if (count < 17) {
+      btn.style.left = "12%"; btn.style.top = "64%"; btn.style.width = "48%"; btn.style.height = "11%";
+    } else {
+      var leftBotPct = 12 + (count - 17) * 9.2;
+      var widthBotPct = Math.max(60 - leftBotPct, 14);
+      btn.style.left = leftBotPct + "%"; btn.style.top = "64%"; btn.style.width = widthBotPct + "%"; btn.style.height = "11%";
+    }
+  }
 
-  document.getElementById("openNewNbModalBtn").onclick = function() {
-    newNbNameInput.value = ""; nbCloudShare = false;
-    toggleCloudShareBtn.classList.remove("active");
-    toggleCloudShareBtn.textContent = "☁️ 開啟雲端分享筆記：關閉";
-    confirmAddNbBtn.disabled = true; confirmAddNbBtn.classList.remove("ready");
-    newNbModal.classList.add("active");
-    setTimeout(function() { newNbNameInput.focus(); }, 50);
-  };
-  document.getElementById("closeNewNbModalBtn").onclick = function() { newNbModal.classList.remove("active"); };
-  newNbNameInput.oninput = function() {
-    var hasText = newNbNameInput.value.trim().length > 0;
-    confirmAddNbBtn.disabled = !hasText; confirmAddNbBtn.classList.toggle("ready", hasText);
-  };
-  toggleCloudShareBtn.onclick = function() {
-    nbCloudShare = !nbCloudShare;
-    toggleCloudShareBtn.classList.toggle("active", nbCloudShare);
-    toggleCloudShareBtn.textContent = "☁️ 開啟雲端分享筆記：" + (nbCloudShare ? "開啟" : "關閉");
-  };
-  confirmAddNbBtn.onclick = function() {
-    var name = newNbNameInput.value.trim();
-    if (!name || notebooks.length >= 21) return;
-    notebooks.push({ id: Date.now(), name: name, cloudShare: nbCloudShare, pages: new Array() });
-    saveNotebooks(); newNbModal.classList.remove("active"); renderBookshelf();
-  };
-  document.getElementById("toggleNbDelBtn").onclick = function() {
-    nbDeleteMode = !nbDeleteMode;
-    this.classList.toggle("on", nbDeleteMode);
-    this.textContent = nbDeleteMode ? "✓ 完成刪除" : "🗑 刪除模式";
-    renderBookshelf();
-  };
-  renderBookshelf();
+  function renderBookshelf() {
+    var count = Math.min(notebooks.length, 21);
+    var canvas = document.getElementById("bookshelfCanvas");
+    canvas.className = "bookshelf-canvas" + (count === 0 ? " is-empty" : "");
+    document.getElementById("bookshelfBg").src = count + ".png";
+    document.getElementById("nbCountText").textContent = "已建立 " + count + " / 21 本筆記";
+    positionAddCategoryBtn(count);
+    var layer = document.getElementById("bookSpinesLayer");
+    layer.innerHTML = "";
+    notebooks.slice(0, 21).forEach(function(nb, idx) {
+      var slot = BOOK_SLOTS[idx];
+      var label = document.createElement("div");
+      label.className = "book-spine-label" + (nbDeleteMode ? " del-ready" : "");
+      label.style.left = slot.l + "%"; label.style.top = slot.t + "%";
+      label.style.width = slot.w + "%"; label.style.height = slot.h + "%";
+      label.style.transform = "rotate(" + slot.r + "deg)";
+      var len = nb.name.length;
+      if (len <= 4) { label.style.fontSize = "12px"; }
+      else if (len <= 6) { label.style.fontSize = "10px"; }
+      else { label.style.fontSize = "8px"; label.style.lineHeight = "1.02"; }
+      label.textContent = nb.name;
+      label.onclick = function() {
+        if (nbDeleteMode) {
+          if (confirm("確定要刪除「" + nb.name + "」筆記本嗎？")) {
+            notebooks.splice(idx, 1); saveNotebooks(); renderBookshelf();
+          }
+        } else {
+          alert("已開啟「" + nb.name + "」筆記本" + (nb.cloudShare ? "（雲端分享已開啟）" : ""));
+        }
+      };
+      layer.appendChild(label);
+    });
+  }
+
 
   
   initCalendar();
