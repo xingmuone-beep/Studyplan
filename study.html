@@ -686,7 +686,7 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
   function renderExamCountdown() {
     var el = document.getElementById("examCountdownLine");
     if (!examData || !examData.date) {
-      el.innerHTML = '<span style="color:#777">＋ 點此設定考試日期倒數與範圍</span>';
+      el.innerHTML = '<span style="color:#777">＋ 點擊設定考試日期與範圍</span>';
       return;
     }
     var now = getTaipeiNow();
@@ -697,7 +697,7 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
 
     var dayStr = "";
     if (diffDays > 0) dayStr = '距離考試還有 <span class="exam-days-num">' + diffDays + '</span> 天';
-    else if (diffDays === 0) dayStr = '<span class="exam-days-num">考試就是今天！</span>';
+    else if (diffDays === 0) dayStr = '<span class="exam-days-num">考試加油！</span>';
     else dayStr = '考試已結束（' + examData.date.replace(/-/g, ".") + '）';
 
     var scopeStr = examData.scope ? '<span class="exam-scope-txt">｜範圍：' + examData.scope + '</span>' : "";
