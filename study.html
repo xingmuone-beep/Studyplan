@@ -189,8 +189,21 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
   setInterval(updateTaipeiClock, 1000);
   updateTaipeiClock();
 
+  function readStoredJson(key, fallback) {
+    try {
+      var value = localStorage.getItem(key);
+      return value === null ? fallback : JSON.parse(value);
+    } catch (error) {
+      console.warn("無法讀取本機資料：" + key, error);
+      return fallback;
+    }
+  }
+
   var STORAGE_KEY = "studySchedules_" + currentAcc;
-  var scheduleData = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+  var scheduleData = readStoredJson(STORAGE_KEY, {});
+  if (!scheduleData || typeof scheduleData !== "object" || Array.isArray(scheduleData)) {
+    scheduleData = {};
+  }
   var deleteModeDates = {};
   function saveScheduleData() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(scheduleData));
@@ -563,7 +576,8 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
     });
   }
    var NB_STORAGE_KEY = "studyNotebooks_" + currentAcc;
-  var notebooks = JSON.parse(localStorage.getItem(NB_STORAGE_KEY) || "[]");
+  var notebooks = readStoredJson(NB_STORAGE_KEY, []);
+  if (!Array.isArray(notebooks)) notebooks = new Array();
   var nbDeleteMode = false;
   var nbCloudShare = false;
 
@@ -692,7 +706,7 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
     renderBookshelf();
   };
     var EXAM_STORAGE_KEY = "studyExam_" + currentAcc;
-  var examData = JSON.parse(localStorage.getItem(EXAM_STORAGE_KEY) || "null");
+  var examData = readStoredJson(EXAM_STORAGE_KEY, null);
   var tempExStart = "", tempExEnd = "", tempExItems = new Array();
 
   function fmtMD(ymd) {
@@ -881,6 +895,7 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
     });
     examData = { startDate: tempExStart, endDate: tempExEnd, items: validItems };
     localStorage.setItem(EXAM_STORAGE_KEY, JSON.stringify(examData));
+    if (window.syncStudyToCloud) window.syncStudyToCloud({ exam: examData });
     examModal.classList.remove("active");
     renderExamCountdown();
   };
@@ -888,7 +903,36 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
   document.getElementById("clearExamBtn").onclick = function() {
     examData = null;
     localStorage.removeItem(EXAM_STORAGE_KEY);
+    if (window.syncStudyToCloud) window.syncStudyToCloud({ exam: null });
     examModal.classList.remove("active");
+    renderExamCountdown();
+  };
+
+  window.applyCloudStudyData = function(cloudData) {
+    if (!cloudData || typeof cloudData !== "object") return;
+
+    if (cloudData.schedules && typeof cloudData.schedules === "object" && !Array.isArray(cloudData.schedules)) {
+      scheduleData = cloudData.schedules;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(scheduleData));
+    }
+
+    if (Array.isArray(cloudData.notebooks)) {
+      notebooks = cloudData.notebooks;
+      localStorage.setItem(NB_STORAGE_KEY, JSON.stringify(notebooks));
+    }
+
+    if (Object.prototype.hasOwnProperty.call(cloudData, "exam")) {
+      examData = cloudData.exam;
+      if (examData === null) {
+        localStorage.removeItem(EXAM_STORAGE_KEY);
+      } else {
+        localStorage.setItem(EXAM_STORAGE_KEY, JSON.stringify(examData));
+      }
+    }
+
+    renderCalendar();
+    renderScheduleBoard();
+    renderBookshelf();
     renderExamCountdown();
   };
 
@@ -920,9 +964,14 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
   const auth = getAuth(app);
   const db = getFirestore(app, "study");
   let cloudUid = null;
+  let pendingCloudData = {};
+  let pendingCloudWrite = null;
 
   onAuthStateChanged(auth, async (user) => {
-    if (!user) return;
+    if (!user) {
+      cloudUid = null;
+      return;
+    }
     cloudUid = user.uid;
     try {
       const snap = await getDoc(doc(db, "users", cloudUid));
@@ -932,13 +981,27 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
     } catch (e) {
       console.error("雲端讀取失敗", e);
     }
+
+    if (Object.keys(pendingCloudData).length > 0) {
+      await window.syncStudyToCloud(pendingCloudData);
+    }
   });
 
   window.syncStudyToCloud = async function(payload) {
+    Object.assign(pendingCloudData, payload);
     if (!cloudUid) return;
+
+    var writePayload = { ...pendingCloudData };
+    pendingCloudData = {};
+    var previousWrite = pendingCloudWrite ? pendingCloudWrite.catch(function() {}) : Promise.resolve();
+    pendingCloudWrite = previousWrite.then(function() {
+      return setDoc(doc(db, "users", cloudUid), writePayload, { merge: true });
+    });
+
     try {
-      await setDoc(doc(db, "users", cloudUid), payload, { merge: true });
+      await pendingCloudWrite;
     } catch (e) {
+      pendingCloudData = Object.assign({}, writePayload, pendingCloudData);
       console.error("雲端儲存失敗", e);
     }
   };
