@@ -35,9 +35,19 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
 .home-wrapper{padding:10px 12px 24px;max-width:600px;margin:0 auto}
 .add-schedule-bar{display:flex;justify-content:flex-end;margin-bottom:8px}
 .add-schedule-bar{display:flex;justify-content:flex-end;margin-bottom:6px}
-.exam-countdown-line{font-size:12px;color:#1b4332;line-height:1.4;margin-bottom:8px;padding:0 2px;cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-.exam-countdown-line .exam-days-num{font-weight:700;color:#c62828}
-.exam-countdown-line .exam-scope-txt{color:#555}
+.exam-countdown-line{font-size:12px;color:#1b4332;line-height:1.5;margin-bottom:8px;padding:0 2px;cursor:pointer}
+.exam-days-num{font-weight:700;color:#c62828}
+.exam-items-wrap{display:flex;align-items:flex-start;gap:4px;margin-top:2px;color:#444}
+.exam-items-label{white-space:nowrap;color:#1b4332;font-weight:700}
+.exam-items-list{display:flex;flex-direction:column}
+.exam-date-trigger{display:inline-block;padding:4px 10px;border:1.5px solid #2e7d32;border-radius:6px;background:#f4f9f6;color:#1b4332;font-weight:700;font-size:13px;cursor:pointer}
+.mini-exam-cal{display:none;margin-top:8px;padding:10px;border:1px solid #d5e2da;border-radius:10px;background:#fafdfb}
+.mini-exam-cal.active{display:block}
+.cal-day-cell.in-range{background:#c8e6c9;color:#1b4332;font-weight:700}
+.cal-day-cell.range-edge{background:#2e7d32;color:#fff;font-weight:700}
+.exam-edit-row{display:flex;align-items:center;gap:4px;margin-bottom:8px;font-size:13px}
+.exam-edit-num{font-weight:700;color:#1b4332;min-width:18px}
+.exam-ch-input{width:32px;text-align:center;border:none;border-bottom:1.5px solid #999;padding:4px 2px;font-size:13px;outline:none;background:transparent}
 .schedule-board{display:flex;flex-direction:column;gap:12px}
 .schedule-board.no-scroll{height:calc(100vh - 130px);overflow:hidden}
 .schedule-board.can-scroll{height:auto;overflow-y:visible}
@@ -144,8 +154,7 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
     '<div class="modal-overlay" id="moveDateModal"><div class="modal-white-box" style="max-width:360px"><button class="modal-close-x" id="closeMoveModalBtn">✕</button><div class="modal-top-datetime" style="border-bottom:none;margin-bottom:6px"><div style="font-size:14px;font-weight:bold;color:#1b4332">調整日期與時間</div><div class="datetime-inputs" style="margin-top:6px"><input type="date" id="moveDateInput"><input type="text" id="moveTimeInput" placeholder="幾點幾分 / 上午 / 下午" style="width:185px"></div></div><div class="modal-footer-right"><button type="button" class="btn-save-task" id="confirmMoveBtn" disabled>確認</button></div></div></div>',
     '<div class="modal-overlay" id="searchModal"><div class="modal-white-box"><button class="modal-close-x" id="closeSearchModalBtn">✕</button><h3 style="color:#1b4332;font-size:16px">搜尋</h3><input type="text" class="search-input-bar" id="searchKeywordInput" placeholder="輸入關鍵字..."><div id="searchResultsList" style="max-height:260px;overflow-y:auto"></div></div></div>',
     '<div class="modal-overlay" id="newNbModal"><div class="modal-white-box" style="max-width:360px"><button class="modal-close-x" id="closeNewNbModalBtn">×</button><div style="text-align:center;font-size:16px;font-weight:700;color:#1b4332;margin-bottom:16px">新增筆記本</div><div style="text-align:left"><div style="display:flex;align-items:center;gap:8px"><span style="font-size:14px;font-weight:700;color:#222;white-space:nowrap">筆記本名稱</span><input type="text" id="newNbNameInput" class="underline-input" placeholder="點擊輸入名稱..."></div><button type="button" class="share-toggle-btn" id="toggleCloudShareBtn">⤒分享筆記：關閉</button></div><div class="modal-footer-right" style="margin-top:20px"><button type="button" class="btn-save-task" id="confirmAddNbBtn" disabled>新增</button></div></div></div>',
-    '<div class="modal-overlay" id="examModal"><div class="modal-white-box" style="max-width:360px"><button class="modal-close-x" id="closeExamModalBtn">×</button><div style="text-align:center;font-size:15px;font-weight:700;color:#1b4332;margin-bottom:14px">設定考試倒數與範圍</div><div style="display:flex;flex-direction:column;gap:12px"><div><span style="font-size:13px;color:#555">考試日期：</span><input type="date" id="examDateInput" style="padding:5px 8px;border:1px solid #ccc;border-radius:6px;font-size:13px"></div><input type="text" id="examScopeInput" class="underline-input" placeholder="輸入考試名稱或範圍（例：段考｜國L1~L4、數1-1~1-3）"></div><div class="modal-footer-right" style="margin-top:18px;gap:8px"><button type="button" id="clearExamBtn" style="padding:8px 12px;border:none;border-radius:8px;background:#eee;color:#555;font-size:13px;cursor:pointer">清除</button><button type="button" class="btn-save-task ready" id="saveExamBtn">儲存</button></div></div></div>',
-    '<div class="save-toast" id="saveToast">儲存成功！</div>'
+        '<div class="modal-overlay" id="examModal"><div class="modal-white-box" style="max-width:410px"><button class="modal-close-x" id="closeExamModalBtn">×</button><div style="text-align:center;font-size:15px;font-weight:700;color:#1b4332;margin-bottom:14px">編輯考試日期與範圍</div><div style="margin-bottom:12px"><div style="display:flex;align-items:center;gap:8px"><span style="font-size:13px;font-weight:700;color:#222">考試日期</span><button type="button" class="exam-date-trigger" id="examDateTriggerBtn">選擇日期</button></div><div class="mini-exam-cal" id="miniExamCal"><div class="cal-header"><select class="cal-select" id="exCalYear"></select><select class="cal-select" id="exCalMonth"></select><span style="font-size:11px;color:#666">可點1或2個日期</span></div><div class="cal-weekdays"><div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div></div><div class="cal-days-grid" id="exCalGrid"></div></div></div><div style="font-size:13px;font-weight:700;color:#222;margin-bottom:6px">考試內容</div><div id="examItemsEditor"></div><div class="modal-footer-right" style="margin-top:16px;gap:8px"><button type="button" id="clearExamBtn" style="padding:8px 12px;border:none;border-radius:8px;background:#eee;color:#555;font-size:13px;cursor:pointer">清除</button><button type="button" class="btn-save-task ready" id="saveExamBtn">儲存</button></div></div></div>','<div class="save-toast" id="saveToast">儲存成功！</div>'
   ].join("");
   document.body.appendChild(shell);
   var currentAcc = localStorage.getItem("currentUser");
@@ -680,45 +689,195 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
     this.textContent = nbDeleteMode ? "✓ 完成刪除" : "⚙ 設定";
     renderBookshelf();
   };
-  var EXAM_STORAGE_KEY = "studyExam_" + currentAcc;
+    var EXAM_STORAGE_KEY = "studyExam_" + currentAcc;
   var examData = JSON.parse(localStorage.getItem(EXAM_STORAGE_KEY) || "null");
+  var tempExStart = "", tempExEnd = "", tempExItems = new Array();
+
+  function fmtMD(ymd) {
+    if (!ymd) return "";
+    var p = ymd.split("-");
+    return parseInt(p[1], 10) + " / " + parseInt(p[2], 10);
+  }
 
   function renderExamCountdown() {
     var el = document.getElementById("examCountdownLine");
-    if (!examData || !examData.date) {
-      el.innerHTML = '<span style="color:#777">＋ 點擊設定考試日期與範圍</span>';
+    if (!examData || !examData.startDate) {
+      el.innerHTML = '<span style="color:#777">＋ 點此設定考試日期與範圍</span>';
       return;
     }
     var now = getTaipeiNow();
     var todayMid = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    var parts = examData.date.split("-");
-    var targetMid = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
-    var diffDays = Math.round((targetMid - todayMid) / 86400000);
+    var p = examData.startDate.split("-");
+    var firstDayMid = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+    var diffDays = Math.round((firstDayMid - todayMid) / 86400000);
 
-    var dayStr = "";
-    if (diffDays > 0) dayStr = '距離考試還有 <span class="exam-days-num">' + diffDays + '</span> 天';
-    else if (diffDays === 0) dayStr = '<span class="exam-days-num">考試加油！</span>';
-    else dayStr = '考試已結束（' + examData.date.replace(/-/g, ".") + '）';
+    var dateTitle = fmtMD(examData.startDate);
+    if (examData.endDate && examData.endDate !== examData.startDate) {
+      dateTitle += " ~ " + fmtMD(examData.endDate);
+    }
 
-    var scopeStr = examData.scope ? '<span class="exam-scope-txt">｜範圍：' + examData.scope + '</span>' : "";
-    el.innerHTML = '<span>⏳ ' + dayStr + '</span>' + scopeStr;
+    var remainStr = "";
+    if (diffDays > 0) remainStr = '剩下 <span class="exam-days-num">' + diffDays + '</span> 天';
+    else if (diffDays === 0) remainStr = '<span class="exam-days-num">就是今天！</span>';
+    else remainStr = '已結束';
+
+    var html = '<div>考試日期：' + dateTitle + '，' + remainStr + '</div>';
+    var items = examData.items || new Array();
+    if (items.length > 0) {
+      html += '<div class="exam-items-wrap"><span class="exam-items-label">考試項目：</span><div class="exam-items-list">';
+      items.forEach(function(it, idx) {
+        var chPart = it.chapters ? ' 共' + it.chapters + '個章節' : '';
+        var scopePart = it.scope ? ' | ' + it.scope : '';
+        html += '<div>' + (idx + 1) + '.' + it.name + scopePart + chPart + '</div>';
+      });
+      html += '</div></div>';
+    }
+    el.innerHTML = html;
+  }
+
+  function updateExamTriggerText() {
+    var btn = document.getElementById("examDateTriggerBtn");
+    if (!tempExStart) { btn.textContent = "點擊選擇日期"; return; }
+    btn.textContent = (tempExEnd && tempExEnd !== tempExStart)
+      ? (fmtMD(tempExStart) + " ~ " + fmtMD(tempExEnd))
+      : fmtMD(tempExStart);
+  }
+
+  function renderMiniExamCal() {
+    var ySel = document.getElementById("exCalYear");
+    var mSel = document.getElementById("exCalMonth");
+    var grid = document.getElementById("exCalGrid");
+    var year = parseInt(ySel.value, 10), month = parseInt(mSel.value, 10);
+    var firstDay = new Date(year, month - 1, 1).getDay();
+    var totalDays = new Date(year, month, 0).getDate();
+    grid.innerHTML = "";
+    for (var i = 0; i < firstDay; i++) {
+      var emp = document.createElement("div"); emp.className = "cal-day-cell empty"; grid.appendChild(emp);
+    }
+    for (var d = 1; d <= totalDays; d++) {
+      (function(dayNum) {
+        var dKey = year + "-" + String(month).padStart(2, "0") + "-" + String(dayNum).padStart(2, "0");
+        var cell = document.createElement("div");
+        cell.className = "cal-day-cell has-task";
+        cell.textContent = dayNum;
+        if (tempExStart && dKey === tempExStart) cell.classList.add("range-edge");
+        else if (tempExEnd && dKey === tempExEnd) cell.classList.add("range-edge");
+        else if (tempExStart && tempExEnd && dKey > tempExStart && dKey < tempExEnd) cell.classList.add("in-range");
+
+        cell.onclick = function() {
+          if (!tempExStart || (tempExStart && tempExEnd)) {
+            tempExStart = dKey; tempExEnd = "";
+          } else if (dKey === tempExStart) {
+            tempExEnd = "";
+          } else if (dKey < tempExStart) {
+            tempExEnd = tempExStart; tempExStart = dKey;
+          } else {
+            tempExEnd = dKey;
+          }
+          updateExamTriggerText();
+          renderMiniExamCal();
+        };
+        grid.appendChild(cell);
+      })(d);
+    }
+  }
+
+  function renderExamItemsEditor(focusIdx) {
+    var box = document.getElementById("examItemsEditor");
+    box.innerHTML = "";
+    if (tempExItems.length === 0) tempExItems.push({ name: "", scope: "", chapters: "" });
+
+    tempExItems.forEach(function(it, idx) {
+      var row = document.createElement("div");
+      row.className = "exam-edit-row";
+
+      var hasAny = (it.name + it.scope + it.chapters).trim().length > 0;
+      var numSpan = document.createElement("span");
+      numSpan.className = "exam-edit-num";
+      numSpan.textContent = hasAny ? (idx + 1) + "." : "";
+
+      var nameIn = document.createElement("input");
+      nameIn.type = "text"; nameIn.className = "underline-input";
+      nameIn.style.width = "72px"; nameIn.placeholder = "名稱"; nameIn.value = it.name;
+
+      var sep = document.createElement("span"); sep.textContent = "|";
+
+      var scopeIn = document.createElement("input");
+      scopeIn.type = "text"; scopeIn.className = "underline-input";
+      scopeIn.style.width = "88px"; scopeIn.placeholder = "範圍"; scopeIn.value = it.scope;
+
+      var preCh = document.createElement("span"); preCh.textContent = "共";
+      var chIn = document.createElement("input");
+      chIn.type = "text"; chIn.className = "exam-ch-input";
+      chIn.placeholder = "n"; chIn.value = it.chapters;
+      var sufCh = document.createElement("span"); sufCh.textContent = "章節";
+
+      function handleRowInput() {
+        it.name = nameIn.value;
+        it.scope = scopeIn.value;
+        it.chapters = chIn.value;
+        var filled = (it.name + it.scope + it.chapters).trim().length > 0;
+        numSpan.textContent = filled ? (idx + 1) + "." : "";
+        if (filled && idx === tempExItems.length - 1) {
+          tempExItems.push({ name: "", scope: "", chapters: "" });
+          renderExamItemsEditor();
+        }
+      }
+      nameIn.oninput = handleRowInput;
+      scopeIn.oninput = handleRowInput;
+      chIn.oninput = handleRowInput;
+
+      row.appendChild(numSpan); row.appendChild(nameIn); row.appendChild(sep);
+      row.appendChild(scopeIn); row.appendChild(preCh); row.appendChild(chIn); row.appendChild(sufCh);
+      box.appendChild(row);
+      if (focusIdx === idx) setTimeout(function() { nameIn.focus(); }, 30);
+    });
   }
 
   var examModal = document.getElementById("examModal");
-  var examDateInput = document.getElementById("examDateInput");
-  var examScopeInput = document.getElementById("examScopeInput");
+  var miniExamCal = document.getElementById("miniExamCal");
+
+  document.getElementById("examDateTriggerBtn").onclick = function() {
+    miniExamCal.classList.toggle("active");
+    if (miniExamCal.classList.contains("active")) renderMiniExamCal();
+  };
 
   document.getElementById("examCountdownLine").onclick = function() {
-    examDateInput.value = (examData && examData.date) ? examData.date : formatDateKey(getTaipeiNow());
-    examScopeInput.value = (examData && examData.scope) ? examData.scope : "";
+    var now = getTaipeiNow();
+    var ySel = document.getElementById("exCalYear"), mSel = document.getElementById("exCalMonth");
+    if (ySel.options.length === 0) {
+      for (var y = now.getFullYear() - 1; y <= now.getFullYear() + 3; y++) {
+        var o = document.createElement("option"); o.value = y; o.textContent = y + "年";
+        if (y === now.getFullYear()) o.selected = true; ySel.appendChild(o);
+      }
+      for (var m = 1; m <= 12; m++) {
+        var om = document.createElement("option"); om.value = m; om.textContent = m + "月";
+        if (m === now.getMonth() + 1) om.selected = true; mSel.appendChild(om);
+      }
+      ySel.onchange = renderMiniExamCal; mSel.onchange = renderMiniExamCal;
+    }
+    tempExStart = (examData && examData.startDate) ? examData.startDate : formatDateKey(now);
+    tempExEnd = (examData && examData.endDate) ? examData.endDate : "";
+    tempExItems = (examData && examData.items) ? JSON.parse(JSON.stringify(examData.items)) : new Array();
+    tempExItems.push({ name: "", scope: "", chapters: "" });
+
+    miniExamCal.classList.remove("active");
+    updateExamTriggerText();
+    renderExamItemsEditor();
     examModal.classList.add("active");
   };
+
   document.getElementById("closeExamModalBtn").onclick = function() { examModal.classList.remove("active"); };
   examModal.onclick = function(e) { if (e.target === examModal) examModal.classList.remove("active"); };
 
   document.getElementById("saveExamBtn").onclick = function() {
-    if (!examDateInput.value) return;
-    examData = { date: examDateInput.value, scope: examScopeInput.value.trim() };
+    if (!tempExStart) return;
+    var validItems = tempExItems.filter(function(it) {
+      return (it.name + it.scope + it.chapters).trim().length > 0;
+    }).map(function(it) {
+      return { name: it.name.trim(), scope: it.scope.trim(), chapters: it.chapters.trim() };
+    });
+    examData = { startDate: tempExStart, endDate: tempExEnd, items: validItems };
     localStorage.setItem(EXAM_STORAGE_KEY, JSON.stringify(examData));
     examModal.classList.remove("active");
     renderExamCountdown();
