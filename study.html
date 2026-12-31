@@ -945,11 +945,20 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
 </script>
 <script type="module">
 const host = ["www", "gstatic", "com"].join(".");
-const sdk = "https://" + host + "/firebasejs/10.8.0/firebase-app.js";
+const sdk = "https://" + host + "/firebasejs/10.8.0/";
 const { initializeApp } = await import(sdk + "firebase-app.js");
 const { getAuth, onAuthStateChanged } = await import(sdk + "firebase-auth.js");
 const { getFirestore, doc, setDoc, onSnapshot } = await import(sdk + "firebase-firestore.js");
-// 請保留你原本的 firebaseConfig 設定物件並傳入 initializeApp
+const firebaseConfig = {
+  apiKey: "AIzaSyA9tm3LQ5gCUObCuTOo7aIFViAL_bDdSWc",
+  authDomain: ["study-plan-40fe4", "firebaseapp", "com"].join("."),
+  projectId: "study-plan-40fe4",
+  storageBucket: ["study-plan-40fe4", "firebasestorage", "app"].join("."),
+  messagingSenderId: "987342681729",
+  appId: "1:987342681729:web:8990bf923c3f4d92b7bf80",
+  measurementId: "G-MGLJ2790YC"
+};
+const app = initializeApp(firebaseConfig);
 const auth = getAuth(app), db = getFirestore(app, "study");
 let uid = null, queue = {}, chain = null, unsub = null;
 onAuthStateChanged(auth, async (u) => {
