@@ -943,15 +943,32 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
   renderScheduleBoard();
 })();
 </script>
-// 1. 引入 onSnapshot 取代原本的 getDoc
-const { getFirestore, doc, setDoc, onSnapshot } = await import(sdkUrl);
-
-// 2. 在登入驗證後建立即時監聽
-onSnapshot(doc(db, "users", user.uid), (snap) => {
-  if (snap.exists() && !snap.metadata.hasPendingWrites) {
-    window.applyCloudStudyData(snap.data());
-  }
+<script type="module">
+import { initializeApp } from "https://gstatic.com";
+import { getAuth, onAuthStateChanged } from "https://gstatic.com";
+import { getFirestore, doc, setDoc, onSnapshot } from "https://gstatic.com";
+const app = initializeApp(你的設定物件);
+const auth = getAuth(app), db = getFirestore(app, "study");
+let uid = null, queue = {}, writing = null, stopWatch = null;
+onAuthStateChanged(auth, async (u) => {
+  if (stopWatch) stopWatch();
+  if (!u) { uid = null; return; }
+  uid = u.uid;
+  stopWatch = onSnapshot(doc(db, "users", uid), (s) => {
+    if (s.exists() && !s.metadata.hasPendingWrites && window.applyCloudStudyData) window.applyCloudStudyData(s.data());
+  });
+  if (Object.keys(queue).length) await window.syncStudyToCloud(queue);
 });
+window.syncStudyToCloud = async (data) => {
+  Object.assign(queue, data);
+  if (!uid) return;
+  const payload = { ...queue }; queue = {};
+  writing = (writing || Promise.resolve()).catch(() => {}).then(() => setDoc(doc(db, "users", uid), payload, { merge: true }));
+  await writing;
+};
+</script>
+</body>
+</html>
 
 </script>
 </body>
