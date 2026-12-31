@@ -943,68 +943,16 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
   renderScheduleBoard();
 })();
 </script>
-  <script type="module">
-  const fbHost = ["www", "gstatic", "com"].join(".");
-  const fbPath = "/firebasejs/10.8.0/";
-  const { initializeApp } = await import("https://" + fbHost + fbPath + "firebase-app.js");
-  const { getAuth, onAuthStateChanged } = await import("https://" + fbHost + fbPath + "firebase-auth.js");
-  const { getFirestore, doc, getDoc, setDoc } = await import("https://" + fbHost + fbPath + "firebase-firestore.js");
+// 1. 引入 onSnapshot 取代原本的 getDoc
+const { getFirestore, doc, setDoc, onSnapshot } = await import(sdkUrl);
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyA9tm3LQ5gCUObCuTOo7aIFViAL_bDdSWc",
-    authDomain: ["study-plan-40fe4", "firebaseapp", "com"].join("."),
-    projectId: "study-plan-40fe4",
-    storageBucket: ["study-plan-40fe4", "firebasestorage", "app"].join("."),
-    messagingSenderId: "987342681729",
-    appId: "1:987342681729:web:8990bf923c3f4d92b7bf80",
-    measurementId: "G-MGLJ2790YC"
-  };
+// 2. 在登入驗證後建立即時監聽
+onSnapshot(doc(db, "users", user.uid), (snap) => {
+  if (snap.exists() && !snap.metadata.hasPendingWrites) {
+    window.applyCloudStudyData(snap.data());
+  }
+});
 
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const db = getFirestore(app, "study");
-  let cloudUid = null;
-  let pendingCloudData = {};
-  let pendingCloudWrite = null;
-
-  onAuthStateChanged(auth, async (user) => {
-    if (!user) {
-      cloudUid = null;
-      return;
-    }
-    cloudUid = user.uid;
-    try {
-      const snap = await getDoc(doc(db, "users", cloudUid));
-      if (snap.exists() && window.applyCloudStudyData) {
-        window.applyCloudStudyData(snap.data());
-      }
-    } catch (e) {
-      console.error("雲端讀取失敗", e);
-    }
-
-    if (Object.keys(pendingCloudData).length > 0) {
-      await window.syncStudyToCloud(pendingCloudData);
-    }
-  });
-
-  window.syncStudyToCloud = async function(payload) {
-    Object.assign(pendingCloudData, payload);
-    if (!cloudUid) return;
-
-    var writePayload = { ...pendingCloudData };
-    pendingCloudData = {};
-    var previousWrite = pendingCloudWrite ? pendingCloudWrite.catch(function() {}) : Promise.resolve();
-    pendingCloudWrite = previousWrite.then(function() {
-      return setDoc(doc(db, "users", cloudUid), writePayload, { merge: true });
-    });
-
-    try {
-      await pendingCloudWrite;
-    } catch (e) {
-      pendingCloudData = Object.assign({}, writePayload, pendingCloudData);
-      console.error("雲端儲存失敗", e);
-    }
-  };
 </script>
 </body>
 </html>
