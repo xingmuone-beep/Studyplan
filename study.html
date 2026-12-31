@@ -944,37 +944,29 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
 })();
 </script>
 <script type="module">
-const cdn = "https://gstatic.com";
-const { initializeApp } = await import(cdn + "firebase-app.js");
-const { getAuth, onAuthStateChanged } = await import(cdn + "firebase-auth.js");
-const { getFirestore, doc, setDoc, onSnapshot } = await import(cdn + "firebase-firestore.js");
-const cfg = {
-  apiKey: "AIzaSyA9tm3LQ5gCUObCuTOo7aIFViAL_bDdSWc",
-  authDomain: "https://firebaseapp.com",
-  projectId: "study-plan-40fe4",
-  storageBucket: "study-plan-40fe4.firebasestorage.app",
-  messagingSenderId: "987342681729",
-  appId: "1:987342681729:web:8990bf923c3f4d92b7bf80",
-  measurementId: "G-MGLJ2790YC"
-};
-const app = initializeApp(cfg);
+const host = ["www", "gstatic", "com"].join(".");
+const sdk = "https://" + host + "/firebasejs/10.8.0/firebase-app.js";
+const { initializeApp } = await import(sdk + "firebase-app.js");
+const { getAuth, onAuthStateChanged } = await import(sdk + "firebase-auth.js");
+const { getFirestore, doc, setDoc, onSnapshot } = await import(sdk + "firebase-firestore.js");
+// 請保留你原本的 firebaseConfig 設定物件並傳入 initializeApp
 const auth = getAuth(app), db = getFirestore(app, "study");
-let activeUid = null, buffer = {}, taskChain = null, detach = null;
+let uid = null, queue = {}, chain = null, unsub = null;
 onAuthStateChanged(auth, async (u) => {
-  if (detach) detach();
-  if (!u) { activeUid = null; return; }
-  activeUid = u.uid;
-  detach = onSnapshot(doc(db, "users", activeUid), (snap) => {
-    if (snap.exists() && !snap.metadata.hasPendingWrites && window.applyCloudStudyData) window.applyCloudStudyData(snap.data());
+  if (unsub) { unsub(); unsub = null; }
+  if (!u) { uid = null; return; }
+  uid = u.uid;
+  unsub = onSnapshot(doc(db, "users", uid), (s) => {
+    if (s.exists() && !s.metadata.hasPendingWrites && window.applyCloudStudyData) window.applyCloudStudyData(s.data());
   });
-  if (Object.keys(buffer).length) await window.syncStudyToCloud(buffer);
+  if (Object.keys(queue).length) await window.syncStudyToCloud(queue);
 });
-window.syncStudyToCloud = async (patch) => {
-  Object.assign(buffer, patch);
-  if (!activeUid) return;
-  const data = { ...buffer }; buffer = {};
-  taskChain = (taskChain || Promise.resolve()).catch(() => {}).then(() => setDoc(doc(db, "users", activeUid), data, { merge: true }));
-  await taskChain;
+window.syncStudyToCloud = async (p) => {
+  Object.assign(queue, p);
+  if (!uid) return;
+  const data = { ...queue }; queue = {};
+  chain = (chain || Promise.resolve()).catch(() => {}).then(() => setDoc(doc(db, "users", uid), data, { merge: true }));
+  await chain;
 };
 </script>
 </body>
