@@ -2111,8 +2111,8 @@ window.NoteModsEngine = (function() {
       var wx = Math.max(20, Math.round((40 - st.offsetX) / st.scale));
       var wy = Math.max(20, Math.round((40 - st.offsetY) / st.scale));
       var obj = { id: "mod_" + Date.now(), type: "module", kind: kind, x: wx, y: wy, w: 320, h: 180, color: "#2e7d32", textColor: "#1b4332", partColors: {} };
-      if (kind === "table") {
-        obj.rows = 2; obj.cols = 2; obj.cells = [["", ""], ["", ""]]; obj.colW =; obj.rowH =;
+            if (kind === "table") {
+        obj.rows = 2; obj.cols = 2; obj.cells = [["", ""], ["", ""]];
       } else if (kind === "timeline") {
         obj.w = 340; obj.h = 260; obj.x2 = 0; obj.y2 = 240;
         obj.nodes = [{ id: "tn_1", t: 0.25, left: "事件一", right: "說明內容" }];
@@ -2302,6 +2302,10 @@ window.NoteModsEngine = (function() {
   };
 
   return { renderMods: renderMods, getSelSubKey: function(){return selSubKey;}, setSelSubKey: function(k){selSubKey=k;} };
+  document.addEventListener("click", function(e) {
+    if (e.target.closest(".nb-note-card")) setTimeout(renderMods, 120);
+  });
+
 })();
 </script>
 
