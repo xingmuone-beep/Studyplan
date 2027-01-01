@@ -1873,7 +1873,32 @@ window.NoteCanvasPart2 = (function() {
         box.style.left = item.x + "px"; box.style.top = item.y + "px"; box.style.width = item.w + "px"; box.style.minHeight = item.h + "px";
       }
     });
-    box.addEventListener("pointerup", function() { clearTimeout(longPressTimer); if (mode) window.NoteCanvasEngine.save(); mode = null; });
+        box.addEventListener("pointerup", function() {
+      clearTimeout(longPressTimer);
+      if (mode === "move") {
+        var st = window.NoteCanvasEngine.getState();
+        if (st.guides && st.guides.length) {
+          var prevLen = st.guides.length;
+          st.guides = st.guides.filter(function(g) {
+            if (g.axis === "x") {
+              return g.pos !== item.x && g.pos !== (item.x + item.w);
+            } else {
+              return g.pos !== item.y && g.pos !== (item.y + item.h);
+            }
+          });
+          if (st.guides.length !== prevLen) {
+            document.querySelectorAll(".nc-guide-line").forEach(function(el) {
+              var lp = parseFloat(g.axis === "x" ? el.style.left : el.style.top);
+              var targetPx = (g.axis === "x" ? 16 : 16) + g.pos * st.scale + (g.axis === "x" ? st.offsetX : st.offsetY);
+              if (Math.floor(Math.abs(lp - targetPx) / 2) === 0) el.remove();
+            });
+          }
+        }
+      }
+      if (mode) window.NoteCanvasEngine.save();
+      mode = null;
+    });
+
     box.addEventListener("dblclick", function(e) {
       e.stopPropagation(); body.setAttribute("contenteditable", "true"); ph.style.display = "none"; body.focus();
     });
