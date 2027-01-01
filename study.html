@@ -112,9 +112,9 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
 .book-spine-label{position:absolute;writing-mode:vertical-rl;text-orientation:upright;display:flex;align-items:center;justify-content:center;text-align:center;color:#111;font-weight:700;line-height:1.05;overflow:hidden;cursor:pointer;z-index:5;padding:2px 0;user-select:none}
 /* === 筆記本內頁與模式切換樣式 === */
 #notebookDetailSection{padding-top:56px;min-height:100vh;background:#f8faf8}
-.nb-mode-tabs{display:flex;justify-content:center;align-items:baseline;gap:28px;padding:12px 0 8px;background:#fff;border-bottom:1px solid #e0e6e1;position:sticky;top:52px;z-index:20}
-.nb-mode-tab{background:none;border:none;font-size:13px;font-weight:500;color:#9e9e9e;cursor:pointer;transition:all .2s ease;padding:4px 8px}
-.nb-mode-tab.active{font-size:17px;font-weight:700;color:#2e7d32;border-bottom:2px solid #2e7d32}
+.nb-mode-tabs{display:flex;justify-content:center;align-items:baseline;gap:24px;padding:10px 0 4px;background:transparent;border:none;position:sticky;top:52px;z-index:20}
+.nb-mode-tab{background:none;border:none;font-size:11px;font-weight:500;color:#9e9e9e;cursor:pointer;transition:all .2s ease;padding:2px 4px}
+.nb-mode-tab.active{font-size:14px;font-weight:700;color:#2e7d32}
 .nb-swipe-viewport{overflow:hidden;width:100%;touch-action:pan-y}
 .nb-swipe-track{display:flex;width:200%;transition:transform .28s cubic-bezier(.25,.8,.25,1)}
 .nb-pane{width:50%;padding:14px 16px 80px;box-sizing:border-box}
@@ -1026,16 +1026,27 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
 
   // 點擊頂部「✏️考試」開啟原本的考試彈窗
   var calBtnEl = document.getElementById("calendarBtn");
+  // 點擊頂部「✏️考試」開啟考試彈窗，並隱藏選擇日期區塊
+  var calBtnEl = document.getElementById("calendarBtn");
   if (calBtnEl) {
     calBtnEl.addEventListener("click", function(e) {
       var detailSec = document.getElementById("page-nb-detail");
       if (detailSec && detailSec.classList.contains("active")) {
         e.stopImmediatePropagation();
         var examModal = document.getElementById("examModal");
-        if (examModal) examModal.classList.add("active");
+        if (examModal) {
+          examModal.querySelectorAll("input[type='date'], .exam-date-row, [id*='Date'], [id*='date']").forEach(function(el) {
+            var row = el.closest(".form-group, .modal-row, div") || el;
+            if (row !== examModal && !row.querySelector("#examSubjectList, input[type='text']")) {
+              row.style.display = "none";
+            }
+          });
+          examModal.classList.add("active");
+        }
       }
     }, true);
   }
+
 
   // 2. 筆記區 / 錯題區 點擊與左右滑動切換
   function switchNbMode(modeIdx) {
