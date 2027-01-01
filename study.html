@@ -182,8 +182,8 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
 .nc-font-popover.active{display:flex}
 .nc-font-opt{background:none;border:none;padding:8px 16px;text-align:left;font-size:14px;font-weight:700;color:#1b4332;border-radius:8px;cursor:pointer}
 .nc-font-opt:active{background:#e8f3ec}
-.nc-ruler-top{width:calc(100% - 24px);height:24px;display:block}
-.nc-ruler-left{width:24px;height:calc(100% - 24px);display:block}
+.nc-ruler-top{width:calc(100% - 16px);height:16px;display:block}
+.nc-ruler-left{width:16px;height:calc(100% - 16px);display:block}
 /* === 通用文字框與 8 圓點控制項 (Part 2) === */
 .nc-el-box{position:absolute;box-sizing:border-box;border:1.5px solid transparent;cursor:move;touch-action:none}
 .nc-el-box.selected{border-color:#2e7d32}
@@ -199,7 +199,30 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
 .nc-handle.s{bottom:-6px;left:calc(50% - 6px);cursor:ns-resize}
 .nc-handle.sw{bottom:-6px;left:-6px;cursor:nesw-resize}
 .nc-handle.w{top:calc(50% - 6px);left:-6px;cursor:ew-resize}
-
+/* === 統一標尺粗細與左上角填色修正 === */
+.nc-ruler-corner {
+  width: 16px !important;
+  height: 16px !important;
+  background: #f4f7f5 !important;
+  border-right: 1px solid #d5dfd8 !important;
+  border-bottom: 1px solid #d5dfd8 !important;
+}
+.nc-ruler-top {
+  left: 16px !important;
+  width: calc(100% - 16px) !important;
+  height: 16px !important;
+  border-bottom: 1px solid #d5dfd8 !important;
+}
+.nc-ruler-left {
+  top: 16px !important;
+  width: 16px !important;
+  height: calc(100% - 16px) !important;
+  border-right: 1px solid #d5dfd8 !important;
+}
+.nc-stage-container {
+  top: 16px !important;
+  left: 16px !important;
+}
 /* === 編輯排版與性質面板 === */
 #ncPropPanel{display:none;position:fixed;left:10px;right:10px;bottom:76px;max-height:56vh;overflow-y:auto;background:#fff;border:1px solid #c5d4c9;border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.22);padding:14px;z-index:60;flex-direction:column;gap:12px;font-size:13px;color:#1b4332}
 #ncPropPanel.active{display:flex}
