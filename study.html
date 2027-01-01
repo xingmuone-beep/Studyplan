@@ -267,6 +267,61 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
       <span class="nc-tool-label">配件</span>
     </button>
   </div>
+
+  <div id="ncPropPanel">
+    <div class="nc-prop-head">
+      <span>文字格式</span>
+      <button type="button" class="nc-mini-btn" id="ncClosePropBtn">完成</button>
+    </div>
+    <div class="nc-prop-row">
+      <span>顏色 <input type="color" id="ncPropColor" value="#1b4332"></span>
+      <span class="nc-step-group">
+        <button type="button" class="nc-mini-btn" id="ncSizeMinus">−</button>
+        <input type="number" min="1" max="100" step="0.2" class="nc-blank-input" id="ncPropSize" value="18">
+        <span>pt</span>
+        <button type="button" class="nc-mini-btn" id="ncSizePlus">＋</button>
+      </span>
+    </div>
+    <div class="nc-prop-row">
+      <label>字體
+        <select class="nc-mini-btn" id="ncPropFont">
+          <option value="sans-serif">無襯線</option>
+          <option value="serif">襯線</option>
+          <option value="Microsoft JhengHei">微軟正黑體</option>
+        </select>
+      </label>
+    </div>
+    <div class="nc-prop-row">
+      <span>向右縮排 <input type="number" step="0.1" class="nc-blank-input" id="ncIndentRight" value="0"></span>
+      <span>向下縮排 <input type="number" step="0.1" class="nc-blank-input" id="ncIndentDown" value="0"></span>
+    </div>
+    <div class="nc-prop-row">
+      <span>字距 <input type="number" step="0.5" class="nc-blank-input" id="ncLetterSpace" value="0"></span>
+      <span>行高 <input type="number" step="0.1" class="nc-blank-input" id="ncLineHeight" value="1.4"></span>
+    </div>
+    <div class="nc-prop-row" id="ncSymBox"></div>
+    <div class="nc-prop-row" id="ncListCol">
+      <button type="button" class="nc-mini-btn nc-list-btn" data-list="">無</button>
+      <button type="button" class="nc-mini-btn nc-list-btn" data-list="num_dot">1.</button>
+      <button type="button" class="nc-mini-btn nc-list-btn" data-list="num_paren">(1)</button>
+      <button type="button" class="nc-mini-btn nc-list-btn" data-list="num_under">1_</button>
+      <button type="button" class="nc-mini-btn nc-list-btn" data-list="bullet_dot">•</button>
+      <button type="button" class="nc-mini-btn nc-list-btn" data-list="bullet_tri">∆</button>
+    </div>
+    <div class="nc-prop-row">
+      <span>
+        <button type="button" class="nc-mini-btn" data-align-h="left">左</button>
+        <button type="button" class="nc-mini-btn" data-align-h="center">中</button>
+        <button type="button" class="nc-mini-btn" data-align-h="right">右</button>
+      </span>
+      <span>
+        <button type="button" class="nc-mini-btn" data-align-v="flex-start">上</button>
+        <button type="button" class="nc-mini-btn" data-align-v="center">中</button>
+        <button type="button" class="nc-mini-btn" data-align-v="flex-end">下</button>
+      </span>
+    </div>
+    <button type="button" class="nc-mini-btn" id="ncDeleteTextElBtn" style="background:#ffebee;border-color:#ef9a9a;color:#c62828;width:100%;padding:8px;">刪除此文字框</button>
+  </div>
 </div>
 
 <script>
@@ -1381,7 +1436,7 @@ window.NoteCanvasEngine = (function() {
 
     var startX = Math.floor(-state.offsetX / state.scale / majorStep) * majorStep;
     var endX = Math.ceil((w - state.offsetX) / state.scale / majorStep) * majorStep;
-        for (var x = startX; Math.floor(endX - x) !== -1 && (endX - x) + 0.001 >= 0; x += minorStep) {
+    for (var x = startX; x <= endX; x += minorStep) {
       var rx = Math.round(x);
       var sx = rx * state.scale + state.offsetX;
       var isMajor = (Math.abs(rx % majorStep) < 0.1);
@@ -1916,7 +1971,7 @@ window.NoteCanvasPart2 = (function() {
   };
   return { renderAll: renderAll };
 })();
-  <div>
-  </body>
+</script>
+</body>
 </html>
   
