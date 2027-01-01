@@ -148,6 +148,41 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
 .nb-del-mode-btn{background:none;border:1px solid #ccc;border-radius:6px;padding:3px 8px;font-size:12px;color:#555;cursor:pointer}
 .nb-del-mode-btn.on{background:#e53935;color:#fff;border-color:#e53935}
 .book-spine-label.del-ready{background:rgba(229,57,53,.22);border:1.5px dashed #e53935;border-radius:4px}
+/* === 模組化 A4 筆記畫布系統 (Part 1) === */
+#noteCanvasOverlay{display:none;position:fixed;inset:0;background:#e8ece9;z-index:2000;flex-direction:column;user-select:none;-webkit-user-select:none;overflow:hidden}
+#noteCanvasOverlay.active{display:flex}
+.nc-topbar{height:46px;background:#1b4332;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 12px;z-index:30;flex-shrink:0}
+.nc-top-btn{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;padding:5px 10px;font-size:13px;cursor:pointer}
+.nc-top-title{font-size:14px;font-weight:700;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* 外層高精度細分標尺 */
+.nc-workspace{position:relative;flex:1;overflow:hidden;touch-action:none}
+.nc-ruler-corner{position:absolute;top:0;left:0;width:24px;height:24px;background:#dce3de;border-right:1px solid #b0bdb4;border-bottom:1px solid #b0bdb4;z-index:25}
+.nc-ruler-top{position:absolute;top:0;left:24px;right:0;height:24px;background:#f4f7f5;border-bottom:1px solid #b0bdb4;z-index:24;overflow:hidden}
+.nc-ruler-left{position:absolute;top:24px;left:0;bottom:0;width:24px;background:#f4f7f5;border-right:1px solid #b0bdb4;z-index:24;overflow:hidden}
+.nc-guide-line{position:absolute;background:#ff5252;z-index:22;pointer-events:none}
+.nc-guide-line.x{top:24px;bottom:0;width:1.5px}
+.nc-guide-line.y{left:24px;right:0;height:1.5px}
+
+/* A4 模組化無限畫布舞台 */
+.nc-stage-container{position:absolute;top:24px;left:24px;right:0;bottom:0;overflow:hidden}
+.nc-world{position:absolute;top:0;left:0;transform-origin:0 0}
+.nc-a4-page{position:absolute;width:794px;height:1123px;background:#fff;box-shadow:0 4px 16px rgba(0,0,0,.12);border:1px solid #cfd8d1;box-sizing:border-box}
+.nc-a4-ghost{position:absolute;width:794px;height:1123px;border:3px dashed #2e7d32;background:rgba(46,125,50,.06);display:flex;align-items:center;justify-content:center;color:#2e7d32;font-size:28px;font-weight:700;cursor:pointer;box-sizing:border-box;z-index:15}
+
+/* 底部橫向滾動工具列 */
+.nc-bottom-dock{height:68px;background:#fff;border-top:1px solid #d5dfd8;display:flex;align-items:center;overflow-x:auto;padding:0 12px;gap:14px;z-index:30;flex-shrink:0}
+.nc-tool-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:74px;height:54px;background:#f4f8f5;border:1px solid #d2e0d6;border-radius:12px;color:#1b4332;cursor:pointer;flex-shrink:0;gap:2px}
+.nc-tool-icon{font-size:18px;line-height:1.1}
+.nc-tool-icon-acc{display:flex;flex-direction:column;align-items:center;line-height:.85;font-size:12px;font-weight:700}
+.nc-tool-label{font-size:11px;font-weight:700}
+
+/* 新增文字字級彈窗 (45 / 35 / 25 / 18 pt) */
+.nc-font-popover{display:none;position:fixed;bottom:78px;left:96px;background:#fff;border:1px solid #c5d4c9;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.15);padding:6px;flex-direction:column;gap:4px;z-index:40}
+.nc-font-popover.active{display:flex}
+.nc-font-opt{background:none;border:none;padding:8px 16px;text-align:left;font-size:14px;font-weight:700;color:#1b4332;border-radius:8px;cursor:pointer}
+.nc-font-opt:active{background:#e8f3ec}
+
 </style>
 </head>
 <body>
@@ -1091,7 +1126,7 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
       var chip = document.createElement("span");
       chip.className = "nb-tag-chip";
       chip.textContent = tag ;
-      chip.title = "點擊移除標籤";
+      chip.title = "點擊移除";
       chip.onclick = function() {
         tempTags.splice(idx, 1);
         renderSelectedTags();
@@ -1227,6 +1262,271 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
 })();
 
 })();
+  /* === 模組化 A4 筆記畫布核心引擎 (1/3) === */
+window.NoteCanvasEngine = (function() {
+  var state = {
+    nbId: null,
+    noteIdx: -1,
+    scale: 0.45,
+    offsetX: 20,
+    offsetY: 20,
+    modules: [{ id: "mod_0_0", gx: 0, gy: 0 }],
+    elements: [],
+    guides: [],
+    showGhosts: false
+  };
+
+  var A4_W = 794, A4_H = 1123;
+  var overlay = document.getElementById("noteCanvasOverlay");
+  var world = document.getElementById("ncWorld");
+  var stage = document.getElementById("ncStageContainer");
+  var rTop = document.getElementById("ncRulerTop");
+  var rLeft = document.getElementById("ncRulerLeft");
+
+  function updateTransform() {
+    world.style.transform = "translate(" + state.offsetX + "px," + state.offsetY + "px) scale(" + state.scale + ")";
+    drawRulers();
+  }
+
+  function drawRulers() {
+    if (!overlay.classList.contains("active")) return;
+    var w = rTop.clientWidth, h = rLeft.clientHeight;
+    rTop.width = w; rTop.height = 24;
+    rLeft.width = 24; rLeft.height = h;
+
+    var ctxT = rTop.getContext("2d");
+    ctxT.clearRect(0, 0, w, 24);
+    ctxT.fillStyle = "#55665a";
+    ctxT.font = "9px sans-serif";
+    ctxT.strokeStyle = "#8fa195";
+
+    var step = 50;
+    var startWorldX = Math.floor(-state.offsetX / state.scale / step) * step;
+    var endWorldX = Math.ceil((w - state.offsetX) / state.scale / step) * step;
+    for (var x = startWorldX; x <= endWorldX; x += 10) {
+      var sx = x * state.scale + state.offsetX;
+      var isMajor = (x % 50 === 0);
+      ctxT.beginPath();
+      ctxT.moveTo(sx, isMajor ? 10 : 17);
+      ctxT.lineTo(sx, 24);
+      ctxT.stroke();
+      if (isMajor) ctxT.fillText(String(x), sx + 2, 10);
+    }
+
+    var ctxL = rLeft.getContext("2d");
+    ctxL.clearRect(0, 0, 24, h);
+    ctxL.fillStyle = "#55665a";
+    ctxL.font = "9px sans-serif";
+    ctxL.strokeStyle = "#8fa195";
+
+    var startWorldY = Math.floor(-state.offsetY / state.scale / step) * step;
+    var endWorldY = Math.ceil((h - state.offsetY) / state.scale / step) * step;
+    for (var y = startWorldY; y <= endWorldY; y += 10) {
+      var sy = y * state.scale + state.offsetY;
+      var isMajY = (y % 50 === 0);
+      ctxL.beginPath();
+      ctxL.moveTo(isMajY ? 10 : 17, sy);
+      ctxL.lineTo(24, sy);
+      ctxL.stroke();
+      if (isMajY) {
+        ctxL.save();
+        ctxL.translate(9, sy + 14);
+        ctxL.rotate(-Math.PI / 2);
+        ctxL.fillText(String(y), 0, 0);
+        ctxL.restore();
+      }
+    }
+  }
+  function bindRulerLongPress(canvasEl, axis) {
+    var timer = null;
+    canvasEl.addEventListener("pointerdown", function(e) {
+      var rect = canvasEl.getBoundingClientRect();
+      var pos = axis === "x" ? (e.clientX - rect.left) : (e.clientY - rect.top);
+      timer = setTimeout(function() {
+        var worldPos = Math.round((pos - (axis === "x" ? state.offsetX : state.offsetY)) / state.scale);
+        state.guides.push({ id: "g_" + Date.now(), axis: axis, pos: worldPos });
+        renderGuides();
+      }, 500);
+    });
+    canvasEl.addEventListener("pointerup", function() { clearTimeout(timer); });
+    canvasEl.addEventListener("pointermove", function() { clearTimeout(timer); });
+  }
+  bindRulerLongPress(rTop, "x");
+  bindRulerLongPress(rLeft, "y");
+
+  function renderGuides() {
+    document.querySelectorAll(".nc-guide-line").forEach(function(el) { el.remove(); });
+    var ws = document.getElementById("ncWorkspace");
+    state.guides.forEach(function(g) {
+      var line = document.createElement("div");
+      line.className = "nc-guide-line " + g.axis;
+      if (g.axis === "x") {
+        line.style.left = (24 + g.pos * state.scale + state.offsetX) + "px";
+      } else {
+        line.style.top = (24 + g.pos * state.scale + state.offsetY) + "px";
+      }
+      ws.appendChild(line);
+    });
+  }
+
+  function renderModules() {
+    world.querySelectorAll(".nc-a4-page, .nc-a4-ghost").forEach(function(el) { el.remove(); });
+    var occupied = {};
+    state.modules.forEach(function(m) {
+      occupied[m.gx + "_" + m.gy] = true;
+      var page = document.createElement("div");
+      page.className = "nc-a4-page";
+      page.dataset.modId = m.id;
+      page.style.left = (m.gx * (A4_W + 24)) + "px";
+      page.style.top = (m.gy * (A4_H + 24)) + "px";
+      world.appendChild(page);
+    });
+
+    if (state.showGhosts) {
+      var dirs = [[0, -1], [0, 1], [-1, 0], [1, 0]];
+      var ghostSet = {};
+      state.modules.forEach(function(m) {
+        dirs.forEach(function(d) {
+          var ngx = m.gx + d[0], ngy = m.gy + d[1];
+          var key = ngx + "_" + ngy;
+          if (!occupied[key] && !ghostSet[key]) {
+            ghostSet[key] = true;
+            var ghost = document.createElement("div");
+            ghost.className = "nc-a4-ghost";
+            ghost.textContent = "＋ 新增 A4 書寫區";
+            ghost.style.left = (ngx * (A4_W + 24)) + "px";
+            ghost.style.top = (ngy * (A4_H + 24)) + "px";
+            ghost.onclick = function(ev) {
+              ev.stopPropagation();
+              state.modules.push({ id: "mod_" + ngx + "_" + ngy, gx: ngx, gy: ngy });
+              state.showGhosts = false;
+              renderModules();
+              saveCanvasData();
+            };
+            world.appendChild(ghost);
+          }
+        });
+      });
+    }
+  }
+
+  var isPanning = false, lastX = 0, lastY = 0, initPinchDist = 0, initScale = 1;
+  stage.addEventListener("touchstart", function(e) {
+    if (e.target !== stage && !e.target.classList.contains("nc-a4-page")) return;
+    if (e.touches.length === 1) {
+      isPanning = true;
+      lastX = e.touches[0].clientX;
+      lastY = e.touches[0].clientY;
+    } else if (e.touches.length === 2) {
+      isPanning = false;
+      initPinchDist = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+      initScale = state.scale;
+    }
+  }, { passive: true });
+  stage.addEventListener("touchmove", function(e) {
+    if (e.touches.length === 1 && isPanning) {
+      state.offsetX += e.touches[0].clientX - lastX;
+      state.offsetY += e.touches[0].clientY - lastY;
+      lastX = e.touches[0].clientX;
+      lastY = e.touches[0].clientY;
+      updateTransform();
+      renderGuides();
+    } else if (e.touches.length === 2 && initPinchDist) {
+      var dist = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+      state.scale = Math.min(3, Math.max(0.2, initScale * (dist / initPinchDist)));
+      updateTransform();
+      renderGuides();
+    }
+  }, { passive: true });
+
+  stage.addEventListener("touchend", function() { isPanning = false; });
+
+  document.getElementById("ncToolAddArea").addEventListener("click", function() {
+    state.showGhosts = !state.showGhosts;
+    renderModules();
+  });
+
+  document.getElementById("ncToolAddText").addEventListener("click", function() {
+    document.getElementById("ncFontPopover").classList.toggle("active");
+  });
+
+  document.getElementById("ncResetZoomBtn").addEventListener("click", function() {
+    state.scale = 0.45; state.offsetX = 20; state.offsetY = 20;
+    updateTransform(); renderGuides();
+  });
+
+  document.getElementById("ncCloseBtn").addEventListener("click", function() {
+    saveCanvasData();
+    overlay.classList.remove("active");
+  });
+
+  function saveCanvasData() {
+    if (!state.nbId || state.noteIdx === -1) return;
+    try {
+      var map = JSON.parse(localStorage.getItem("nbNotesData") || "{}");
+      if (map[state.nbId] && map[state.nbId][state.noteIdx]) {
+        map[state.nbId][state.noteIdx].canvasData = {
+          modules: state.modules,
+          elements: state.elements,
+          guides: state.guides
+        };
+        localStorage.setItem("nbNotesData", JSON.stringify(map));
+      }
+    } catch(e) {}
+  }
+
+  function openNote(nbId, noteIdx, noteObj) {
+    state.nbId = nbId;
+    state.noteIdx = noteIdx;
+    document.getElementById("ncCanvasTitle").textContent = noteObj.title || "筆記";
+    var saved = noteObj.canvasData || {};
+    state.modules = saved.modules && saved.modules.length ? saved.modules : [{ id: "mod_0_0", gx: 0, gy: 0 }];
+    state.elements = saved.elements || [];
+    state.guides = saved.guides || [];
+    state.showGhosts = false;
+    state.scale = 0.45; state.offsetX = 20; state.offsetY = 20;
+    overlay.classList.add("active");
+    renderModules();
+    updateTransform();
+    renderGuides();
+    if (window.NoteCanvasPart2) window.NoteCanvasPart2.renderAll();
+  }
+
+  document.addEventListener("click", function(e) {
+    var card = e.target.closest(".nb-note-card");
+    if (card && !e.target.closest(".nb-note-title") && e.target.tagName !== "INPUT") {
+      var grid = document.getElementById("nbNotesGrid");
+      var cards = Array.prototype.slice.call(grid.querySelectorAll(".nb-note-card"));
+      var idx = cards.indexOf(card);
+      var nbId = card.getAttribute("data-nb-id");
+      if (idx !== -1) {
+        var map = JSON.parse(localStorage.getItem("nbNotesData") || "{}");
+        if (!nbId) {
+          Object.keys(map).forEach(function(k) {
+            if (map[k] && map[k][idx] && card.textContent.indexOf(map[k][idx].title) !== -1) nbId = k;
+          });
+        }
+        if (nbId && map[nbId] && map[nbId][idx]) {
+          openNote(nbId, idx, map[nbId][idx]);
+        }
+      }
+    }
+  });
+
+  return {
+    getState: function() { return state; },
+    save: saveCanvasData,
+    world: world,
+    updateTransform: updateTransform
+  };
+})();
+
 </script>
 <script type="module">
 const host = ["www", "gstatic", "com"].join(".");
@@ -1263,5 +1563,47 @@ window.syncStudyToCloud = async (p) => {
   await chain;
 };
 </script>
+  <div id="noteCanvasOverlay">
+  <div class="nc-topbar">
+    <button type="button" class="nc-top-btn" id="ncCloseBtn">← 返回</button>
+    <div class="nc-top-title" id="ncCanvasTitle">筆記名稱</div>
+    <div style="display:flex;gap:6px;">
+      <button type="button" class="nc-top-btn" id="ncResetZoomBtn">全覽</button>
+      <button type="button" class="nc-top-btn" id="ncCropThumbBtn">⬜ 縮圖框</button>
+    </div>
+  </div>
+
+  <div class="nc-workspace" id="ncWorkspace">
+    <div class="nc-ruler-corner"></div>
+    <canvas class="nc-ruler-top" id="ncRulerTop"></canvas>
+    <canvas class="nc-ruler-left" id="ncRulerLeft"></canvas>
+    <div class="nc-stage-container" id="ncStageContainer">
+      <div class="nc-world" id="ncWorld"></div>
+    </div>
+  </div>
+
+  <div class="nc-font-popover" id="ncFontPopover">
+    <button type="button" class="nc-font-opt" data-pt="45" style="font-size:20px;">大標 (45)</button>
+    <button type="button" class="nc-font-opt" data-pt="35" style="font-size:17px;">中標 (35)</button>
+    <button type="button" class="nc-font-opt" data-pt="25" style="font-size:15px;">小標 (25)</button>
+    <button type="button" class="nc-font-opt" data-pt="18" style="font-size:13px;">一般 (18)</button>
+  </div>
+
+  <div class="nc-bottom-dock" id="ncBottomDock">
+    <button type="button" class="nc-tool-btn" id="ncToolAddArea">
+      <span class="nc-tool-icon">📝</span>
+      <span class="nc-tool-label">新增書寫區</span>
+    </button>
+    <button type="button" class="nc-tool-btn" id="ncToolAddText">
+      <span class="nc-tool-icon">✍️</span>
+      <span class="nc-tool-label">新增文字</span>
+    </button>
+    <button type="button" class="nc-tool-btn" id="ncToolAccessories">
+      <span class="nc-tool-icon-acc"><span>▤○</span><span>❐</span></span>
+      <span class="nc-tool-label">配件</span>
+    </button>
+  </div>
+</div>
+
 </body>
 </html>
