@@ -239,6 +239,17 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
 .nc-list-btn.active{background:#2e7d32;color:#fff}
 .nc-blank-input{width:42px;border:none;border-bottom:1.5px solid #2e7d32;text-align:center;font-size:13px;font-weight:700;color:#1b4332;background:transparent;outline:none}
 .nc-el-box, .nc-el-box.selected { border: none !important; }
+/* === 配件庫三列橫向選單與模組樣式 === */
+#ncAccDrawer{display:none;position:fixed;left:8px;right:8px;bottom:74px;background:#fff;border:1px solid #c5d4c9;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:10px 12px;z-index:45;flex-direction:column;gap:8px}
+#ncAccDrawer.active{display:flex}
+.nc-acc-row-label{font-size:11px;font-weight:700;color:#55665a;margin-bottom:3px}
+.nc-acc-scroll{display:flex;overflow-x:auto;gap:8px;padding-bottom:4px}
+.nc-acc-item{flex-shrink:0;background:#f4f8f5;border:1px solid #d2e0d6;border-radius:10px;padding:6px 11px;font-size:12px;font-weight:700;color:#1b4332;cursor:pointer;white-space:nowrap}
+.nc-acc-item:active{background:#2e7d32;color:#fff}
+.nc-mod-box{position:absolute;box-sizing:border-box;cursor:move;touch-action:none}
+.nc-mod-plus{display:none;position:absolute;width:20px;height:20px;border-radius:50%;background:#2e7d32;color:#fff;font-size:14px;font-weight:700;align-items:center;justify-content:center;cursor:pointer;z-index:15;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.nc-mod-box.selected .nc-mod-plus{display:flex}
+.nc-cell-edit{width:100%;height:100%;outline:none;word-break:break-word;white-space:pre-wrap;box-sizing:border-box;padding:4px;font-size:13px}
 
 </style>
 </head>
@@ -2021,6 +2032,279 @@ window.NoteCanvasPart2 = (function() {
   return { renderAll: renderAll };
 })();
 </script>
+  <div id="ncAccDrawer">
+  <div>
+    <div class="nc-acc-row-label">第一列：整理模組</div>
+    <div class="nc-acc-scroll" id="ncAccRow1">
+      <button type="button" class="nc-acc-item" data-mod="table">表格</button>
+      <button type="button" class="nc-acc-item" data-mod="timeline">時間軸</button>
+      <button type="button" class="nc-acc-item" data-mod="cornell">康乃爾筆記框</button>
+      <button type="button" class="nc-acc-item" data-mod="radial_mm">放射狀心智圖</button>
+      <button type="button" class="nc-acc-item" data-mod="tree_mm">樹狀心智圖</button>
+      <button type="button" class="nc-acc-item" data-mod="bar_chart">長條圖</button>
+      <button type="button" class="nc-acc-item" data-mod="line_chart">趨勢圖</button>
+      <button type="button" class="nc-acc-item" data-mod="venn">文氏圖</button>
+      <button type="button" class="nc-acc-item" data-mod="pyramid">金字塔圖</button>
+    </div>
+  </div>
+  <div>
+    <div class="nc-acc-row-label">第二列：基礎形狀</div>
+    <div class="nc-acc-scroll" id="ncAccRow2">
+      <button type="button" class="nc-acc-item" data-shape="rect">長方形</button>
+      <button type="button" class="nc-acc-item" data-shape="square">正方形</button>
+      <button type="button" class="nc-acc-item" data-shape="circle">圓形</button>
+      <button type="button" class="nc-acc-item" data-shape="triangle">三角形</button>
+      <button type="button" class="nc-acc-item" data-shape="arrow_left">左箭頭</button>
+      <button type="button" class="nc-acc-item" data-shape="arrow_right">右箭頭</button>
+    </div>
+  </div>
+  <div>
+    <div class="nc-acc-row-label">第三列：便利貼</div>
+    <div class="nc-acc-scroll" id="ncAccRow3">
+      <button type="button" class="nc-acc-item" data-sticky="yellow">黃色翻轉便利貼</button>
+      <button type="button" class="nc-acc-item" data-sticky="green">綠色翻轉便利貼</button>
+      <button type="button" class="nc-acc-item" data-sticky="pink">粉色翻轉便利貼</button>
+    </div>
+  </div>
+</div>
+
+<div id="ncModPropModal" style="display:none;position:fixed;left:12px;right:12px;bottom:76px;background:#fff;border:1px solid #c5d4c9;border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.22);padding:14px;z-index:65;flex-direction:column;gap:10px;font-size:13px;color:#1b4332;">
+  <div style="display:flex;justify-content:space-between;font-weight:700;border-bottom:1px solid #e6ede8;padding-bottom:6px;">
+    <span>配件樣式與性質</span>
+    <button type="button" class="nc-mini-btn" id="ncCloseModProp">完成</button>
+  </div>
+  <div id="ncExtraStyleRow" style="display:none;flex-wrap:wrap;gap:4px;"></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;">
+    <span>調整整個圖案的顏色</span>
+    <input type="color" id="ncModWholeColor" value="#2e7d32">
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;">
+    <span>調整圖案中的部分顏色</span>
+    <input type="color" id="ncModPartColor" value="#eef5f0">
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;">
+    <span>文字顏色</span>
+    <input type="color" id="ncModTextColor" value="#1b4332">
+  </div>
+  <div style="display:flex;gap:8px;margin-top:4px;">
+    <button type="button" class="nc-mini-btn" id="ncDelSubPartBtn" style="flex:1;background:#fff3e0;border-color:#ffcc80;color:#e65100;">刪除此格</button>
+    <button type="button" class="nc-mini-btn" id="ncDelWholeModBtn" style="flex:1;background:#ffebee;border-color:#ef9a9a;color:#c62828;">刪除此配件</button>
+  </div>
+</div>
+<script>
+/* === 整理模組引擎 (超小段 1/4：選單與前3模組資料) === */
+window.NoteModsEngine = (function() {
+  var selModId = null, selSubKey = null;
+  var drawer = document.getElementById("ncAccDrawer");
+  var modModal = document.getElementById("ncModPropModal");
+
+  document.getElementById("ncToolAccessories").addEventListener("click", function(e) {
+    e.stopPropagation();
+    drawer.classList.toggle("active");
+  });
+
+  document.querySelectorAll("#ncAccRow1 .nc-acc-item").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      var kind = this.getAttribute("data-mod");
+      drawer.classList.remove("active");
+      var st = window.NoteCanvasEngine.getState();
+      var wx = Math.max(20, Math.round((40 - st.offsetX) / st.scale));
+      var wy = Math.max(20, Math.round((40 - st.offsetY) / st.scale));
+      var obj = { id: "mod_" + Date.now(), type: "module", kind: kind, x: wx, y: wy, w: 320, h: 180, color: "#2e7d32", textColor: "#1b4332", partColors: {} };
+      if (kind === "table") {
+        obj.rows = 2; obj.cols = 2; obj.cells = [["", ""], ["", ""]]; obj.colW =; obj.rowH =;
+      } else if (kind === "timeline") {
+        obj.w = 340; obj.h = 260; obj.x2 = 0; obj.y2 = 240;
+        obj.nodes = [{ id: "tn_1", t: 0.25, left: "事件一", right: "說明內容" }];
+      } else if (kind === "cornell") {
+        obj.w = 360; obj.h = 300; obj.splitX = 110; obj.splitY = 210;
+        obj.meta = ["", "", ""]; obj.cue = ""; obj.notes = ""; obj.summary = "";
+      }
+      st.elements.push(obj);
+      selModId = obj.id;
+      renderMods();
+      window.NoteCanvasEngine.save();
+    });
+  });
+  function buildTableDOM(box, item) {
+    var tbl = document.createElement("table");
+    tbl.style.cssText = "width:100%;border-collapse:collapse;table-layout:fixed;background:#fff;";
+    for (var r = 0; r !== item.rows; r++) {
+      var tr = document.createElement("tr");
+      for (var c = 0; c !== item.cols; c++) {
+        (function(rr, cc) {
+          var td = document.createElement("td");
+          var pKey = rr + "_" + cc;
+          td.style.cssText = "border:1.5px solid " + item.color + ";vertical-align:top;position:relative;min-height:42px;background:" + (item.partColors[pKey] || "transparent");
+          var ed = document.createElement("div");
+          ed.className = "nc-cell-edit"; ed.style.color = item.textColor;
+          ed.textContent = (item.cells[rr] && item.cells[rr][cc]) || "";
+          ed.addEventListener("dblclick", function(e) { e.stopPropagation(); ed.setAttribute("contenteditable", "true"); ed.focus(); });
+          ed.addEventListener("input", function() { item.cells[rr][cc] = ed.textContent; window.NoteCanvasEngine.save(); });
+          ed.addEventListener("blur", function() { ed.removeAttribute("contenteditable"); });
+          td.addEventListener("click", function(e) { e.stopPropagation(); selModId = item.id; selSubKey = pKey; renderMods(); });
+          td.appendChild(ed); tr.appendChild(td);
+        })(r, c);
+      }
+      tbl.appendChild(tr);
+    }
+    box.appendChild(tbl);
+    [["top","-12px","calc(50% - 10px)"],["bottom","-12px","calc(50% - 10px)"],["left","calc(50% - 10px)","-12px"],["right","calc(50% - 10px)","auto"]].forEach(function(pos) {
+      var p = document.createElement("div"); p.className = "nc-mod-plus"; p.textContent = "+";
+      if (pos[0] === "top") { p.style.top = pos[1]; p.style.left = pos[2]; }
+      if (pos[0] === "bottom") { p.style.bottom = pos[1]; p.style.left = pos[2]; }
+      if (pos[0] === "left") { p.style.top = pos[1]; p.style.left = pos[2]; }
+      if (pos[0] === "right") { p.style.top = pos[1]; p.style.right = "-12px"; }
+      p.onclick = function(e) {
+        e.stopPropagation();
+        if (pos[0] === "top") { item.rows++; item.cells.unshift(new Array(item.cols).fill("")); }
+        if (pos[0] === "bottom") { item.rows++; item.cells.push(new Array(item.cols).fill("")); }
+        if (pos[0] === "left") { item.cols++; item.cells.forEach(function(row) { row.unshift(""); }); }
+        if (pos[0] === "right") { item.cols++; item.cells.forEach(function(row) { row.push(""); }); }
+        renderMods(); window.NoteCanvasEngine.save();
+      };
+      box.appendChild(p);
+    });
+  }
+  function buildTimelineDOM(box, item) {
+    box.style.height = item.h + "px";
+    var line = document.createElement("div");
+    line.style.cssText = "position:absolute;left:50%;top:10px;bottom:26px;width:2.5px;background:" + item.color + ";transform:translateX(-50%);";
+    box.appendChild(line);
+    var maxT = 0.1;
+    item.nodes.forEach(function(nd, idx) {
+      if (nd.t - maxT !== 0 && Math.max(nd.t, maxT) === nd.t) maxT = nd.t;
+      var row = document.createElement("div");
+      row.style.cssText = "position:absolute;left:0;right:0;top:" + Math.round(nd.t * (item.h - 40)) + "px;display:flex;align-items:flex-start;justify-content:space-between;";
+      var lBox = document.createElement("div"); lBox.className = "nc-cell-edit"; lBox.style.cssText = "width:44%;text-align:right;color:" + item.textColor; lBox.textContent = nd.left;
+      var tick = document.createElement("div"); tick.style.cssText = "width:14px;height:2.5px;background:" + item.color + ";margin-top:10px;cursor:ns-resize;";
+      var rBox = document.createElement("div"); rBox.className = "nc-cell-edit"; rBox.style.cssText = "width:44%;text-align:left;color:" + item.textColor; rBox.textContent = nd.right;
+      [lBox, rBox].forEach(function(el, side) {
+        el.addEventListener("dblclick", function(e) { e.stopPropagation(); el.setAttribute("contenteditable", "true"); el.focus(); });
+        el.addEventListener("input", function() { if (side === 0) nd.left = el.textContent; else nd.right = el.textContent; window.NoteCanvasEngine.save(); });
+        el.addEventListener("blur", function() { el.removeAttribute("contenteditable"); });
+      });
+      var dragT = false, sy = 0, stT = 0;
+      tick.addEventListener("pointerdown", function(e) { e.stopPropagation(); dragT = true; sy = e.clientY; stT = nd.t; tick.setPointerCapture(e.pointerId); });
+      tick.addEventListener("pointermove", function(e) { if (!dragT) return; var sc = window.NoteCanvasEngine.getState().scale; nd.t = Math.min(0.92, Math.max(0.05, stT + (e.clientY - sy) / sc / (item.h - 40))); row.style.top = Math.round(nd.t * (item.h - 40)) + "px"; });
+      tick.addEventListener("pointerup", function() { if (dragT) { dragT = false; renderMods(); window.NoteCanvasEngine.save(); } });
+      row.appendChild(lBox); row.appendChild(tick); row.appendChild(rBox); box.appendChild(row);
+    });
+    var addP = document.createElement("div"); addP.className = "nc-mod-plus"; addP.textContent = "⊕"; addP.style.display = "flex";
+    addP.style.left = "calc(50% - 10px)"; addP.style.top = Math.min(item.h - 22, Math.round(maxT * (item.h - 40)) + 42) + "px";
+    addP.onclick = function(e) { e.stopPropagation(); item.nodes.push({ id: "tn_" + Date.now(), t: Math.min(0.88, maxT + 0.22), left: "時間點", right: "事件說明" }); renderMods(); window.NoteCanvasEngine.save(); };
+    box.appendChild(addP);
+  }
+
+  function buildCornellDOM(box, item) {
+    box.style.height = item.h + "px";
+    var topBar = document.createElement("div"); topBar.style.cssText = "display:flex;gap:6px;margin-bottom:6px;font-size:12px;";
+    ["標題", "日期", "編號"].forEach(function(phText, i) {
+      var inp = document.createElement("input"); inp.placeholder = phText; inp.value = item.meta[i] || "";
+      inp.style.cssText = "flex:1;border:none;border-bottom:1.5px solid #222;outline:none;background:transparent;font-size:12px;color:" + item.textColor;
+      inp.oninput = function() { item.meta[i] = inp.value; window.NoteCanvasEngine.save(); };
+      topBar.appendChild(inp);
+    });
+    box.appendChild(topBar);
+    var grid = document.createElement("div"); grid.style.cssText = "position:relative;width:100%;height:" + (item.h - 32) + "px;";
+    function makeZone(key, label, styleCss, getVal, setVal) {
+      var z = document.createElement("div");
+      z.style.cssText = "position:absolute;box-sizing:border-box;padding:6px;overflow:visible;background:" + (item.partColors[key] || "transparent") + ";" + styleCss;
+      var ed = document.createElement("div"); ed.className = "nc-cell-edit"; ed.style.color = item.textColor;
+      ed.textContent = getVal() || label; if (!getVal()) ed.style.color = "#aaa";
+      ed.addEventListener("dblclick", function(e) { e.stopPropagation(); if (!getVal()) ed.textContent = ""; ed.style.color = item.textColor; ed.setAttribute("contenteditable", "true"); ed.focus(); });
+      ed.addEventListener("input", function() { setVal(ed.textContent); window.NoteCanvasEngine.save(); });
+      ed.addEventListener("blur", function() { ed.removeAttribute("contenteditable"); if (!getVal()) { ed.textContent = label; ed.style.color = "#aaa"; } });
+      z.addEventListener("click", function(e) { e.stopPropagation(); selModId = item.id; selSubKey = key; renderMods(); });
+      z.appendChild(ed); return z;
+    }
+    var gh = item.h - 32;
+    grid.appendChild(makeZone("cue", "關鍵字/簡化: ", "left:0;top:0;width:" + item.splitX + "px;height:" + item.splitY + "px;border-right:1.5px solid " + item.color + ";border-bottom:1.5px solid " + item.color, function(){return item.cue;}, function(v){item.cue=v;}));
+    grid.appendChild(makeZone("notes", "筆記欄: ", "left:" + item.splitX + "px;top:0;right:0;height:" + item.splitY + "px;border-bottom:1.5px solid " + item.color, function(){return item.notes;}, function(v){item.notes=v;}));
+    grid.appendChild(makeZone("sum", "總結欄: ", "left:0;top:" + item.splitY + "px;right:0;height:" + (gh - item.splitY) + "px;", function(){return item.summary;}, function(v){item.summary=v;}));
+    var jDot = document.createElement("div");
+    jDot.style.cssText = "position:absolute;width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid #2e7d32;left:" + (item.splitX - 7) + "px;top:" + (item.splitY - 7) + "px;z-index:12;cursor:move;";
+    var dj = false, jx = 0, jy = 0, osx = 0, osy = 0;
+    jDot.addEventListener("pointerdown", function(e) { e.stopPropagation(); dj = true; jx = e.clientX; jy = e.clientY; osx = item.splitX; osy = item.splitY; jDot.setPointerCapture(e.pointerId); });
+    jDot.addEventListener("pointermove", function(e) { if (!dj) return; var sc = window.NoteCanvasEngine.getState().scale; item.splitX = Math.min(item.w - 80, Math.max(60, Math.round(osx + (e.clientX - jx) / sc))); item.splitY = Math.min(gh - 40, Math.max(60, Math.round(osy + (e.clientY - jy) / sc))); renderMods(); });
+    jDot.addEventListener("pointerup", function() { if (dj) { dj = false; window.NoteCanvasEngine.save(); } });
+    grid.appendChild(jDot); box.appendChild(grid);
+  }
+  function renderMods() {
+    var world = window.NoteCanvasEngine.world;
+    var st = window.NoteCanvasEngine.getState();
+    world.querySelectorAll(".nc-mod-box").forEach(function(el) { el.remove(); });
+    st.elements.forEach(function(item) {
+      if (item.type !== "module") return;
+      var box = document.createElement("div");
+      box.className = "nc-mod-box" + (item.id === selModId ? " selected" : "");
+      box.style.left = item.x + "px"; box.style.top = item.y + "px"; box.style.width = item.w + "px";
+      if (item.kind === "table") buildTableDOM(box, item);
+      else if (item.kind === "timeline") buildTimelineDOM(box, item);
+      else if (item.kind === "cornell") buildCornellDOM(box, item);
+      else if (window.NoteModsPart2) window.NoteModsPart2.renderExtraMod(box, item, selSubKey, renderMods);
+
+      var lpTimer = null, moving = false, moved = false, sx = 0, sy = 0, ox = 0, oy = 0;
+      box.addEventListener("pointerdown", function(e) {
+        if (e.target.getAttribute("contenteditable") === "true" || e.target.tagName === "INPUT") return;
+        e.stopPropagation(); selModId = item.id;
+        document.querySelectorAll(".nc-mod-box").forEach(function(b) { b.classList.remove("selected"); });
+        box.classList.add("selected");
+        moving = true; moved = false; sx = e.clientX; sy = e.clientY; ox = item.x; oy = item.y;
+        lpTimer = setTimeout(function() { if (!moved) openModProp(item); }, 500);
+      });
+      box.addEventListener("pointermove", function(e) {
+        if (!moving) return;
+        var sc = st.scale, dx = (e.clientX - sx) / sc, dy = (e.clientY - sy) / sc;
+        if (Math.floor(Math.hypot(dx, dy) / 5) !== 0) { moved = true; clearTimeout(lpTimer); }
+        item.x = Math.round(ox + dx); item.y = Math.round(oy + dy);
+        box.style.left = item.x + "px"; box.style.top = item.y + "px";
+      });
+      box.addEventListener("pointerup", function() { clearTimeout(lpTimer); if (moving) window.NoteCanvasEngine.save(); moving = false; });
+      world.appendChild(box);
+    });
+  }
+
+  function openModProp(item) {
+    selModId = item.id;
+    document.getElementById("ncModWholeColor").value = item.color || "#2e7d32";
+    document.getElementById("ncModTextColor").value = item.textColor || "#1b4332";
+    var showDelCell = ["table", "radial_mm", "tree_mm", "bar_chart", "line_chart", "pyramid"].indexOf(item.kind) !== -1;
+    document.getElementById("ncDelSubPartBtn").style.display = showDelCell ? "block" : "none";
+    modModal.style.display = "flex";
+  }
+
+  document.getElementById("ncCloseModProp").onclick = function() { modModal.style.display = "none"; };
+  document.getElementById("ncModWholeColor").oninput = function() {
+    var it = window.NoteCanvasEngine.getState().elements.find(function(e){return e.id===selModId;});
+    if (it) { it.color = this.value; renderMods(); window.NoteCanvasEngine.save(); }
+  };
+  document.getElementById("ncModPartColor").oninput = function() {
+    var it = window.NoteCanvasEngine.getState().elements.find(function(e){return e.id===selModId;});
+    if (it && selSubKey) { it.partColors[selSubKey] = this.value; renderMods(); window.NoteCanvasEngine.save(); }
+  };
+  document.getElementById("ncModTextColor").oninput = function() {
+    var it = window.NoteCanvasEngine.getState().elements.find(function(e){return e.id===selModId;});
+    if (it) { it.textColor = this.value; renderMods(); window.NoteCanvasEngine.save(); }
+  };
+  document.getElementById("ncDelSubPartBtn").onclick = function() {
+    var it = window.NoteCanvasEngine.getState().elements.find(function(e){return e.id===selModId;});
+    if (it && it.kind === "table" && selSubKey) {
+      var rc = selSubKey.split("_").map(Number);
+      if (it.rows !== 1) { it.cells.splice(rc[0], 1); it.rows--; }
+      renderMods(); window.NoteCanvasEngine.save();
+    }
+  };
+  document.getElementById("ncDelWholeModBtn").onclick = function() {
+    var st = window.NoteCanvasEngine.getState();
+    st.elements = st.elements.filter(function(e){return e.id!==selModId;});
+    selModId = null; modModal.style.display = "none"; renderMods(); window.NoteCanvasEngine.save();
+  };
+
+  return { renderMods: renderMods, getSelSubKey: function(){return selSubKey;}, setSelSubKey: function(k){selSubKey=k;} };
+})();
+</script>
+
 </body>
 </html>
   
