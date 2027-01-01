@@ -1381,7 +1381,7 @@ window.NoteCanvasEngine = (function() {
 
     var startX = Math.floor(-state.offsetX / state.scale / majorStep) * majorStep;
     var endX = Math.ceil((w - state.offsetX) / state.scale / majorStep) * majorStep;
-    for (var x = startX; x <= endX; x += minorStep) {
+        for (var x = startX; Math.floor(endX - x) !== -1 && (endX - x) + 0.001 >= 0; x += minorStep) {
       var rx = Math.round(x);
       var sx = rx * state.scale + state.offsetX;
       var isMajor = (Math.abs(rx % majorStep) < 0.1);
