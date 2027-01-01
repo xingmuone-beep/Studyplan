@@ -194,6 +194,48 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
     <button class="nav-btn" id="calendarBtn">🗓️</button>
   </div>
 </header>
+  <div id="noteCanvasOverlay">
+  <div class="nc-topbar">
+    <button type="button" class="nc-top-btn" id="ncCloseBtn">← 返回</button>
+    <div class="nc-top-title" id="ncCanvasTitle">筆記名稱</div>
+    <div style="display:flex;gap:6px;">
+      <button type="button" class="nc-top-btn" id="ncResetZoomBtn">全覽</button>
+      <button type="button" class="nc-top-btn" id="ncCropThumbBtn">⬜ 縮圖框</button>
+    </div>
+  </div>
+
+  <div class="nc-workspace" id="ncWorkspace">
+    <div class="nc-ruler-corner"></div>
+    <canvas class="nc-ruler-top" id="ncRulerTop"></canvas>
+    <canvas class="nc-ruler-left" id="ncRulerLeft"></canvas>
+    <div class="nc-stage-container" id="ncStageContainer">
+      <div class="nc-world" id="ncWorld"></div>
+    </div>
+  </div>
+
+  <div class="nc-font-popover" id="ncFontPopover">
+    <button type="button" class="nc-font-opt" data-pt="45" style="font-size:20px;">大標 (45)</button>
+    <button type="button" class="nc-font-opt" data-pt="35" style="font-size:17px;">中標 (35)</button>
+    <button type="button" class="nc-font-opt" data-pt="25" style="font-size:15px;">小標 (25)</button>
+    <button type="button" class="nc-font-opt" data-pt="18" style="font-size:13px;">一般 (18)</button>
+  </div>
+
+  <div class="nc-bottom-dock" id="ncBottomDock">
+    <button type="button" class="nc-tool-btn" id="ncToolAddArea">
+      <span class="nc-tool-icon">📝</span>
+      <span class="nc-tool-label">新增書寫區</span>
+    </button>
+    <button type="button" class="nc-tool-btn" id="ncToolAddText">
+      <span class="nc-tool-icon">✍️</span>
+      <span class="nc-tool-label">新增文字</span>
+    </button>
+    <button type="button" class="nc-tool-btn" id="ncToolAccessories">
+      <span class="nc-tool-icon-acc"><span>▤○</span><span>❐</span></span>
+      <span class="nc-tool-label">配件</span>
+    </button>
+  </div>
+</div>
+
 <script>
 (function() {
   var shell = document.createElement("div");
@@ -1651,47 +1693,6 @@ window.syncStudyToCloud = async (p) => {
   await chain;
 };
 </script>
-  <div id="noteCanvasOverlay">
-  <div class="nc-topbar">
-    <button type="button" class="nc-top-btn" id="ncCloseBtn">← 返回</button>
-    <div class="nc-top-title" id="ncCanvasTitle">筆記名稱</div>
-    <div style="display:flex;gap:6px;">
-      <button type="button" class="nc-top-btn" id="ncResetZoomBtn">全覽</button>
-      <button type="button" class="nc-top-btn" id="ncCropThumbBtn">⬜ 縮圖框</button>
-    </div>
-  </div>
-
-  <div class="nc-workspace" id="ncWorkspace">
-    <div class="nc-ruler-corner"></div>
-    <canvas class="nc-ruler-top" id="ncRulerTop"></canvas>
-    <canvas class="nc-ruler-left" id="ncRulerLeft"></canvas>
-    <div class="nc-stage-container" id="ncStageContainer">
-      <div class="nc-world" id="ncWorld"></div>
-    </div>
-  </div>
-
-  <div class="nc-font-popover" id="ncFontPopover">
-    <button type="button" class="nc-font-opt" data-pt="45" style="font-size:20px;">大標 (45)</button>
-    <button type="button" class="nc-font-opt" data-pt="35" style="font-size:17px;">中標 (35)</button>
-    <button type="button" class="nc-font-opt" data-pt="25" style="font-size:15px;">小標 (25)</button>
-    <button type="button" class="nc-font-opt" data-pt="18" style="font-size:13px;">一般 (18)</button>
-  </div>
-
-  <div class="nc-bottom-dock" id="ncBottomDock">
-    <button type="button" class="nc-tool-btn" id="ncToolAddArea">
-      <span class="nc-tool-icon">📝</span>
-      <span class="nc-tool-label">新增書寫區</span>
-    </button>
-    <button type="button" class="nc-tool-btn" id="ncToolAddText">
-      <span class="nc-tool-icon">✍️</span>
-      <span class="nc-tool-label">新增文字</span>
-    </button>
-    <button type="button" class="nc-tool-btn" id="ncToolAccessories">
-      <span class="nc-tool-icon-acc"><span>▤○</span><span>❐</span></span>
-      <span class="nc-tool-label">配件</span>
-    </button>
-  </div>
-</div>
 
 </body>
 </html>
