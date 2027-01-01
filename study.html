@@ -2010,7 +2010,20 @@ window.NoteCanvasPart2 = (function() {
       var it = getSelectedItem();
       if (id === "ncIndentRight") { savedSpacing.indentRight = v; if (it) it.indentRight = v; }
       if (id === "ncIndentDown") { savedSpacing.indentDown = v; if (it) it.indentDown = v; }
+    inp.addEventListener("blur", applySpace);
+    inp.addEventListener("keydown", function(e) { if (e.key === "Enter") inp.blur(); });
+  });
 
+  document.getElementById("ncDeleteTextElBtn").onclick = function() {
+    var st = window.NoteCanvasEngine.getState();
+    st.elements = st.elements.filter(function(el) { return el.id !== selectedId; });
+    selectedId = null;
+    propPanel.classList.remove("active");
+    renderAll(); window.NoteCanvasEngine.save();
+  };
+
+  return { renderAll: renderAll };
+})();
 </script>
 <script type="module">
 const host = ["www", "gstatic", "com"].join(".");
