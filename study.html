@@ -695,8 +695,6 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
           if (confirm("確定要刪除「" + nb.name + "」筆記本嗎？")) {
             notebooks.splice(idx, 1); saveNotebooks(); renderBookshelf();
           }
-        } else {
-          alert("已開啟「" + nb.name + "」筆記本" + (nb.cloudShare ? "（雲端分享已開啟）" : ""));
         }
       };
       layer.appendChild(label);
