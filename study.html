@@ -2308,6 +2308,20 @@ window.NoteModsEngine = (function() {
 
 })();
 </script>
+<script>
+(function() {
+  var btn = document.getElementById("ncToolAccessories");
+  var drawer = document.getElementById("ncAccDrawer");
+  if (btn && drawer) {
+    btn.style.position = "relative";
+    btn.style.zIndex = "50";
+    btn.addEventListener("pointerdown", function(e) {
+      e.stopPropagation();
+      drawer.classList.toggle("active");
+    }, true);
+  }
+})();
+</script>
 
 </body>
 </html>
