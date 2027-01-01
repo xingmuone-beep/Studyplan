@@ -1423,8 +1423,8 @@ window.NoteCanvasEngine = (function() {
     if (!overlay.classList.contains("active")) return;
     var w = rTop.offsetWidth || (window.innerWidth - 24);
     var h = rLeft.offsetHeight || (window.innerHeight - 138);
-    rTop.width = w; rTop.height = 24;
-    rLeft.width = 24; rLeft.height = h;
+    rTop.width = w; rTop.height = 16;
+    rLeft.width = 16; rLeft.height = h;
 
     var majorStep = state.scale < 0.6 ? 100 : (state.scale < 1.2 ? 50 : 25);
     var minorStep = majorStep / 5;
@@ -1432,7 +1432,7 @@ window.NoteCanvasEngine = (function() {
     var ctxT = rTop.getContext("2d");
     ctxT.clearRect(0, 0, w, 24);
     ctxT.fillStyle = "#55665a";
-    ctxT.font = "9px sans-serif";
+    ctxT.font = "7px sans-serif";
     ctxT.strokeStyle = "#8fa195";
 
     var startX = Math.floor(-state.offsetX / state.scale / majorStep) * majorStep;
@@ -1442,10 +1442,10 @@ window.NoteCanvasEngine = (function() {
       var sx = rx * state.scale + state.offsetX;
       var isMajor = (Math.abs(rx % majorStep) < 0.1);
       ctxT.beginPath();
-      ctxT.moveTo(sx, isMajor ? 10 : 17);
-      ctxT.lineTo(sx, 24);
+      ctxT.moveTo(sx, isMajor ? 7 : 11);
+      ctxT.lineTo(sx, 6);
       ctxT.stroke();
-      if (isMajor) ctxT.fillText(String(rx), sx + 2, 10);
+      if (isMajor) ctxT.fillText(String(rx), sx + 2, 7);
     }
 
     var ctxL = rLeft.getContext("2d");
@@ -1461,12 +1461,12 @@ window.NoteCanvasEngine = (function() {
       var sy = ry * state.scale + state.offsetY;
       var isMajY = (Math.abs(ry % majorStep) < 0.1);
       ctxL.beginPath();
-      ctxL.moveTo(isMajY ? 10 : 17, sy);
-      ctxL.lineTo(24, sy);
+      ctxL.moveTo(isMajY ? 7 : 11, sy);
+      ctxL.lineTo(16, sy);
       ctxL.stroke();
       if (isMajY) {
         ctxL.save();
-        ctxL.translate(9, sy + 16);
+        ctxL.translate(7, sy + 16);
         ctxL.rotate(-Math.PI / 2);
         ctxL.fillText(String(ry), 0, 0);
         ctxL.restore();
@@ -1498,9 +1498,9 @@ window.NoteCanvasEngine = (function() {
       var line = document.createElement("div");
       line.className = "nc-guide-line " + g.axis;
       if (g.axis === "x") {
-        line.style.left = (24 + g.pos * state.scale + state.offsetX) + "px";
+        line.style.left = (16 + g.pos * state.scale + state.offsetX) + "px";
       } else {
-        line.style.top = (24 + g.pos * state.scale + state.offsetY) + "px";
+        line.style.top = (16 + g.pos * state.scale + state.offsetY) + "px";
       }
       ws.appendChild(line);
     });
@@ -1514,8 +1514,8 @@ window.NoteCanvasEngine = (function() {
       var page = document.createElement("div");
       page.className = "nc-a4-page";
       page.dataset.modId = m.id;
-      page.style.left = (m.gx * (A4_W + 24)) + "px";
-      page.style.top = (m.gy * (A4_H + 24)) + "px";
+      page.style.left = (m.gx * (A4_W + 2)) + "px";
+      page.style.top = (m.gy * (A4_H + 2)) + "px";
       world.appendChild(page);
     });
 
