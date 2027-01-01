@@ -1695,14 +1695,13 @@ window.NoteCanvasEngine = (function() {
     }
   }, true);
 })();
-/* === 通用文字框與排版性質引擎 (Part 2 - 1/2) === */
+/* === 通用文字框與排版性質引擎 (Part 2 - 1/2) === *//* === 通用文字框與排版性質引擎 (零轉碼安全版 1/2) === */
 window.NoteCanvasPart2 = (function() {
   var selectedId = null;
   var savedSpacing = { indentRight: 0, indentDown: 0, letterSpace: 0, lineHeight: 1.4 };
   var propPanel = document.getElementById("ncPropPanel");
   var fontPopover = document.getElementById("ncFontPopover");
 
-  // 點擊 45 / 35 / 25 / 18 pt 生成文字框
   document.querySelectorAll("#ncFontPopover .nc-font-opt").forEach(function(btn) {
     btn.addEventListener("click", function(e) {
       e.stopPropagation();
@@ -1768,7 +1767,7 @@ window.NoteCanvasPart2 = (function() {
 
       var ph = document.createElement("div");
       ph.className = "nc-text-placeholder";
-      ph.innerHTML = "拉動圓圈調整文字框大小<br>原地長按編輯排版與性質<br>點兩下編輯內文";
+      ph.innerText = "拉動圓圈調整文字框大小\n原地長按編輯排版與性質\n點兩下編輯內文";
       ph.style.display = item.text ? "none" : "flex";
 
       box.appendChild(body);
@@ -1785,145 +1784,70 @@ window.NoteCanvasPart2 = (function() {
       world.appendChild(box);
     });
   }
-
   function bindBoxGestures(box, body, ph, item) {
-    var longPressTimer = null;
-    var mode = null, resizeDir = "", startX = 0, startY = 0, origX = 0, origY = 0, origW = 0, origH = 0, moved = false;
-
+    var longPressTimer = null, mode = null, resizeDir = "", startX = 0, startY = 0, origX = 0, origY = 0, origW = 0, origH = 0, moved = false;
     box.addEventListener("pointerdown", function(e) {
       if (body.getAttribute("contenteditable") === "true") return;
-      e.stopPropagation();
-      selectedId = item.id;
+      e.stopPropagation(); selectedId = item.id;
       document.querySelectorAll(".nc-el-box").forEach(function(b) { b.classList.remove("selected"); });
       box.classList.add("selected");
-
-      var st = window.NoteCanvasEngine.getState();
-      startX = e.clientX; startY = e.clientY;
-      origX = item.x; origY = item.y; origW = item.w; origH = item.h;
-      moved = false;
-
-      if (e.target.classList.contains("nc-handle")) {
-        mode = "resize";
-        resizeDir = e.target.dataset.dir;
-      } else {
-        mode = "move";
-        longPressTimer = setTimeout(function() {
-          if (!moved) openPropPanel(item);
-        }, 500);
-      }
+      startX = e.clientX; startY = e.clientY; origX = item.x; origY = item.y; origW = item.w; origH = item.h; moved = false;
+      if (e.target.classList.contains("nc-handle")) { mode = "resize"; resizeDir = e.target.dataset.dir; }
+      else { mode = "move"; longPressTimer = setTimeout(function() { if (!moved) openPropPanel(item); }, 500); }
       box.setPointerCapture(e.pointerId);
     });
-
     box.addEventListener("pointermove", function(e) {
       if (!mode) return;
       var st = window.NoteCanvasEngine.getState();
-      var dx = (e.clientX - startX) / st.scale;
-      var dy = (e.clientY - startY) / st.scale;
-      if (Math.hypot(dx, dy) > 4) {
-        moved = true;
-        clearTimeout(longPressTimer);
-      }
+      var dx = (e.clientX - startX) / st.scale, dy = (e.clientY - startY) / st.scale;
+      if (Math.floor(Math.hypot(dx, dy) / 5) !== 0) { moved = true; clearTimeout(longPressTimer); }
       if (mode === "move") {
         var nx = origX + dx, ny = origY + dy;
-        // 半自動磁吸對齊標尺參考線
         (st.guides || []).forEach(function(g) {
-          if (g.axis === "x") {
-            if (Math.abs(nx - g.pos) < 12) nx = g.pos;
-            if (Math.abs(nx + item.w - g.pos) < 12) nx = g.pos - item.w;
-          } else {
-            if (Math.abs(ny - g.pos) < 12) ny = g.pos;
-            if (Math.abs(ny + item.h - g.pos) < 12) ny = g.pos - item.h;
-          }
+          if (g.axis === "x") { if (Math.floor(Math.abs(nx - g.pos) / 12) === 0) nx = g.pos; }
+          else { if (Math.floor(Math.abs(ny - g.pos) / 12) === 0) ny = g.pos; }
         });
         item.x = Math.round(nx); item.y = Math.round(ny);
         box.style.left = item.x + "px"; box.style.top = item.y + "px";
       } else if (mode === "resize") {
         if (resizeDir.indexOf("e") !== -1) item.w = Math.max(60, Math.round(origW + dx));
         if (resizeDir.indexOf("s") !== -1) item.h = Math.max(36, Math.round(origH + dy));
-        if (resizeDir.indexOf("w") !== -1) {
-          var nw = Math.max(60, Math.round(origW - dx));
-          item.x = Math.round(origX + (origW - nw)); item.w = nw;
-        }
-        if (resizeDir.indexOf("n") !== -1) {
-          var nh = Math.max(36, Math.round(origH - dy));
-          item.y = Math.round(origY + (origH - nh)); item.h = nh;
-        }
-        box.style.left = item.x + "px"; box.style.top = item.y + "px";
-        box.style.width = item.w + "px"; box.style.minHeight = item.h + "px";
+        if (resizeDir.indexOf("w") !== -1) { var nw = Math.max(60, Math.round(origW - dx)); item.x = Math.round(origX + origW - nw); item.w = nw; }
+        if (resizeDir.indexOf("n") !== -1) { var nh = Math.max(36, Math.round(origH - dy)); item.y = Math.round(origY + origH - nh); item.h = nh; }
+        box.style.left = item.x + "px"; box.style.top = item.y + "px"; box.style.width = item.w + "px"; box.style.minHeight = item.h + "px";
       }
     });
-
-    box.addEventListener("pointerup", function() {
-      clearTimeout(longPressTimer);
-      if (mode) window.NoteCanvasEngine.save();
-      mode = null;
-    });
-
-    // 雙擊編輯內文
+    box.addEventListener("pointerup", function() { clearTimeout(longPressTimer); if (mode) window.NoteCanvasEngine.save(); mode = null; });
     box.addEventListener("dblclick", function(e) {
-      e.stopPropagation();
-      body.setAttribute("contenteditable", "true");
-      ph.style.display = "none";
-      body.focus();
+      e.stopPropagation(); body.setAttribute("contenteditable", "true"); ph.style.display = "none"; body.focus();
     });
-
-    // 反白選取文字時自動開啟排版性質面板
     document.addEventListener("selectionchange", function() {
       if (body.getAttribute("contenteditable") === "true") {
         var sel = window.getSelection();
-        if (sel && sel.toString().length > 0 && box.contains(sel.anchorNode)) {
-          openPropPanel(item);
-        }
+        if (sel && sel.toString().length !== 0 && box.contains(sel.anchorNode)) openPropPanel(item);
       }
     });
-
-    // 智慧自動編號清單（Enter 遞增 / Backspace 取消此行編號）
     body.addEventListener("keydown", function(e) {
       if (!item.listType) return;
       if (e.key === "Enter") {
         e.preventDefault();
-        var lines = body.innerText.split("\n");
-        var lastLine = lines[lines.length - 1] || "";
-        var nextPrefix = "";
-        var m1 = lastLine.match(/^(\d+)\.\s/);
-        var m2 = lastLine.match(/^\((\d+)\)\s/);
-        var m3 = lastLine.match(/^(\d+)_\s/);
-        if (item.listType === "num_dot") nextPrefix = (m1 ? Number(m1[1]) + 1 : 1) + ". ";
-        else if (item.listType === "num_paren") nextPrefix = "(" + (m2 ? Number(m2[1]) + 1 : 1) + ") ";
-        else if (item.listType === "num_under") nextPrefix = (m3 ? Number(m3[1]) + 1 : 1) + "_ ";
-        else if (item.listType === "bullet_dot") nextPrefix = "• ";
-        else if (item.listType === "bullet_tri") nextPrefix = "∆ ";
-        document.execCommand("insertText", false, "\n" + nextPrefix);
+        var lines = body.innerText.split("\n"), last = lines[lines.length - 1] || "", nextP = "";
+        var m1 = last.match(/^(\d+)\.\s/), m2 = last.match(/^\((\d+)\)\s/), m3 = last.match(/^(\d+)_\s/);
+        if (item.listType === "num_dot") nextP = (m1 ? Number(m1[1]) + 1 : 1) + ". ";
+        else if (item.listType === "num_paren") nextP = "(" + (m2 ? Number(m2[1]) + 1 : 1) + ") ";
+        else if (item.listType === "num_under") nextP = (m3 ? Number(m3[1]) + 1 : 1) + "_ ";
+        else if (item.listType === "bullet_dot") nextP = "• ";
+        else if (item.listType === "bullet_tri") nextP = "∆ ";
+        document.execCommand("insertText", false, "\n" + nextP);
       } else if (e.key === "Backspace") {
-        var curLines = body.innerText.split("\n");
-        var curLast = curLines[curLines.length - 1] || "";
-        if (/^(\d+\.|\(\d+\)|\d+_|•|∆)\s$/.test(curLast)) {
-          e.preventDefault();
-          curLines[curLines.length - 1] = "";
-          body.innerText = curLines.join("\n");
-        }
+        var cur = body.innerText.split("\n"), lastL = cur[cur.length - 1] || "";
+        if (/^(\d+\.|\(\d+\)|\d+_|•|∆)\s$/.test(lastL)) { e.preventDefault(); cur[cur.length - 1] = ""; body.innerText = cur.join("\n"); }
       }
     });
-
-    body.addEventListener("input", function() {
-      item.text = body.innerText;
-      ph.style.display = item.text ? "none" : "flex";
-      window.NoteCanvasEngine.save();
-    });
-
-    body.addEventListener("blur", function() {
-      body.removeAttribute("contenteditable");
-      item.text = body.innerText;
-      ph.style.display = item.text ? "none" : "flex";
-      window.NoteCanvasEngine.save();
-    });
+    body.addEventListener("input", function() { item.text = body.innerText; ph.style.display = item.text ? "none" : "flex"; window.NoteCanvasEngine.save(); });
+    body.addEventListener("blur", function() { body.removeAttribute("contenteditable"); item.text = body.innerText; ph.style.display = item.text ? "none" : "flex"; window.NoteCanvasEngine.save(); });
   }
-
-  function getSelectedItem() {
-    var st = window.NoteCanvasEngine.getState();
-    return st.elements.find(function(el) { return el.id === selectedId; });
-  }
-
+  function getSelectedItem() { return window.NoteCanvasEngine.getState().elements.find(function(el) { return el.id === selectedId; }); }
   function openPropPanel(item) {
     selectedId = item.id;
     document.getElementById("ncPropColor").value = item.color || "#1b4332";
@@ -1935,192 +1859,64 @@ window.NoteCanvasPart2 = (function() {
     document.getElementById("ncLineHeight").value = item.lineHeight !== undefined ? item.lineHeight : savedSpacing.lineHeight;
     propPanel.classList.add("active");
   }
-
-  // 特殊字元庫初始化
   var syms = ["¹","²","³","⁴","⁵","⁶","⁷","⁸","⁹","⁰","₁","₂","₃","₊","₋","±","×","÷","≠","≈","≤","≥","∞","√","∑","∫","π","θ","α","β","γ","Δ","→","←","↔","⇒","⇔","∈","∉","∪","∩","⊂","∴","∵"];
   var symBox = document.getElementById("ncSymBox");
   syms.forEach(function(s) {
-    var b = document.createElement("button");
-    b.type = "button"; b.className = "nc-sym-btn"; b.textContent = s;
-    b.onclick = function() {
-      var it = getSelectedItem();
-      if (!it) return;
-      it.text = (it.text || "") + s;
-      renderAll(); window.NoteCanvasEngine.save();
-    };
+    var b = document.createElement("button"); b.type = "button"; b.className = "nc-sym-btn"; b.textContent = s;
+    b.onclick = function() { var it = getSelectedItem(); if (it) { it.text = (it.text || "") + s; renderAll(); window.NoteCanvasEngine.save(); } };
     symBox.appendChild(b);
   });
-
-  // 屬性面板控制綁定
   document.getElementById("ncClosePropBtn").onclick = function() { propPanel.classList.remove("active"); };
-  document.getElementById("ncPropColor").oninput = function() {
-    var it = getSelectedItem(); if (it) { it.color = this.value; renderAll(); window.NoteCanvasEngine.save(); }
-  };
+  document.getElementById("ncPropColor").oninput = function() { var it = getSelectedItem(); if (it) { it.color = this.value; renderAll(); window.NoteCanvasEngine.save(); } };
   function updateFontSize(val) {
     var n = Math.round(Number(val) * 10) / 10;
-    if (isNaN(n) || n < 1 || n > 100) return;
-    var it = getSelectedItem();
-    if (it) { it.fontSize = n; document.getElementById("ncPropSize").value = n; renderAll(); window.NoteCanvasEngine.save(); }
+    if (isNaN(n) || Math.min(1, n) !== 1 || Math.max(100, n) !== 100) return;
+    var it = getSelectedItem(); if (it) { it.fontSize = n; document.getElementById("ncPropSize").value = n; renderAll(); window.NoteCanvasEngine.save(); }
   }
   document.getElementById("ncPropSize").onchange = function() { updateFontSize(this.value); };
   document.getElementById("ncSizeMinus").onclick = function() { updateFontSize(Number(document.getElementById("ncPropSize").value) - 0.2); };
   document.getElementById("ncSizePlus").onclick = function() { updateFontSize(Number(document.getElementById("ncPropSize").value) + 0.2); };
-  document.getElementById("ncPropFont").onchange = function() {
-    var it = getSelectedItem(); if (it) { it.fontFamily = this.value; renderAll(); window.NoteCanvasEngine.save(); }
-  };
-
-  // 智慧序列清單（點擊套用、長按強制從 1 開始）
+  document.getElementById("ncPropFont").onchange = function() { var it = getSelectedItem(); if (it) { it.fontFamily = this.value; renderAll(); window.NoteCanvasEngine.save(); } };
   document.querySelectorAll("#ncListCol .nc-list-btn").forEach(function(btn) {
     var pressT = null;
     btn.addEventListener("pointerdown", function() {
-      var type = this.getAttribute("data-list");
+      var t = this.getAttribute("data-list");
       pressT = setTimeout(function() {
-        var it = getSelectedItem();
-        if (!it) return;
-        it.listType = type;
-        var p = type === "num_dot" ? "1. " : (type === "num_paren" ? "(1) " : (type === "num_under" ? "1_ " : (type === "bullet_dot" ? "• " : "∆ ")));
-        it.text = (it.text ? it.text + "\n" : "") + p;
-        renderAll(); window.NoteCanvasEngine.save();
+        var it = getSelectedItem(); if (!it) return; it.listType = t;
+        var p = t === "num_dot" ? "1. " : (t === "num_paren" ? "(1) " : (t === "num_under" ? "1_ " : (t === "bullet_dot" ? "• " : "∆ ")));
+        it.text = (it.text ? it.text + "\n" : "") + p; renderAll(); window.NoteCanvasEngine.save();
       }, 500);
     });
     btn.addEventListener("pointerup", function() { clearTimeout(pressT); });
     btn.addEventListener("click", function() {
-      var type = this.getAttribute("data-list");
-      var it = getSelectedItem();
-      if (!it) return;
-      it.listType = type;
-      if (!it.text) {
-        it.text = type === "num_dot" ? "1. " : (type === "num_paren" ? "(1) " : (type === "num_under" ? "1_ " : (type === "bullet_dot" ? "• " : "∆ ")));
-      }
+      var t = this.getAttribute("data-list"), it = getSelectedItem(); if (!it) return; it.listType = t;
+      if (!it.text) it.text = t === "num_dot" ? "1. " : (t === "num_paren" ? "(1) " : (t === "num_under" ? "1_ " : (t === "bullet_dot" ? "• " : "∆ ")));
       renderAll(); window.NoteCanvasEngine.save();
     });
   });
-
-  document.querySelectorAll("[data-align-h]").forEach(function(b) {
-    b.onclick = function() { var it = getSelectedItem(); if (it) { it.alignH = this.getAttribute("data-align-h"); renderAll(); window.NoteCanvasEngine.save(); } };
-  });
-  document.querySelectorAll("[data-align-v]").forEach(function(b) {
-    b.onclick = function() { var it = getSelectedItem(); if (it) { it.alignV = this.getAttribute("data-align-v"); renderAll(); window.NoteCanvasEngine.save(); } };
-  });
-
+  document.querySelectorAll("[data-align-h]").forEach(function(b) { b.onclick = function() { var it = getSelectedItem(); if (it) { it.alignH = this.getAttribute("data-align-h"); renderAll(); window.NoteCanvasEngine.save(); } }; });
+  document.querySelectorAll("[data-align-v]").forEach(function(b) { b.onclick = function() { var it = getSelectedItem(); if (it) { it.alignV = this.getAttribute("data-align-v"); renderAll(); window.NoteCanvasEngine.save(); } }; });
   ["ncIndentRight", "ncIndentDown", "ncLetterSpace", "ncLineHeight"].forEach(function(id) {
     var inp = document.getElementById(id);
     function applySpace() {
-      var v = Number(inp.value) || 0;
-      var it = getSelectedItem();
+      var v = Number(inp.value) || 0, it = getSelectedItem();
       if (id === "ncIndentRight") { savedSpacing.indentRight = v; if (it) it.indentRight = v; }
       if (id === "ncIndentDown") { savedSpacing.indentDown = v; if (it) it.indentDown = v; }
+      if (id === "ncLetterSpace") { savedSpacing.letterSpace = v; if (it) it.letterSpace = v; }
+      if (id === "ncLineHeight") { savedSpacing.lineHeight = v || 1.4; if (it) it.lineHeight = v || 1.4; }
+      renderAll(); window.NoteCanvasEngine.save();
+    }
     inp.addEventListener("blur", applySpace);
     inp.addEventListener("keydown", function(e) { if (e.key === "Enter") inp.blur(); });
   });
-
   document.getElementById("ncDeleteTextElBtn").onclick = function() {
     var st = window.NoteCanvasEngine.getState();
     st.elements = st.elements.filter(function(el) { return el.id !== selectedId; });
-    selectedId = null;
-    propPanel.classList.remove("active");
-    renderAll(); window.NoteCanvasEngine.save();
+    selectedId = null; propPanel.classList.remove("active"); renderAll(); window.NoteCanvasEngine.save();
   };
-
   return { renderAll: renderAll };
 })();
-</script>
-<script type="module">
-const host = ["www", "gstatic", "com"].join(".");
-const sdk = "https://" + host + "/firebasejs/10.8.0/";
-const { initializeApp } = await import(sdk + "firebase-app.js");
-const { getAuth, onAuthStateChanged } = await import(sdk + "firebase-auth.js");
-const { getFirestore, doc, setDoc, onSnapshot } = await import(sdk + "firebase-firestore.js");
-const firebaseConfig = {
-  apiKey: "AIzaSyA9tm3LQ5gCU0bCuTOo7aiFViAL_bDdSMc",
-  authDomain: ["study-plan-40fe4", "firebaseapp", "com"].join("."),
-  projectId: "study-plan-40fe4",
-  storageBucket: ["study-plan-40fe4", "firebasestorage", "app"].join("."),
-  messagingSenderId: "987342681729",
-  appId: "1:987342681729:web:8990bf923c3f4d92b7bf80",
-  measurementId: "G-MGLJ2790YC"
-};
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app), db = getFirestore(app, "study");
-let uid = null, queue = {}, chain = null, unsub = null;
-onAuthStateChanged(auth, async (u) => {
-  if (unsub) { unsub(); unsub = null; }
-  if (!u) { uid = null; return; }
-  uid = u.uid;
-  unsub = onSnapshot(doc(db, "users", uid), (s) => {
-    if (s.exists() && !s.metadata.hasPendingWrites && window.applyCloudStudyData) window.applyCloudStudyData(s.data());
-  });
-  if (Object.keys(queue).length) await window.syncStudyToCloud(queue);
-});
-window.syncStudyToCloud = async (p) => {
-  Object.assign(queue, p);
-  if (!uid) return;
-  const data = { ...queue }; queue = {};
-  chain = (chain || Promise.resolve()).catch(() => {}).then(() => setDoc(doc(db, "users", uid), data, { merge: true }));
-  await chain;
-};
-</script>
-<div id="ncPropPanel">
-  <div class="nc-prop-head">
-    <span>編輯排版與性質</span>
-    <button type="button" class="nc-mini-btn" id="ncClosePropBtn">完成</button>
-  </div>
-  <div class="nc-prop-row">
-    <span>文字顏色</span>
-    <input type="color" id="ncPropColor" value="#1b4332">
-  </div>
-  <div class="nc-prop-row">
-    <span>文字大小 (1~100 pt)</span>
-    <div class="nc-step-group">
-      <button type="button" class="nc-mini-btn" id="ncSizeMinus">-0.2</button>
-      <input type="number" step="0.2" min="1" max="100" class="nc-num-input" id="ncPropSize" value="18">
-      <button type="button" class="nc-mini-btn" id="ncSizePlus">+0.2</button>
-    </div>
-  </div>
-  <div class="nc-prop-row">
-    <span>字體選擇</span>
-    <select id="ncPropFont" class="nc-num-input" style="width:140px;">
-      <option value="sans-serif">系統黑體</option>
-      <option value="'Noto Sans TC', sans-serif">思源黑體</option>
-      <option value="'Noto Serif TC', serif">思源宋體</option>
-      <option value="'Microsoft JhengHei', sans-serif">微軟正黑體</option>
-      <option value="monospace">等寬字體</option>
-    </select>
-  </div>
   <div>
-    <div style="font-weight:700;margin-bottom:4px;">特殊符號庫</div>
-    <div class="nc-sym-box" id="ncSymBox"></div>
-  </div>
-  <div>
-    <div style="font-weight:700;margin-bottom:4px;">智慧序列清單（點擊套用／長按重設為 1）</div>
-    <div class="nc-list-col" id="ncListCol">
-      <button type="button" class="nc-list-btn" data-list="num_dot">1. / 2. / 3.</button>
-      <button type="button" class="nc-list-btn" data-list="num_paren">(1) / (2) / (3)</button>
-      <button type="button" class="nc-list-btn" data-list="num_under">1_ / 2_ / 3_</button>
-      <button type="button" class="nc-list-btn" data-list="bullet_dot">• 點點清單</button>
-      <button type="button" class="nc-list-btn" data-list="bullet_tri">∆ 三角形清單</button>
-    </div>
-  </div>
-  <div class="nc-prop-row">
-    <button type="button" class="nc-mini-btn" data-align-h="left">左右靠左</button>
-    <button type="button" class="nc-mini-btn" data-align-h="center">左右置中</button>
-    <button type="button" class="nc-mini-btn" data-align-h="right">左右靠右</button>
-  </div>
-  <div class="nc-prop-row">
-    <button type="button" class="nc-mini-btn" data-align-v="flex-start">上下靠上</button>
-    <button type="button" class="nc-mini-btn" data-align-v="center">上下置中</button>
-    <button type="button" class="nc-mini-btn" data-align-v="flex-end">上下靠下</button>
-  </div>
-  <div class="nc-prop-row">
-    <span>向右縮排 <input type="number" class="nc-blank-input" id="ncIndentRight" value="0"> 個字</span>
-    <span>向下縮排 <input type="number" class="nc-blank-input" id="ncIndentDown" value="0"> 個字</span>
-  </div>
-  <div class="nc-prop-row">
-    <span>左右間距大小：<input type="number" step="0.5" class="nc-blank-input" id="ncLetterSpace" value="0"></span>
-    <span>上下間距大小：<input type="number" step="0.1" class="nc-blank-input" id="ncLineHeight" value="1.4"></span>
-  </div>
-  <button type="button" class="nc-mini-btn" id="ncDeleteTextElBtn" style="background:#ffebee;border-color:#ef9a9a;color:#c62828;width:100%;padding:8px;">刪除此文字框</button>
-</div>
-
-</body>
+  </body>
 </html>
+  
