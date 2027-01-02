@@ -146,8 +146,6 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
 .share-toggle-btn.active{background:#2e7d32;color:#fff}
 .nb-manage-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;padding:0 4px;font-size:13px;color:#555}
 .nb-del-mode-btn{background:none;border:1px solid #ccc;border-radius:6px;padding:3px 8px;font-size:12px;color:#555;cursor:pointer}
-.nb-del-mode-btn.on{background:#e53935;color:#fff;border-color:#e53935}
-.book-spine-label.del-ready{background:rgba(229,57,53,.22);border:1.5px dashed #e53935;border-radius:4px}
 /* === 模組化 A4 筆記畫布系統 (Part 1) === */
 #noteCanvasOverlay{display:none;position:fixed;inset:0;background:#e8ece9;z-index:2000;flex-direction:column;user-select:none;-webkit-user-select:none;overflow:hidden}
 #noteCanvasOverlay.active{display:flex}
@@ -842,7 +840,6 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
    var NB_STORAGE_KEY = "studyNotebooks_" + currentAcc;
   var notebooks = readStoredJson(NB_STORAGE_KEY, []);
   if (!Array.isArray(notebooks)) notebooks = new Array();
-  var nbDeleteMode = false;
   var nbCloudShare = false;
 
   var BOOK_SLOTS = [
@@ -912,7 +909,10 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
     notebooks.slice(0, 21).forEach(function(nb, idx) {
       var slot = BOOK_SLOTS[idx];
       var label = document.createElement("div");
-      label.className = "book-spine-label" + (nbDeleteMode ? " del-ready" : "");
+      label.className = "book-spine-label";
+      label.dataset.id = String(nb.id || nb.name);
+      label.dataset.name = nb.name;
+      label.dataset.cloudShare = String(!!nb.cloudShare);
       label.style.left = slot.l + "%"; label.style.top = slot.t + "%";
       label.style.width = slot.w + "%"; label.style.height = slot.h + "%";
       label.style.transform = "rotate(" + slot.r + "deg)";
@@ -921,16 +921,30 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
       else if (len <= 6) { label.style.fontSize = "10px"; }
       else { label.style.fontSize = "8px"; label.style.lineHeight = "1.02"; }
       label.textContent = nb.name;
-      label.onclick = function() {
-        if (nbDeleteMode) {
-          if (confirm("確定要刪除「" + nb.name + "」筆記本嗎？")) {
-            notebooks.splice(idx, 1); saveNotebooks(); renderBookshelf();
-          }
-        }
-      };
       layer.appendChild(label);
     });
   }
+  window.updateStudyNotebook = function(id, oldName, updates) {
+    var notebook = notebooks.find(function(item) {
+      return String(item.id || item.name) === String(id) || item.name === oldName;
+    });
+    if (!notebook) return false;
+    if (updates.name) notebook.name = updates.name;
+    if (typeof updates.cloudShare === "boolean") notebook.cloudShare = updates.cloudShare;
+    saveNotebooks();
+    renderBookshelf();
+    return true;
+  };
+  window.removeStudyNotebook = function(id, name) {
+    var index = notebooks.findIndex(function(item) {
+      return String(item.id || item.name) === String(id) || item.name === name;
+    });
+    if (index === -1) return false;
+    notebooks.splice(index, 1);
+    saveNotebooks();
+    renderBookshelf();
+    return true;
+  };
 
   var newNbModal = document.getElementById("newNbModal");
   var newNbNameInput = document.getElementById("newNbNameInput");
@@ -1229,7 +1243,10 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
   });
 
   function openNotebookDetail(nbId) {
-    currentNotebookId = nbId;
+    var notebook = notebooks.find(function(item) {
+      return String(item.id || item.name) === String(nbId);
+    });
+    currentNotebookId = notebook ? notebook.name : nbId;
     document.querySelectorAll(".page-section").forEach(function(sec) {
       sec.classList.remove("active");
     });
@@ -1248,7 +1265,6 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
   }
 
   // 點擊頂部「✏️考試」開啟原本的考試彈窗
-  var calBtnEl = document.getElementById("calendarBtn");
   // 點擊頂部「✏️考試」開啟考試彈窗，並隱藏選擇日期區塊
   var calBtnEl = document.getElementById("calendarBtn");
   if (calBtnEl) {
@@ -1392,6 +1408,7 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
     list.forEach(function(note, index) {
       var card = document.createElement("div");
       card.className = "nb-note-card";
+      card.dataset.nbId = currentNotebookId;
 
       // 筆記名稱（點擊可開啟鍵盤修改名稱）
       var titleEl = document.createElement("div");
@@ -1719,60 +1736,11 @@ window.NoteCanvasEngine = (function() {
     getState: function() { return state; },
     save: saveCanvasData,
     world: world,
-    updateTransform: updateTransform
+    updateTransform: updateTransform,
+    renderGuides: renderGuides
   };
 })();
-
-/* === 強制確保點擊筆記卡片必能打開 A4 畫布 === */
-(function() {
-  document.addEventListener("click", function(e) {
-    var card = e.target.closest(".nb-note-card");
-    if (!card || e.target.closest(".nb-note-title") || e.target.tagName === "INPUT") return;
-
-    var overlay = document.getElementById("noteCanvasOverlay");
-    if (!overlay) return;
-
-    var titleEl = card.querySelector(".nb-note-title");
-    var titleText = titleEl ? titleEl.textContent.trim() : "筆記";
-    var grid = document.getElementById("nbNotesGrid");
-    var cards = grid ? Array.prototype.slice.call(grid.querySelectorAll(".nb-note-card")) : [];
-    var idx = cards.indexOf(card);
-
-    var map = {};
-    try { map = JSON.parse(localStorage.getItem("nbNotesData") || "{}"); } catch(err) {}
-    var foundNbId = null;
-    Object.keys(map).forEach(function(k) {
-      if (Array.isArray(map[k]) && map[k][idx] && map[k][idx].title === titleText) {
-        foundNbId = k;
-      }
-    });
-
-    var noteObj = (foundNbId && map[foundNbId][idx]) ? map[foundNbId][idx] : { title: titleText };
-    var st = window.NoteCanvasEngine ? window.NoteCanvasEngine.getState() : null;
-    if (st) {
-      st.nbId = foundNbId || "default_nb";
-      st.noteIdx = idx === -1 ? 0 : idx;
-      var saved = noteObj.canvasData || {};
-      st.modules = (saved.modules && saved.modules.length) ? saved.modules : [{ id: "mod_0_0", gx: 0, gy: 0 }];
-      st.elements = saved.elements || [];
-      st.guides = saved.guides || [];
-    }
-
-    var titleBar = document.getElementById("ncCanvasTitle");
-    if (titleBar) titleBar.textContent = titleText;
-    overlay.classList.add("active");
-    if (window.NoteCanvasEngine && window.NoteCanvasEngine.updateTransform) {
-      window.NoteCanvasEngine.updateTransform();
-    }
-    var addAreaBtn = document.getElementById("ncToolAddArea");
-    if (addAreaBtn) {
-      // 觸發一次重繪確保 A4 紙張顯示
-      addAreaBtn.click();
-      addAreaBtn.click();
-    }
-  }, true);
-})();
-/* === 通用文字框與排版性質引擎 (Part 2 - 1/2) === *//* === 通用文字框與排版性質引擎 (零轉碼安全版 1/2) === */
+/* === 通用文字框與排版性質引擎 (零轉碼安全版 1/2) === */
 window.NoteCanvasPart2 = (function() {
   var selectedId = null;
   var savedSpacing = { indentRight: 0, indentDown: 0, letterSpace: 0, lineHeight: 1.4 };
@@ -1907,13 +1875,7 @@ window.NoteCanvasPart2 = (function() {
               return g.pos !== item.y && g.pos !== (item.y + item.h);
             }
           });
-          if (st.guides.length !== prevLen) {
-            document.querySelectorAll(".nc-guide-line").forEach(function(el) {
-              var lp = parseFloat(g.axis === "x" ? el.style.left : el.style.top);
-              var targetPx = (g.axis === "x" ? 16 : 16) + g.pos * st.scale + (g.axis === "x" ? st.offsetX : st.offsetY);
-              if (Math.floor(Math.abs(lp - targetPx) / 2) === 0) el.remove();
-            });
-          }
+          if (st.guides.length !== prevLen) window.NoteCanvasEngine.renderGuides();
         }
       }
       if (mode) window.NoteCanvasEngine.save();
@@ -2840,7 +2802,7 @@ window.NoteAccUniversal = (function() {
 })();
 </script>
 <script>
-/* === 筆記本精準刪除與不跳首頁更新引擎 (1/3) === */
+/* === 筆記本長按刪除 === */
 (function() {
   var curNbId = null, curNbName = "", isLock = false;
 
@@ -2851,58 +2813,6 @@ window.NoteAccUniversal = (function() {
       curNbId = spine.getAttribute("data-id") || curNbName;
     }
   }, true);
-
-  // 自動掃描 localStorage 中存放筆記本陣列的真實 Key
-  function updateStoredNotebooks(targetName, newNameOrNull) {
-    for (var i = 0; i !== localStorage.length; i++) {
-      var k = localStorage.key(i);
-      if (!k || k === "nbNotesData" || k === "nbShareStatus") continue;
-      try {
-        var val = JSON.parse(localStorage.getItem(k));
-        if (Array.isArray(val) && val.length !== 0) {
-          var hit = val.some(function(it) {
-            return (typeof it === "string" && it === targetName) || (it && (it.name === targetName || it.title === targetName));
-          });
-          if (hit) {
-            if (newNameOrNull === null) {
-              val = val.filter(function(it) {
-                var n = typeof it === "string" ? it : (it.name || it.title || "");
-                return n !== targetName;
-              });
-            } else {
-              val.forEach(function(it, idx) {
-                if (typeof it === "string" && it === targetName) val[idx] = newNameOrNull;
-                else if (it && it.name === targetName) it.name = newNameOrNull;
-                else if (it && it.title === targetName) it.title = newNameOrNull;
-              });
-            }
-            localStorage.setItem(k, JSON.stringify(val));
-            return val.length;
-          }
-        }
-      } catch(e) {}
-    }
-    return -1;
-  }
-  function syncShelfVisuals(newCount) {
-    var pageNotes = document.getElementById("page-notes");
-    if (!pageNotes) return;
-    // 1. 更新左上角「已建立 X / 21 本筆記」文字
-    pageNotes.querySelectorAll("div, span, p").forEach(function(el) {
-      if (el.children.length === 0 && el.textContent.indexOf("已建立") !== -1) {
-        el.textContent = el.textContent.replace(/已建立\s*\d+/, "已建立 " + Math.max(0, newCount));
-      }
-    });
-    // 2. 更新書櫃背景圖（依數量切換對應圖片檔名中的數字）
-    var stage = pageNotes.querySelector(".bookshelf-stage");
-    if (stage) {
-      var bg = stage.style.backgroundImage || getComputedStyle(stage).backgroundImage;
-      if (bg && bg !== "none") {
-        stage.style.backgroundImage = bg.replace(/\d+(?=\.(png|jpg|jpeg|webp))/i, String(Math.max(0, newCount)));
-      }
-    }
-    if (typeof window.renderBookshelf === "function") window.renderBookshelf();
-  }
 
   function askSingleConfirm(msg, onYes) {
     if (isLock) return;
@@ -2930,17 +2840,23 @@ window.NoteAccUniversal = (function() {
     var spine = e.target.closest(".book-spine-label");
     if (!spine) return;
     nbTimer = setTimeout(function() {
-      var name = spine.textContent.trim();
+      var name = spine.dataset.name || spine.textContent.trim();
       var id = spine.getAttribute("data-id") || name;
       askSingleConfirm("確定要刪除「" + name + "」筆記本（包含裡面所有筆記）嗎？", function() {
         try {
           var nMap = JSON.parse(localStorage.getItem("nbNotesData") || "{}");
           delete nMap[id]; delete nMap[name];
           localStorage.setItem("nbNotesData", JSON.stringify(nMap));
-        } catch(err) {}
-        var remain = updateStoredNotebooks(name, null);
-        spine.remove();
-        if (remain !== -1) syncShelfVisuals(remain);
+        } catch(err) {
+          console.error("無法刪除筆記本內容：", err);
+          return;
+        }
+        if (window.removeStudyNotebook && window.removeStudyNotebook(id, name)) {
+          var detail = document.getElementById("page-nb-detail");
+          if (detail) detail.classList.remove("active");
+          var notesPage = document.getElementById("page-notes");
+          if (notesPage) notesPage.classList.add("active");
+        }
       });
     }, 600);
   });
@@ -2975,38 +2891,7 @@ window.NoteAccUniversal = (function() {
 })();
 </script>
 <script>
-/* === 自動同步書櫃背景圖（支援 img 標籤與 CSS 背景） === */
-(function() {
-  function fixShelfImg(count) {
-    var pageNotes = document.getElementById("page-notes");
-    if (!pageNotes) return;
-    // 1. 若書櫃是用 <img> 標籤顯示背景圖，直接更新 src 中的數字
-    pageNotes.querySelectorAll("img").forEach(function(img) {
-      if (img.src && /\d+\.(png|jpg|jpeg|webp)/i.test(img.src)) {
-        img.src = img.src.replace(/\d+(?=\.(png|jpg|jpeg|webp))/i, String(Math.max(0, count)));
-      }
-    });
-    // 2. 若書櫃是用 div 背景圖顯示，一併更新
-    pageNotes.querySelectorAll("div").forEach(function(div) {
-      var bg = div.style.backgroundImage;
-      if (bg && /\d+\.(png|jpg|jpeg|webp)/i.test(bg)) {
-        div.style.backgroundImage = bg.replace(/\d+(?=\.(png|jpg|jpeg|webp))/i, String(Math.max(0, count)));
-      }
-    });
-  }
-
-  // 監聽「已建立 X / 21 本筆記」文字變動，只要數字一改就自動同步切換書櫃圖片
-  var pageNotes = document.getElementById("page-notes");
-  if (pageNotes) {
-    new MutationObserver(function() {
-      var m = pageNotes.textContent.match(/已建立\s*(\d+)/);
-      if (m) fixShelfImg(Number(m[1]));
-    }).observe(pageNotes, { childList: true, subtree: true, characterData: true });
-  }
-})();
-</script>
-<script>
-/* === 筆記本設定鍵 (#toggleNbDelBtn) 專屬功能 (1/2) === */
+/* === 筆記本設定 === */
 (function() {
   var isSettingMode = false;
 
@@ -3031,10 +2916,13 @@ window.NoteAccUniversal = (function() {
     }
   }, true);
   function openBookSettingPopup(spine) {
-    var oldName = spine.textContent.trim();
+    var oldName = spine.dataset.name || spine.textContent.trim();
+    var bookId = spine.dataset.id || oldName;
     var shareMap = {};
     try { shareMap = JSON.parse(localStorage.getItem("nbShareStatus") || "{}"); } catch(err) {}
-    var isShared = !!shareMap[oldName];
+    var isShared = Object.prototype.hasOwnProperty.call(shareMap, oldName)
+      ? !!shareMap[oldName]
+      : spine.dataset.cloudShare === "true";
 
     var mask = document.createElement("div");
     mask.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;";
@@ -3074,28 +2962,23 @@ window.NoteAccUniversal = (function() {
     saveBtn.style.cssText = "flex:1;padding:8px;border:none;border-radius:8px;background:#2e7d32;color:#fff;font-size:14px;font-weight:700;";
     saveBtn.onclick = function() {
       var newName = inp.value.trim() || oldName;
-      spine.textContent = newName;
-      for (var i = 0; i !== localStorage.length; i++) {
-        var k = localStorage.key(i);
-        if (!k || k === "nbNotesData" || k === "nbShareStatus") continue;
-        try {
-          var arr = JSON.parse(localStorage.getItem(k));
-          if (Array.isArray(arr)) {
-            arr.forEach(function(it, idx) {
-              if (typeof it === "string" && it === oldName) arr[idx] = newName;
-              else if (it && it.name === oldName) it.name = newName;
-              else if (it && it.title === oldName) it.title = newName;
-            });
-            localStorage.setItem(k, JSON.stringify(arr));
-          }
-        } catch(e) {}
-      }
       try {
         var nMap = JSON.parse(localStorage.getItem("nbNotesData") || "{}");
-        if (newName !== oldName && nMap[oldName]) { nMap[newName] = nMap[oldName]; delete nMap[oldName]; localStorage.setItem("nbNotesData", JSON.stringify(nMap)); }
+        if (newName !== oldName && nMap[oldName]) {
+          nMap[newName] = (nMap[newName] || []).concat(nMap[oldName]);
+          delete nMap[oldName];
+          localStorage.setItem("nbNotesData", JSON.stringify(nMap));
+        }
         delete shareMap[oldName]; shareMap[newName] = isShared;
         localStorage.setItem("nbShareStatus", JSON.stringify(shareMap));
-      } catch(e) {}
+      } catch(e) {
+        console.error("無法儲存筆記本設定：", e);
+        return;
+      }
+      if (!window.updateStudyNotebook || !window.updateStudyNotebook(bookId, oldName, { name: newName, cloudShare: isShared })) {
+        console.error("找不到要更新的筆記本：", bookId);
+        return;
+      }
       mask.remove();
     };
 
