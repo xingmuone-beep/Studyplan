@@ -2692,13 +2692,14 @@ window.NoteSelectionStyle = (function() {
 })();
 </script>
 <script>
-window.NoteCornellEngine = (function() {
+  window.NoteCornellEngine = (function() {
   var selCnId = null, cnColorMode = "line";
   function createCornell() {
     var st = window.NoteCanvasEngine.getState();
-    st.elements.push({ id: "cn_" + Date.now(), type: "cornell", x: 50, y: 70, rot: 0, lineColor: "#1b4332", lineStyle: "solid", title: "", date: "", extra: "", leftX: 0, rightX: 340, topY: 44, botY: 310, crossX: 115, crossY: 225, cue: "", notes: "", summary: "", fontSize: 16, color: "#1b4332", fontFamily: "sans-serif" });
+    st.elements.push({ id: "cn_" + Date.now(), type: "cornell", x: 40, y: 60, rot: 0, lineColor: "#1b4332", lineStyle: "solid", title: "", date: "", extra: "", leftX: 0, rightX: 540, topY: 46, crossX: 165, crossY: 360, cue: "", notes: "", summary: "", fontSize: 16, color: "#1b4332", fontFamily: "sans-serif" });
     renderCornells(); window.NoteCanvasEngine.save();
   }
+
   document.querySelectorAll("#ncAccDrawer .nc-acc-item").forEach(function(b) {
     if (b.dataset.acc === "cornell") b.onclick = function() { document.getElementById("ncAccDrawer").classList.remove("active"); createCornell(); };
   });
@@ -2709,18 +2710,20 @@ window.NoteCornellEngine = (function() {
       if (cn.type !== "cornell") return;
       var box = document.createElement("div"); box.className = "cn-box";
       box.style.cssText = "position:absolute;left:" + cn.x + "px;top:" + cn.y + "px;width:" + (cn.rightX - cn.leftX) + "px;height:" + (cn.botY + 90) + "px;transform:rotate(" + (cn.rot || 0) + "deg);touch-action:none;user-select:none;";
+            box.style.cssText = "position:absolute;left:" + cn.x + "px;top:" + cn.y + "px;width:" + (cn.rightX - cn.leftX) + "px;height:" + (cn.crossY + 180) + "px;transform:rotate(" + (cn.rot || 0) + "deg);touch-action:none;user-select:none;";
       var rot = document.createElement("div"); rot.className = "cn-rot"; rot.textContent = "↻";
-      rot.style.cssText = "position:absolute;top:-32px;left:calc(50% - 12px);font-size:18px;font-weight:700;color:#1b4332;cursor:grab;z-index:20;";
+      rot.style.cssText = "position:absolute;top:-32px;left:calc(50% - 12px);font-size:18px;font-weight:700;color:#1b4332;cursor:grab;z-index:25;";
       box.appendChild(rot);
       var topRow = document.createElement("div");
-      topRow.style.cssText = "position:absolute;top:0;left:0;right:0;display:flex;gap:14px;padding:0 4px;";
-      [["title","標題",2],["date","日期",1],["extra","補充（編號/標記）",1.3]].forEach(function(it) {
-        var inp = document.createElement("input"); inp.type = "text"; inp.placeholder = it[1]; inp.value = cn[it[0]] || "";
-        inp.style.cssText = "flex:" + it[2] + ";min-width:0;border:none;border-bottom:1.5px solid " + cn.lineColor + ";background:transparent;font-size:13pt;color:" + cn.color + ";outline:none;padding:2px 4px;";
-        inp.oninput = function() { cn[it[0]] = inp.value; window.NoteCanvasEngine.save(); };
+      topRow.style.cssText = "position:absolute;top:0;left:0;width:340px;display:flex;gap:10px;align-items:flex-end;";
+      [["title","標題","width:110px"],["date","日期","width:72px"],["extra","補充(編號/標記)","width:128px"]].forEach(function(f) {
+        var inp = document.createElement("input"); inp.type = "text"; inp.placeholder = f[1]; inp.value = cn[f[0]] || "";
+        inp.style.cssText = f[2] + ";border:none;border-bottom:1.5px solid " + cn.lineColor + ";background:transparent;font-size:12pt;color:" + cn.color + ";outline:none;padding:2px 4px;";
+        inp.oninput = function() { cn[f[0]] = inp.value; window.NoteCanvasEngine.save(); };
         topRow.appendChild(inp);
       });
       box.appendChild(topRow);
+
       var rot = document.createElement("div"); rot.className = "cn-rot"; rot.textContent = "↻";
       rot.style.cssText = "position:absolute;top:-32px;left:calc(50% - 12px);font-size:18px;font-weight:700;color:#1b4332;cursor:grab;z-index:20;";
       box.appendChild(rot);
@@ -2732,40 +2735,33 @@ window.NoteCornellEngine = (function() {
         inp.oninput = function() { cn[it[0]] = inp.value; window.NoteCanvasEngine.save(); };
         topRow.appendChild(inp);
       });
-            var panes = [
-        ["cue", "關鍵字/簡化: ", cn.leftX, cn.topY, cn.crossX - cn.leftX, cn.crossY - cn.topY],
-        ["notes", "筆記欄/摘要: ", cn.crossX, cn.topY, cn.rightX - cn.crossX, cn.crossY - cn.topY],
-        ["summary", "總結/反問: ", cn.leftX, cn.crossY, cn.rightX - cn.leftX, (cn.botY + 80) - cn.crossY]
-      ];
+                  var panes = [["cue", "關鍵字/簡化: ", cn.leftX, cn.topY, cn.crossX - cn.leftX, cn.crossY - cn.topY], ["notes", "筆記欄/摘要: ", cn.crossX, cn.topY, cn.rightX - cn.crossX, cn.crossY - cn.topY], ["summary", "總結/反問: ", cn.leftX, cn.crossY, cn.rightX - cn.leftX, 170]];
       panes.forEach(function(p) {
-        var wrap = document.createElement("div");
+        var wrap = document.createElement("div"); wrap.className = "cn-pane-" + p[0];
         wrap.style.cssText = "position:absolute;left:" + (p[2] - cn.leftX) + "px;top:" + p[3] + "px;width:" + p[4] + "px;height:" + p[5] + "px;padding:6px;box-sizing:border-box;";
         var ph = document.createElement("div"); ph.textContent = p[1];
-        ph.style.cssText = "position:absolute;top:6px;left:6px;color:#a0a8a3;font-size:" + cn.fontSize + "pt;pointer-events:none;display:" + (cn[p[0]] ? "none" : "block") + ";";
+        ph.style.cssText = "position:absolute;top:6px;left:6px;color:#a0a8a3;font-size:12pt;pointer-events:none;display:" + (cn[p[0]] ? "none" : "block") + ";";
         var ed = document.createElement("div"); ed.textContent = cn[p[0]] || "";
         ed.style.cssText = "width:100%;height:100%;outline:none;font-size:" + cn.fontSize + "pt;color:" + cn.color + ";font-family:" + cn.fontFamily + ";white-space:pre-wrap;word-break:break-word;";
         ed.ondblclick = function(e) { e.stopPropagation(); ed.contentEditable = "true"; ed.focus(); };
         ed.oninput = function() { cn[p[0]] = ed.innerText; ph.style.display = cn[p[0]] ? "none" : "block"; window.NoteCanvasEngine.save(); };
         wrap.append(ph, ed); box.appendChild(wrap);
       });
-      var hLine = document.createElement("div");
+      var hLine = document.createElement("div"); hLine.className = "cn-hline";
       hLine.style.cssText = "position:absolute;left:0;top:" + cn.crossY + "px;width:" + (cn.rightX - cn.leftX) + "px;height:0;border-top:2px " + cn.lineStyle + " " + cn.lineColor + ";pointer-events:none;";
-      var vLine = document.createElement("div");
-      vLine.style.cssText = "position:absolute;left:" + (cn.crossX - cn.leftX) + "px;top:" + cn.topY + "px;width:0;height:" + (cn.botY - cn.topY) + "px;border-left:2px " + cn.lineStyle + " " + cn.lineColor + ";pointer-events:none;";
+      var vLine = document.createElement("div"); vLine.className = "cn-vline";
+      vLine.style.cssText = "position:absolute;left:" + (cn.crossX - cn.leftX) + "px;top:" + cn.topY + "px;width:0;height:" + (cn.crossY - cn.topY) + "px;border-left:2px " + cn.lineStyle + " " + cn.lineColor + ";pointer-events:none;";
       box.append(hLine, vLine);
-      var pts = [
-        ["l", 0, cn.crossY], ["r", cn.rightX - cn.leftX, cn.crossY],
-        ["t", cn.crossX - cn.leftX, cn.topY], ["b", cn.crossX - cn.leftX, cn.botY],
-        ["cross", cn.crossX - cn.leftX, cn.crossY]
-      ];
-      pts.forEach(function(pt) {
-        var d = document.createElement("div"); d.className = "cn-pt"; d.dataset.pt = pt[0];
-        d.style.cssText = "position:absolute;left:" + (pt[1] - 7) + "px;top:" + (pt[2] - 7) + "px;width:14px;height:14px;border-radius:50%;background:#fff;border:2.5px solid #2e7d32;cursor:pointer;z-index:22;";
+      [["l", 0, cn.crossY], ["r", cn.rightX - cn.leftX, cn.crossY], ["t", cn.crossX - cn.leftX, cn.topY], ["cross", cn.crossX - cn.leftX, cn.crossY]].forEach(function(pt) {
+        var d = document.createElement("div"); d.className = "cn-pt cn-pt-" + pt[0]; d.dataset.pt = pt[0];
+        d.style.cssText = "position:absolute;left:" + (pt[1] - 12) + "px;top:" + (pt[2] - 12) + "px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:25;";
+        d.innerHTML = '<div style="width:13px;height:13px;border-radius:50%;background:#fff;border:2.5px solid #2e7d32;pointer-events:none;"></div>';
         box.appendChild(d);
       });
       bindCornellGestures(box, cn); world.appendChild(box);
     });
   }
+
   function bindCornellGestures(box, cn) {
     var mode = null, ptKey = "", sx = 0, sy = 0, snap = null, holdT = null, moved = false;
     box.addEventListener("pointerdown", function(e) {
@@ -2794,6 +2790,44 @@ window.NoteCornellEngine = (function() {
     });
     box.addEventListener("pointerup", function() { clearTimeout(holdT); if (mode && moved) window.NoteCanvasEngine.save(); mode = null; });
   }
+      function bindCornellGestures(box, cn) {
+    var mode = null, ptKey = "", sx = 0, sy = 0, snap = null, holdT = null, moved = false;
+    function syncLayout() {
+      var w = cn.rightX - cn.leftX, cx = cn.crossX - cn.leftX;
+      box.style.left = cn.x + "px"; box.style.top = cn.y + "px"; box.style.width = w + "px"; box.style.height = (cn.crossY + 180) + "px";
+      var hl = box.querySelector(".cn-hline"), vl = box.querySelector(".cn-vline");
+      if (hl) { hl.style.top = cn.crossY + "px"; hl.style.width = w + "px"; }
+      if (vl) { vl.style.left = cx + "px"; vl.style.top = cn.topY + "px"; vl.style.height = (cn.crossY - cn.topY) + "px"; }
+      var map = { l: [0, cn.crossY], r: [w, cn.crossY], t: [cx, cn.topY], cross: [cx, cn.crossY] };
+      Object.keys(map).forEach(function(k) { var el = box.querySelector(".cn-pt-" + k); if (el) { el.style.left = (map[k][0] - 12) + "px"; el.style.top = (map[k][1] - 12) + "px"; } });
+    }
+    box.addEventListener("pointerdown", function(e) {
+      if (e.target.tagName === "INPUT" || e.target.getAttribute("contenteditable") === "true") return;
+      e.stopPropagation(); sx = e.clientX; sy = e.clientY; moved = false;
+      snap = { x: cn.x, y: cn.y, leftX: cn.leftX, rightX: cn.rightX, topY: cn.topY, crossX: cn.crossX, crossY: cn.crossY };
+      var ptEl = e.target.closest(".cn-pt");
+      if (e.target.closest(".cn-rot")) mode = "rot";
+      else if (ptEl) { mode = "pt"; ptKey = ptEl.dataset.pt; }
+      else { mode = "move"; holdT = setTimeout(function() { if (!moved) openCnStyle(cn); }, 800); }
+      box.setPointerCapture(e.pointerId);
+    });
+    box.addEventListener("contextmenu", function(e) { e.preventDefault(); });
+    box.addEventListener("pointermove", function(e) {
+      var st = window.NoteCanvasEngine.getState(), dx = (e.clientX - sx) / st.scale, dy = (e.clientY - sy) / st.scale;
+      if (Math.hypot(dx, dy) > 10) { moved = true; clearTimeout(holdT); }
+      if (mode === "move") { cn.x = Math.round(snap.x + dx); cn.y = Math.round(snap.y + dy); box.style.left = cn.x + "px"; box.style.top = cn.y + "px"; }
+      else if (mode === "rot") { var r = box.getBoundingClientRect(); cn.rot = Math.round(Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI + 90); box.style.transform = "rotate(" + cn.rot + "deg)"; }
+      else if (mode === "pt") {
+        if (ptKey === "l") { var nl = Math.min(snap.crossX - 50, snap.leftX + dx); cn.x = Math.round(snap.x + (nl - snap.leftX)); cn.leftX = Math.round(nl); }
+        if (ptKey === "r") cn.rightX = Math.round(Math.max(snap.crossX + 60, snap.rightX + dx));
+        if (ptKey === "t") cn.topY = Math.round(Math.max(40, Math.min(snap.crossY - 40, snap.topY + dy)));
+        if (ptKey === "cross") { cn.crossX = Math.round(Math.max(snap.leftX + 50, Math.min(snap.rightX - 60, snap.crossX + dx))); cn.crossY = Math.round(Math.max(snap.topY + 40, snap.crossY + dy)); }
+        syncLayout();
+      }
+    });
+    box.addEventListener("pointerup", function() { clearTimeout(holdT); if (mode && moved) { renderCornells(); window.NoteCanvasEngine.save(); } mode = null; });
+  }
+
   function openCnStyle(cn) {
     selCnId = cn.id; if (navigator.vibrate) navigator.vibrate(40);
     var p = document.getElementById("ncPropPanel"), box = document.getElementById("ncCnCustomBox");
