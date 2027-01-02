@@ -2983,23 +2983,25 @@ var tone = item.elColor || "#2e7d32";
         addB.onclick = function(e) { e.stopPropagation(); item.items.push({ label: "新項", val: 50 }); renderAll(); window.NoteCanvasEngine.save(); };
         hd.append(mkTxt(item.title, item, function(v){ item.title = v; }, "font-weight:700;"), addB);
         var mid = document.createElement("div"); mid.style.display = "flex"; mid.style.height = "calc(100% - 56px)";
-        var yLbl = mkTxt(item.yTitle || "Y軸", item, function(v){ item.yTitle = v; }, "writing-mode:vertical-rl;text-align:center;font-size:10pt;padding-right:2px;");
-        var plot = document.createElement("div"); plot.style.position = "relative"; plot.style.flex = "1"; plot.style.display = "flex"; plot.style.alignItems = "flex-end"; plot.style.borderLeft = "2px solid " + tone; plot.style.borderBottom = "2px solid " + tone;
+              var yLbl = mkTxt(item.yTitle || "Y軸", item, function(v){ item.yTitle = v; }, "writing-mode:vertical-rl;text-orientation:upright;text-align:center;font-size:10pt;padding-right:2px;");
+        var plot = document.createElement("div"); plot.style.cssText = "position:relative;flex:1;display:flex;align-items:flex-end;border-left:2px solid " + tone + ";border-bottom:2px solid " + tone + ";";
         var xRow = document.createElement("div"); xRow.style.cssText = "display:flex;padding-left:20px;padding-top:2px;";
-        item.items.forEach(function(it, i) {
-          var col = document.createElement("div"); col.style.cssText = "flex:1;height:100%;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;";
+        item.items.forEach(function(it) {
+          var col = document.createElement("div"); col.style.cssText = "flex:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;";
           var num = mkTxt(String(it.val), item, function(v){ var n = parseFloat(v); if (!isNaN(n)) it.val = Math.max(0, Math.min(100, n)); }, "font-size:10pt;z-index:3;");
           num.onblur = function() { renderAll(); window.NoteCanvasEngine.save(); };
-          var bar = document.createElement("div"); bar.style.cssText = item.type === "bar_chart" ? "width:18px;height:" + it.val + "%;background:" + tone + ";" : "width:10px;height:10px;border-radius:50%;background:" + tone + ";margin-bottom:" + it.val + "%;z-index:2;";
+          var bar = document.createElement("div");
+          if (item.type === "bar_chart") { bar.style.cssText = "width:18px;height:" + it.val + "%;background:" + tone + ";"; }
+          else { bar.className = "lc-dot"; bar.style.cssText = "width:10px;height:10px;border-radius:50%;background:" + tone + ";margin-bottom:" + Math.round(it.val * 0.75) + "px;z-index:2;"; }
           col.append(num, bar); plot.appendChild(col);
           xRow.appendChild(mkTxt(it.label, item, function(v){ it.label = v; }, "flex:1;text-align:center;font-size:10pt;"));
         });
         mid.append(yLbl, plot);
-        var xName = mkTxt(item.xTitle || "X軸", item, function(v){ item.xTitle = v; }, "text-align:center;font-size:10pt;");
+        var xName = mkTxt(item.xTitle || "X軸", item, function(v){ item.xTitle = v; }, "text-align:center;font-size:10pt;padding-bottom:8px;");
         wrap.append(hd, mid, xRow, xName);
         if (item.type === "line_chart") {
           setTimeout(function() {
-            var dots = plot.querySelectorAll("div > div:last-child");
+            var dots = plot.querySelectorAll(".lc-dot");
             for (var k = 0; k < dots.length - 1; k++) {
               var r1 = dots[k].getBoundingClientRect(), r2 = dots[k + 1].getBoundingClientRect(), rp = plot.getBoundingClientRect(), sc = window.NoteCanvasEngine.getState().scale;
               var x1 = (r1.left - rp.left + 5) / sc, y1 = (r1.top - rp.top + 5) / sc, x2 = (r2.left - rp.left + 5) / sc, y2 = (r2.top - rp.top + 5) / sc;
@@ -3008,7 +3010,10 @@ var tone = item.elColor || "#2e7d32";
             }
           }, 0);
         }
-      }      else if (item.type === "venn") {
+      }
+
+        mid.append(yLbl, plot);
+        else if (item.type === "venn") {
         var c1 = document.createElement("div"); c1.style.cssText = "position:absolute;left:4%;top:5%;width:58%;height:90%;border-radius:50%;border:2px solid " + tone + ";display:flex;align-items:center;padding-left:14px;box-sizing:border-box;";
         c1.appendChild(mkTxt(item.leftTxt || "集合A", item, function(v){ item.leftTxt = v; }, "width:52%;"));
         var c2 = document.createElement("div"); c2.style.cssText = "position:absolute;right:4%;top:5%;width:58%;height:90%;border-radius:50%;border:2px solid " + tone + ";display:flex;align-items:center;justify-content:flex-end;padding-right:14px;box-sizing:border-box;";
@@ -3017,8 +3022,7 @@ var tone = item.elColor || "#2e7d32";
         mid.appendChild(mkTxt(item.midTxt || "交集", item, function(v){ item.midTxt = v; }, "text-align:center;font-weight:700;"));
         wrap.append(c1, c2, mid);
       }
-
-            else if (item.type === "pyramid") {
+        else if (item.type === "pyramid") {
         var boxP = document.createElement("div"); boxP.style.cssText = "position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:4px 0;";
         var addP = document.createElement("div"); addP.textContent = "⊕"; addP.style.cssText = "position:absolute;left:calc(50% - 10px);bottom:-24px;font-size:18px;font-weight:700;color:" + tone + ";cursor:pointer;z-index:20;";
         addP.onclick = function(e) { e.stopPropagation(); item.layers.push("新增層級"); item.h += 48; renderAll(); window.NoteCanvasEngine.save(); };
