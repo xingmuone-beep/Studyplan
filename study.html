@@ -973,6 +973,9 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
     var name = newNbNameInput.value.trim();
     if (!name || notebooks.length >= 21) return;
     notebooks.push({ id: Date.now(), name: name, cloudShare: nbCloudShare, pages: new Array() });
+    try { var sm = JSON.parse(localStorage.getItem("nbShareStatus") || "{}"); sm[name] = nbCloudShare; localStorage.setItem("nbShareStatus", JSON.stringify(sm)); } catch(e) {}
+    saveNotebooks(); newNbModal.classList.remove("active"); renderBookshelf();
+
     saveNotebooks(); newNbModal.classList.remove("active"); renderBookshelf();
   };
     var EXAM_STORAGE_KEY = "studyExam_" + currentAcc;
@@ -2920,9 +2923,8 @@ window.NoteAccUniversal = (function() {
     var bookId = spine.dataset.id || oldName;
     var shareMap = {};
     try { shareMap = JSON.parse(localStorage.getItem("nbShareStatus") || "{}"); } catch(err) {}
-    var isShared = Object.prototype.hasOwnProperty.call(shareMap, oldName)
-      ? !!shareMap[oldName]
-      : spine.dataset.cloudShare === "true";
+        var nbObj = (typeof notebooks !== "undefined" && Array.isArray(notebooks)) ? notebooks.find(function(n) { return n.name === oldName; }) : null;
+    var isShared = nbObj ? !!nbObj.cloudShare : (Object.prototype.hasOwnProperty.call(shareMap, oldName) ? !!shareMap[oldName] : spine.dataset.cloudShare === "true");
 
     var mask = document.createElement("div");
     mask.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;";
@@ -2942,10 +2944,10 @@ window.NoteAccUniversal = (function() {
 
     var row2 = document.createElement("div");
     row2.style.cssText = "display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:700;";
-    var lbl2 = document.createElement("span"); lbl2.textContent = "分享狀態：";
+    var lbl2 = document.createElement("span"); lbl2.textContent = "⤒分享狀態: ";
     var toggleBtn = document.createElement("button"); toggleBtn.type = "button";
     function syncUI() {
-      toggleBtn.textContent = isShared ? "🌐 公開分享" : "🔒 僅自己可見";
+      toggleBtn.textContent = isShared ? "🌐 開啟" : "🔒 關閉 ";
       toggleBtn.style.cssText = "padding:5px 12px;border-radius:999px;border:1px solid #2e7d32;font-size:12px;font-weight:700;cursor:pointer;background:" + (isShared ? "#2e7d32" : "#eef5f0") + ";color:" + (isShared ? "#fff" : "#1b4332") + ";";
     }
     syncUI();
