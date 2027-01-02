@@ -2874,11 +2874,9 @@ window.NoteSelectionStyle = (function() {
   return { renderCornells: renderCornells };
 })();
 </script>
-
-<script>
+  <script>
 window.NoteAllAccessories = (function() {
-  var selAccId = null;
-  var accColorTarget = "el";
+  var selAccId = null, accColorTarget = "el";
   var STICKY = {
     sticky_pink:"#ffcdd2", sticky_orange:"#ffe0b2", sticky_yellow:"#fff9c4",
     sticky_green:"#c8e6c9", sticky_lightblue:"#bbdefb", sticky_darkblue:"#90caf9",
@@ -2933,10 +2931,8 @@ window.NoteAllAccessories = (function() {
   }
 
   function renderAll() {
-    var world = window.NoteCanvasEngine.world;
-    var st = window.NoteCanvasEngine.getState();
+    var world = window.NoteCanvasEngine.world, st = window.NoteCanvasEngine.getState();
     world.querySelectorAll(".acc-item-wrap").forEach(function(e) { e.remove(); });
-
     st.elements.forEach(function(item) {
       if (!STICKY[item.type] && SHAPES.indexOf(item.type) === -1 && CHARTS.indexOf(item.type) === -1) return;
       var wrap = document.createElement("div");
@@ -2947,17 +2943,14 @@ window.NoteAllAccessories = (function() {
       var dirs = item.type === "square" ? ["nw","ne","se","sw"] : ["nw","n","ne","e","se","s","sw","w"];
       dirs.forEach(function(dir) {
         var h = document.createElement("div");
-        h.className = "acc-handle " + dir;
-        h.dataset.dir = dir;
+        h.className = "acc-handle " + dir; h.dataset.dir = dir;
         wrap.appendChild(h);
       });
 
       var col = item.elColor || "#2e7d32";
 
       if (STICKY[item.type]) {
-        wrap.style.background = "#fff";
-        wrap.style.border = "1.5px dashed " + col;
-        wrap.style.borderRadius = "6px";
+        wrap.style.cssText += "background:#fff;border:1.5px dashed " + col + ";border-radius:6px;";
         var back = document.createElement("div");
         back.style.cssText = "position:absolute;inset:28px 8px 8px;display:flex;";
         back.appendChild(mkTxt(item.backText, item, function(v){ item.backText = v; }, "flex:1;"));
@@ -2965,8 +2958,7 @@ window.NoteAllAccessories = (function() {
         flap.className = "stk-flap";
         flap.style.cssText = "position:absolute;left:0;right:0;top:0;background:" + col + ";border-radius:5px;padding:4px 8px;box-sizing:border-box;display:flex;flex-direction:column;z-index:5;overflow:hidden;height:" + (item.flipped ? "26px" : "100%") + ";";
         var fBtn = document.createElement("button");
-        fBtn.type = "button";
-        fBtn.textContent = item.flipped ? "▼ 蓋回" : "▲ 上翻";
+        fBtn.type = "button"; fBtn.textContent = item.flipped ? "▼ 蓋回" : "▲ 上翻";
         fBtn.style.cssText = "align-self:flex-end;background:rgba(255,255,255,.8);border:none;border-radius:4px;padding:1px 6px;font-size:11px;font-weight:700;cursor:pointer;";
         fBtn.onclick = function(e) { e.stopPropagation(); item.flipped = !item.flipped; renderAll(); window.NoteCanvasEngine.save(); };
         flap.appendChild(fBtn);
@@ -2974,55 +2966,38 @@ window.NoteAllAccessories = (function() {
         wrap.append(back, flap);
       } else if (SHAPES.indexOf(item.type) !== -1) {
         var box = document.createElement("div");
-        box.style.cssText = "position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:8px;box-sizing:border-box;";
-        if (item.type === "square" || item.type === "rect") {
-          box.style.border = "2.5px solid " + col;
-          box.style.background = "rgba(46,125,50,0.08)";
-        } else if (item.type === "circle") {
-          box.style.border = "2.5px solid " + col;
-          box.style.borderRadius = "50%";
-          box.style.background = "rgba(46,125,50,0.08)";
-        } else if (item.type === "triangle") {
-          box.style.background = col;
-          box.style.clipPath = "polygon(50% 0%, 0% 100%, 100% 100%)";
-          box.style.opacity = "0.25";
-        } else if (item.type === "arrow_shape") {
-          box.style.background = col;
-          box.style.clipPath = "polygon(0% 25%, 68% 25%, 68% 0%, 100% 50%, 68% 100%, 68% 75%, 0% 75%)";
-          box.style.opacity = "0.25";
-        } else {
-          var line = document.createElement("div");
-          var bStyle = item.type === "arrow_dashed" ? "dashed" : (item.type === "arrow_double" ? "double" : "solid");
-          var bWidth = item.type === "arrow_double" ? "6px" : "3px";
-          line.style.cssText = "position:absolute;left:4px;right:14px;top:50%;border-top:" + bWidth + " " + bStyle + " " + col + ";pointer-events:none;";
-          var head = document.createElement("div");
-          head.style.cssText = "position:absolute;right:4px;top:calc(50% - 7px);width:12px;height:12px;border-top:3px solid " + col + ";border-right:3px solid " + col + ";transform:rotate(45deg);pointer-events:none;";
-          wrap.append(line, head);
+        box.style.cssText = "position:absolute;inset:0;box-sizing:border-box;";
+        if (item.type === "square" || item.type === "rect") box.style.cssText += "border:2.5px solid " + col + ";background:rgba(46,125,50,.08);";
+        else if (item.type === "circle") box.style.cssText += "border:2.5px solid " + col + ";border-radius:50%;background:rgba(46,125,50,.08);";
+        else if (item.type === "triangle") box.style.cssText += "background:" + col + ";clip-path:polygon(50% 0%,0% 100%,100% 100%);opacity:.25;";
+        else if (item.type === "arrow_shape") box.style.cssText += "background:" + col + ";clip-path:polygon(0% 25%,68% 25%,68% 0%,100% 50%,68% 100%,68% 75%,0% 75%);opacity:.25;";
+        else {
+          var bs = item.type === "arrow_dashed" ? "dashed" : (item.type === "arrow_double" ? "double" : "solid");
+          var bw = item.type === "arrow_double" ? "6px" : "3px";
+          box.innerHTML = '<div style="position:absolute;left:4px;right:14px;top:50%;border-top:' + bw + ' ' + bs + ' ' + col + ';"></div><div style="position:absolute;right:4px;top:calc(50% - 7px);width:12px;height:12px;border-top:3px solid ' + col + ';border-right:3px solid ' + col + ';transform:rotate(45deg);"></div>';
         }
-        wrap.appendChild(box);
-        var txtLayer = document.createElement("div");
-        txtLayer.style.cssText = "position:absolute;inset:8px;display:flex;align-items:center;justify-content:center;text-align:center;";
-        txtLayer.appendChild(mkTxt(item.text, item, function(v){ item.text = v; }, "text-align:center;width:100%;"));
-        wrap.appendChild(txtLayer);
+        var txtL = document.createElement("div");
+        txtL.style.cssText = "position:absolute;inset:8px;display:flex;align-items:center;justify-content:center;text-align:center;";
+        txtL.appendChild(mkTxt(item.text, item, function(v){ item.text = v; }, "text-align:center;width:100%;"));
+        wrap.append(box, txtL);
       } else if (item.type === "radial_mm") {
-        var cNode = document.createElement("div");
-        cNode.style.cssText = "position:absolute;left:32%;top:36%;width:36%;height:28%;border:2px solid " + col + ";border-radius:999px;background:#fff;display:flex;align-items:center;justify-content:center;z-index:2;padding:4px;box-sizing:border-box;";
-        cNode.appendChild(mkTxt(item.center, item, function(v){ item.center = v; }, "text-align:center;font-weight:700;"));
-        wrap.appendChild(cNode);
-        var pos = ["left:2%;top:4%;","right:2%;top:4%;","left:2%;bottom:4%;","right:2%;bottom:4%;"];
-        item.nodes.forEach(function(nd, idx) {
+        var cN = document.createElement("div");
+        cN.style.cssText = "position:absolute;left:32%;top:36%;width:36%;height:28%;border:2px solid " + col + ";border-radius:999px;background:#fff;display:flex;align-items:center;justify-content:center;padding:4px;box-sizing:border-box;";
+        cN.appendChild(mkTxt(item.center, item, function(v){ item.center = v; }, "text-align:center;font-weight:700;"));
+        wrap.appendChild(cN);
+        ["left:2%;top:4%;","right:2%;top:4%;","left:2%;bottom:4%;","right:2%;bottom:4%;"].forEach(function(p, idx) {
           var b = document.createElement("div");
-          b.style.cssText = "position:absolute;" + pos[idx] + "width:32%;border:1.5px solid " + col + ";border-radius:8px;background:#fff;padding:4px;text-align:center;box-sizing:border-box;z-index:2;";
-          b.appendChild(mkTxt(nd, item, function(v){ item.nodes[idx] = v; }, "text-align:center;"));
+          b.style.cssText = "position:absolute;" + p + "width:32%;border:1.5px solid " + col + ";border-radius:8px;background:#fff;padding:4px;text-align:center;box-sizing:border-box;";
+          b.appendChild(mkTxt(item.nodes[idx], item, function(v){ item.nodes[idx] = v; }, "text-align:center;"));
           wrap.appendChild(b);
         });
       } else if (item.type === "tree_mm") {
-        var rNode = document.createElement("div");
-        rNode.style.cssText = "position:absolute;left:28%;top:4%;width:44%;border:2px solid " + col + ";border-radius:8px;background:#fff;padding:5px;text-align:center;box-sizing:border-box;";
-        rNode.appendChild(mkTxt(item.root, item, function(v){ item.root = v; }, "text-align:center;font-weight:700;"));
-        var stem = document.createElement("div");
-        stem.style.cssText = "position:absolute;left:16%;right:16%;top:48%;height:16px;border-top:2px solid " + col + ";border-left:2px solid " + col + ";border-right:2px solid " + col + ";pointer-events:none;";
-        wrap.append(rNode, stem);
+        var rN = document.createElement("div");
+        rN.style.cssText = "position:absolute;left:28%;top:4%;width:44%;border:2px solid " + col + ";border-radius:8px;background:#fff;padding:5px;text-align:center;box-sizing:border-box;";
+        rN.appendChild(mkTxt(item.root, item, function(v){ item.root = v; }, "text-align:center;font-weight:700;"));
+        var stLine = document.createElement("div");
+        stLine.style.cssText = "position:absolute;left:16%;right:16%;top:48%;height:16px;border-top:2px solid " + col + ";border-left:2px solid " + col + ";border-right:2px solid " + col + ";pointer-events:none;";
+        wrap.append(rN, stLine);
         ["2%","35%","68%"].forEach(function(lf, idx) {
           var ch = document.createElement("div");
           ch.style.cssText = "position:absolute;left:" + lf + ";bottom:4%;width:30%;border:1.5px solid " + col + ";border-radius:8px;background:#fff;padding:4px;text-align:center;box-sizing:border-box;";
@@ -3030,8 +3005,14 @@ window.NoteAllAccessories = (function() {
           wrap.appendChild(ch);
         });
       } else if (item.type === "bar_chart" || item.type === "line_chart") {
+        var hd = document.createElement("div");
+        hd.style.cssText = "text-align:center;margin-bottom:4px;";
+        hd.appendChild(mkTxt(item.title, item, function(v){ item.title = v; }, "font-weight:700;text-align:center;"));
+        var plot = document.createElement("div");
+        plot.style.cssText = "position:relative;height:calc(100% - 54px);border-left:2px solid " + col + ";border-bottom:2px solid " + col + ";display:flex;align-items:flex-end;justify-content:space-around;padding:0 6px;";
+        item.items.forEach(function(it) {
+          var bar = document.createElement("div");
 <script>
-
 </body>
 </html>
   
