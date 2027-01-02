@@ -3083,6 +3083,7 @@ var tone = item.elColor || "#2e7d32";
     };
     box.appendChild(dot);
     if (!box.parentNode) panel.insertBefore(box, panel.children[1]);
+          document.getElementById("ncDeleteTextElBtn").textContent = "刪除此配件";
     panel.style.display = "flex"; panel.classList.add("active");
   }
 
@@ -3090,16 +3091,26 @@ var tone = item.elColor || "#2e7d32";
     accColorTarget = "text";
     document.getElementById("ncWheelBox").classList.toggle("active");
   };
-      ["ncColorWheel", "ncBwBar", "ncAlphaBar"].forEach(function(id) {
-    document.getElementById(id).addEventListener("pointerup", function() {
-      var trig = document.getElementById("ncColorTrigger"), col = trig.style.background;
-      var it = window.NoteCanvasEngine.getState().elements.find(function(e) { return e.id === selAccId; });
-      if (!it || !col) return;
-      if (accColorTarget === "el") { it.elColor = col; trig.style.background = it.textColor || "#1b4332"; var d = document.querySelector("#ncAccExtraStyle .nc-color-dot"); if (d) d.style.background = col; }
-      else { it.textColor = col; }
-      renderAll(); window.NoteCanvasEngine.save();
+  ["ncColorWheel", "ncBwBar", "ncAlphaBar"].forEach(function(id) {
+    ["pointerdown", "pointermove", "pointerup"].forEach(function(evt) {
+      document.getElementById(id).addEventListener(evt, function() {
+        var trig = document.getElementById("ncColorTrigger"), col = trig.style.background;
+        var it = window.NoteCanvasEngine.getState().elements.find(function(e) { return e.id === selAccId; });
+        if (!it || !col) return;
+        if (accColorTarget === "el") { it.elColor = col; trig.style.background = it.textColor || "#1b4332"; var d = document.querySelector("#ncAccExtraStyle .nc-color-dot"); if (d) d.style.background = col; }
+        else { it.textColor = col; }
+        renderAll(); window.NoteCanvasEngine.save();
+      });
     });
   });
+  document.getElementById("ncDeleteTextElBtn").addEventListener("click", function() {
+    if (!selAccId) return;
+    var st = window.NoteCanvasEngine.getState();
+    st.elements = st.elements.filter(function(e) { return e.id !== selAccId; });
+    selAccId = null; var ex = document.getElementById("ncAccExtraStyle"); if (ex) ex.style.display = "none";
+    document.getElementById("ncPropPanel").classList.remove("active"); renderAll(); window.NoteCanvasEngine.save();
+  }, true);
+
 
   function drawMindLines(wrap, item, tone) {
     item.nodes.forEach(function(nd) {
