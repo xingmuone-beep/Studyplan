@@ -1960,7 +1960,7 @@ window.NoteCanvasPart2 = (function() {
     document.getElementById("ncLineHeight").value = item.lineHeight !== undefined ? item.lineHeight : savedSpacing.lineHeight;
     propPanel.classList.add("active");
   }
-  var syms = ["¹","²","³","⁴","⁵","⁶","⁷","⁸","⁹","⁰","₁","₂","₃","₊","₋","±","×","÷","≠","≈","≤","≥","∞","√","∑","∫","π","θ","α","β","γ","Δ","→","←","↔","⇒","⇔","∈","∉","∪","∩","⊂","∴","∵"];
+  var syms = ["¹","²","³","⁴","⁵","⁶","⁷","⁸","⁹","⁰","₁","₂","₃","₄","₅","₆","₇","₈","₉","₀","₊","₋","±","≠","≈","≤","≥","∞","√","∑","∫","π","θ","α","β","γ","Δ","→","←","↔","⇒","⇔","∈","∉","∪","∩","⊂","∴","∵"];
   var symBox = document.getElementById("ncSymBox");
   syms.forEach(function(s) {
     var b = document.createElement("button"); b.type = "button"; b.className = "nc-sym-btn"; b.textContent = s;
@@ -2020,7 +2020,7 @@ window.NoteCanvasPart2 = (function() {
 </script>
   <div id="ncAccDrawer">
   <div>
-    <div class="nc-acc-row-label">第一列：整理模組</div>
+    <div class="nc-acc-row-label">統整模組</div>
     <div class="nc-acc-scroll" id="ncAccRow1">
       <button type="button" class="nc-acc-item" data-mod="table">表格</button>
       <button type="button" class="nc-acc-item" data-mod="timeline">時間軸</button>
@@ -2034,7 +2034,7 @@ window.NoteCanvasPart2 = (function() {
     </div>
   </div>
   <div>
-    <div class="nc-acc-row-label">第二列：基礎形狀</div>
+    <div class="nc-acc-row-label">基礎形狀</div>
     <div class="nc-acc-scroll" id="ncAccRow2">
       <button type="button" class="nc-acc-item" data-shape="rect">長方形</button>
       <button type="button" class="nc-acc-item" data-shape="square">正方形</button>
@@ -2045,11 +2045,11 @@ window.NoteCanvasPart2 = (function() {
     </div>
   </div>
   <div>
-    <div class="nc-acc-row-label">第三列：便利貼</div>
+    <div class="nc-acc-row-label">便利貼</div>
     <div class="nc-acc-scroll" id="ncAccRow3">
-      <button type="button" class="nc-acc-item" data-sticky="yellow">黃色翻轉便利貼</button>
-      <button type="button" class="nc-acc-item" data-sticky="green">綠色翻轉便利貼</button>
-      <button type="button" class="nc-acc-item" data-sticky="pink">粉色翻轉便利貼</button>
+      <button type="button" class="nc-acc-item" data-sticky="yellow">黃色便利貼</button>
+      <button type="button" class="nc-acc-item" data-sticky="green">綠色便利貼</button>
+      <button type="button" class="nc-acc-item" data-sticky="pink">粉色便利貼</button>
     </div>
   </div>
 </div>
@@ -2061,11 +2061,11 @@ window.NoteCanvasPart2 = (function() {
   </div>
   <div id="ncExtraStyleRow" style="display:none;flex-wrap:wrap;gap:4px;"></div>
   <div style="display:flex;justify-content:space-between;align-items:center;">
-    <span>調整整個圖案的顏色</span>
+    <span>調整整體顏色</span>
     <input type="color" id="ncModWholeColor" value="#2e7d32">
   </div>
   <div style="display:flex;justify-content:space-between;align-items:center;">
-    <span>調整圖案中的部分顏色</span>
+    <span>調整部分顏色</span>
     <input type="color" id="ncModPartColor" value="#eef5f0">
   </div>
   <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -2185,7 +2185,7 @@ window.NoteModsEngine = (function() {
   function buildCornellDOM(box, item) {
     box.style.height = item.h + "px";
     var topBar = document.createElement("div"); topBar.style.cssText = "display:flex;gap:6px;margin-bottom:6px;font-size:12px;";
-    ["標題", "日期", "編號"].forEach(function(phText, i) {
+    ["標題", "日期", "  "].forEach(function(phText, i) {
       var inp = document.createElement("input"); inp.placeholder = phText; inp.value = item.meta[i] || "";
       inp.style.cssText = "flex:1;border:none;border-bottom:1.5px solid #222;outline:none;background:transparent;font-size:12px;color:" + item.textColor;
       inp.oninput = function() { item.meta[i] = inp.value; window.NoteCanvasEngine.save(); };
