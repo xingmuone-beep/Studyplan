@@ -299,9 +299,8 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
 .acc-handle.w{top:calc(50% - 6px);left:-6px;cursor:ew-resize}
 .acc-rot-handle{display:none;position:absolute;top:-32px;left:calc(50% - 12px);width:24px;height:24px;font-size:18px;font-weight:700;color:#1b4332;align-items:center;justify-content:center;cursor:grab;z-index:30}
 .acc-item-wrap.selected .acc-rot-handle{display:flex}
-.acc-sub-txt{outline:none;word-break:break-word;white-space:pre-wrap;min-width:20px;min-height:18px;cursor:text}
-.stk-flap{transition:transform .28s cubic-bezier(.4,0,.2,1),height .28s ease;transform-origin:top center}
-
+.acc-sub-txt{outline:none;word-break:break-word;white-space:pre-wrap;min-width:24px;min-height:20px;cursor:text}
+.stk-flap{transition:height .25s ease}
 
 </style>
 </head>
@@ -2876,123 +2875,74 @@ window.NoteSelectionStyle = (function() {
 })();
 </script>
 <script>
+<script>
 window.NoteAllAccessories = (function() {
   var selAccId = null;
   var accColorTarget = "el";
-
-  var STICKY_MAP = {
-    sticky_pink: "#ffcdd2", sticky_orange: "#ffe0b2", sticky_yellow: "#fff9c4",
-    sticky_green: "#c8e6c9", sticky_lightblue: "#bbdefb", sticky_darkblue: "#90caf9",
-    sticky_purple: "#e1bee7", sticky_gray: "#e0e0e0"
+  var STICKY = {
+    sticky_pink:"#ffcdd2", sticky_orange:"#ffe0b2", sticky_yellow:"#fff9c4",
+    sticky_green:"#c8e6c9", sticky_lightblue:"#bbdefb", sticky_darkblue:"#90caf9",
+    sticky_purple:"#e1bee7", sticky_gray:"#e0e0e0"
   };
+  var SHAPES = ["square","rect","circle","triangle","arrow_shape","arrow_dashed","arrow_solid","arrow_double"];
+  var CHARTS = ["radial_mm","tree_mm","bar_chart","line_chart","venn","pyramid"];
 
-  var SHAPE_TYPES = ["square","rect","circle","triangle","arrow_shape","arrow_dashed","arrow_solid","arrow_double"];
-  var CHART_TYPES = ["radial_mm","tree_mm","bar_chart","line_chart","venn","pyramid"];
-
-  function createAccessory(accType) {
+  function createAcc(type) {
     var st = window.NoteCanvasEngine.getState();
     var wx = Math.max(30, Math.round((50 - st.offsetX) / st.scale));
     var wy = Math.max(30, Math.round((50 - st.offsetY) / st.scale));
-    var base = {
-      id: "acc_" + Date.now(), type: accType, x: wx, y: wy, rot: 0,
-      elColor: "#2e7d32", fillColor: "rgba(46,125,50,0.12)",
-      textColor: "#1b4332", fontSize: 15, fontFamily: "sans-serif"
+    var item = {
+      id: "acc_" + Date.now(), type: type, x: wx, y: wy, rot: 0,
+      elColor: STICKY[type] || "#2e7d32", textColor: "#1b4332", fontSize: 15, fontFamily: "sans-serif"
     };
+    if (STICKY[type]) { item.w = 170; item.h = 170; item.frontText = ""; item.backText = ""; item.flipped = false; }
+    else if (type === "square") { item.w = 140; item.h = 140; item.text = ""; }
+    else if (type === "rect" || type === "circle" || type === "triangle") { item.w = 180; item.h = 130; item.text = ""; }
+    else if (type.indexOf("arrow") === 0) { item.w = 180; item.h = 54; item.text = ""; }
+    else if (type === "radial_mm") { item.w = 300; item.h = 220; item.center = "核心主題"; item.nodes = ["分支1","分支2","分支3","分支4"]; }
+    else if (type === "tree_mm") { item.w = 300; item.h = 200; item.root = "主標題"; item.nodes = ["項目A","項目B","項目C"]; }
+    else if (type === "bar_chart" || type === "line_chart") { item.w = 280; item.h = 200; item.title = "統計圖表"; item.items = [{label:"甲",val:40},{label:"乙",val:75},{label:"丙",val:55},{label:"丁",val:90}]; }
+    else if (type === "venn") { item.w = 280; item.h = 180; item.leftTxt = "集合A"; item.midTxt = "交集"; item.rightTxt = "集合B"; }
+    else if (type === "pyramid") { item.w = 260; item.h = 210; item.layers = ["頂層目標","中層核心","底層基礎"]; }
 
-    if (STICKY_MAP[accType]) {
-      Object.assign(base, {
-        w: 170, h: 170, elColor: STICKY_MAP[accType],
-        frontText: "", backText: "", flipped: false
-      });
-    } else if (accType === "square") {
-      Object.assign(base, { w: 140, h: 140, text: "" });
-    } else if (accType === "rect" || accType === "circle" || accType === "triangle") {
-      Object.assign(base, { w: 180, h: 130, text: "" });
-    } else if (accType.indexOf("arrow") === 0) {
-      Object.assign(base, { w: 180, h: 56, text: "" });
-    } else if (accType === "radial_mm") {
-      Object.assign(base, {
-        w: 320, h: 240, center: "核心主題",
-        nodes: ["分支 1", "分支 2", "分支 3", "分支 4"]
-      });
-    } else if (accType === "tree_mm") {
-      Object.assign(base, {
-        w: 300, h: 220, root: "主標題",
-        nodes: ["子項目 A", "子項目 B", "子項目 C"]
-      });
-    } else if (accType === "bar_chart" || accType === "line_chart") {
-      Object.assign(base, {
-        w: 300, h: 210, title: accType === "bar_chart" ? "長條統計圖" : "趨勢折線圖",
-        items: [
-          { label: "項目1", val: 40 },
-          { label: "項目2", val: 75 },
-          { label: "項目3", val: 55 },
-          { label: "項目4", val: 90 }
-        ]
-      });
-    } else if (accType === "venn") {
-      Object.assign(base, {
-        w: 300, h: 190, leftTxt: "集合 A", midTxt: "交集", rightTxt: "集合 B"
-      });
-    } else if (accType === "pyramid") {
-      Object.assign(base, {
-        w: 260, h: 220, layers: ["頂層目標", "中層核心", "底層基礎"]
-      });
-    }
-
-    st.elements.push(base);
-    selAccId = base.id;
-    renderAllAcc();
+    st.elements.push(item);
+    selAccId = item.id;
+    renderAll();
     window.NoteCanvasEngine.save();
   }
 
   document.querySelectorAll("#ncAccDrawer .nc-acc-item").forEach(function(btn) {
     var t = btn.dataset.acc;
-    if (STICKY_MAP[t] || SHAPE_TYPES.indexOf(t) !== -1 || CHART_TYPES.indexOf(t) !== -1) {
-      btn.onclick = function() {
+    if (STICKY[t] || SHAPES.indexOf(t) !== -1 || CHARTS.indexOf(t) !== -1) {
+      btn.addEventListener("click", function() {
         document.getElementById("ncAccDrawer").classList.remove("active");
-        createAccessory(t);
-      };
+        createAcc(t);
+      });
     }
   });
 
-  function makeEditableDiv(txt, item, onUpdate, extraCss) {
+  function mkTxt(val, item, onSave, css) {
     var d = document.createElement("div");
     d.className = "acc-sub-txt";
-    d.textContent = txt || "";
-    d.style.cssText = "color:" + item.textColor + ";font-size:" + item.fontSize + "pt;font-family:" + item.fontFamily + ";" + (extraCss || "");
-    d.ondblclick = function(e) {
-      e.stopPropagation();
-      d.contentEditable = "true";
-      d.focus();
-    };
-    d.oninput = function() {
-      onUpdate(d.innerText);
-      window.NoteCanvasEngine.save();
-    };
-    d.onblur = function() {
-      d.removeAttribute("contenteditable");
-    };
+    d.textContent = val || "";
+    d.style.cssText = "color:" + item.textColor + ";font-size:" + item.fontSize + "pt;font-family:" + item.fontFamily + ";" + (css || "");
+    d.ondblclick = function(e) { e.stopPropagation(); d.contentEditable = "true"; d.focus(); };
+    d.oninput = function() { onSave(d.innerText); window.NoteCanvasEngine.save(); };
+    d.onblur = function() { d.removeAttribute("contenteditable"); };
     return d;
   }
 
-  function renderAllAcc() {
+  function renderAll() {
     var world = window.NoteCanvasEngine.world;
     var st = window.NoteCanvasEngine.getState();
-    world.querySelectorAll(".acc-item-wrap").forEach(function(el) { el.remove(); });
+    world.querySelectorAll(".acc-item-wrap").forEach(function(e) { e.remove(); });
 
     st.elements.forEach(function(item) {
-      if (!STICKY_MAP[item.type] && SHAPE_TYPES.indexOf(item.type) === -1 && CHART_TYPES.indexOf(item.type) === -1) return;
-
+      if (!STICKY[item.type] && SHAPES.indexOf(item.type) === -1 && CHARTS.indexOf(item.type) === -1) return;
       var wrap = document.createElement("div");
       wrap.className = "acc-item-wrap" + (item.id === selAccId ? " selected" : "");
-      wrap.dataset.id = item.id;
       wrap.style.cssText = "left:" + item.x + "px;top:" + item.y + "px;width:" + item.w + "px;height:" + item.h + "px;transform:rotate(" + (item.rot || 0) + "deg);";
-
-      var rotBtn = document.createElement("div");
-      rotBtn.className = "acc-rot-handle";
-      rotBtn.textContent = "↻";
-      wrap.appendChild(rotBtn);
+      wrap.innerHTML = '<div class="acc-rot-handle">↻</div>';
 
       var dirs = item.type === "square" ? ["nw","ne","se","sw"] : ["nw","n","ne","e","se","s","sw","w"];
       dirs.forEach(function(dir) {
@@ -3002,110 +2952,85 @@ window.NoteAllAccessories = (function() {
         wrap.appendChild(h);
       });
 
-      if (STICKY_MAP[item.type]) {
-        renderStickyContent(wrap, item);
-      } else if (SHAPE_TYPES.indexOf(item.type) !== -1) {
-        renderShapeContent(wrap, item);
-      } else {
-        renderChartContent(wrap, item);
-      }
+      var col = item.elColor || "#2e7d32";
 
-      bindAccGestures(wrap, item);
-      world.appendChild(wrap);
-    });
-  }
-
-  function renderStickyContent(wrap, item) {
-    wrap.style.background = "rgba(255,255,255,0.92)";
-    wrap.style.border = "1px dashed " + item.elColor;
-    wrap.style.borderRadius = "6px";
-
-    var backBox = document.createElement("div");
-    backBox.style.cssText = "position:absolute;inset:0;padding:26px 10px 10px;box-sizing:border-box;display:flex;flex-direction:column;";
-    var backEd = makeEditableDiv(item.backText, item, function(v) { item.backText = v; }, "flex:1;width:100%;");
-    backBox.appendChild(backEd);
-
-    var flap = document.createElement("div");
-    flap.className = "stk-flap";
-    flap.style.cssText = "position:absolute;left:0;right:0;top:0;background:" + item.elColor + ";border-radius:6px;box-shadow:0 3px 8px rgba(0,0,0,.15);padding:6px 10px;box-sizing:border-box;display:flex;flex-direction:column;z-index:5;overflow:hidden;" +
-      (item.flipped ? "height:28px;" : "height:100%;");
-
-    var flipBtn = document.createElement("button");
-    flipBtn.type = "button";
-    flipBtn.textContent = item.flipped ? "▼ 蓋回" : "▲ 上翻";
-    flipBtn.style.cssText = "align-self:flex-end;background:rgba(255,255,255,.75);border:none;border-radius:4px;padding:1px 7px;font-size:11px;font-weight:700;color:#222;cursor:pointer;flex-shrink:0;";
-    flipBtn.onclick = function(e) {
-      e.stopPropagation();
-      item.flipped = !item.flipped;
-      renderAllAcc();
-      window.NoteCanvasEngine.save();
-    };
-    flap.appendChild(flipBtn);
-
-    if (!item.flipped) {
-      var frontEd = makeEditableDiv(item.frontText, item, function(v) { item.frontText = v; }, "flex:1;width:100%;margin-top:4px;");
-      flap.appendChild(frontEd);
-    }
-
-    wrap.append(backBox, flap);
-  }
-
-  function renderShapeContent(wrap, item) {
-    var svg = document.createElementNS("http://w3.org", "svg");
-    svg.setAttribute("viewBox", "0 0 100 100");
-    svg.setAttribute("preserveAspectRatio", "none");
-    svg.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;";
-
-    var col = item.elColor || "#2e7d32";
-    var fill = item.fillColor || "rgba(46,125,50,0.12)";
-    var shapeHtml = "";
-
-    if (item.type === "square" || item.type === "rect") {
-      shapeHtml = '<rect x="2" y="2" width="96" height="96" fill="' + fill + '" stroke="' + col + '" stroke-width="3"/>';
-    } else if (item.type === "circle") {
-      shapeHtml = '<ellipse cx="50" cy="50" rx="48" ry="48" fill="' + fill + '" stroke="' + col + '" stroke-width="3"/>';
-    } else if (item.type === "triangle") {
-      shapeHtml = '<polygon points="50,3 97,97 3,97" fill="' + fill + '" stroke="' + col + '" stroke-width="3"/>';
-    } else if (item.type === "arrow_shape") {
-      shapeHtml = '<polygon points="2,30 65,30 65,10 98,50 65,90 65,70 2,70" fill="' + fill + '" stroke="' + col + '" stroke-width="3"/>';
-    } else if (item.type === "arrow_dashed") {
-      shapeHtml = '<line x1="2" y1="50" x2="88" y2="50" stroke="' + col + '" stroke-width="4" stroke-dasharray="8,6"/><polyline points="75,30 95,50 75,70" fill="none" stroke="' + col + '" stroke-width="4"/>';
-    } else if (item.type === "arrow_solid") {
-      shapeHtml = '<line x1="2" y1="50" x2="88" y2="50" stroke="' + col + '" stroke-width="4"/><polyline points="75,30 95,50 75,70" fill="none" stroke="' + col + '" stroke-width="4"/>';
-    } else if (item.type === "arrow_double") {
-      shapeHtml = '<line x1="2" y1="42" x2="85" y2="42" stroke="' + col + '" stroke-width="3"/><line x1="2" y1="58" x2="85" y2="58" stroke="' + col + '" stroke-width="3"/><polyline points="75,26 96,50 75,74" fill="none" stroke="' + col + '" stroke-width="3"/>';
-    }
-
-    svg.innerHTML = shapeHtml;
-    wrap.appendChild(svg);
-
-    var txtBox = document.createElement("div");
-    txtBox.style.cssText = "position:absolute;inset:10%;display:flex;align-items:center;justify-content:center;text-align:center;";
-    var ed = makeEditableDiv(item.text, item, function(v) { item.text = v; }, "width:100%;text-align:center;");
-    txtBox.appendChild(ed);
-    wrap.appendChild(txtBox);
-  }
-
-  function renderChartContent(wrap, item) {
-    var col = item.elColor || "#2e7d32";
-
-    if (item.type === "radial_mm") {
-      var svg = document.createElementNS("http://w3.org", "svg");
-      svg.setAttribute("viewBox", "0 0 100 100");
-      svg.setAttribute("preserveAspectRatio", "none");
-      svg.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;";
-      var coords = [[18,16],[82,16],[18,84],[82,84]];
-      svg.innerHTML = coords.map(function(c) {
-        return '<line x1="50" y1="50" x2="' + c[0] + '" y2="' + c[1] + '" stroke="' + col + '" stroke-width="2"/>';
-      }).join("");
-      wrap.appendChild(svg);
-
-      var centerBox = document.createElement("div");
+      if (STICKY[item.type]) {
+        wrap.style.background = "#fff";
+        wrap.style.border = "1.5px dashed " + col;
+        wrap.style.borderRadius = "6px";
+        var back = document.createElement("div");
+        back.style.cssText = "position:absolute;inset:28px 8px 8px;display:flex;";
+        back.appendChild(mkTxt(item.backText, item, function(v){ item.backText = v; }, "flex:1;"));
+        var flap = document.createElement("div");
+        flap.className = "stk-flap";
+        flap.style.cssText = "position:absolute;left:0;right:0;top:0;background:" + col + ";border-radius:5px;padding:4px 8px;box-sizing:border-box;display:flex;flex-direction:column;z-index:5;overflow:hidden;height:" + (item.flipped ? "26px" : "100%") + ";";
+        var fBtn = document.createElement("button");
+        fBtn.type = "button";
+        fBtn.textContent = item.flipped ? "▼ 蓋回" : "▲ 上翻";
+        fBtn.style.cssText = "align-self:flex-end;background:rgba(255,255,255,.8);border:none;border-radius:4px;padding:1px 6px;font-size:11px;font-weight:700;cursor:pointer;";
+        fBtn.onclick = function(e) { e.stopPropagation(); item.flipped = !item.flipped; renderAll(); window.NoteCanvasEngine.save(); };
+        flap.appendChild(fBtn);
+        if (!item.flipped) flap.appendChild(mkTxt(item.frontText, item, function(v){ item.frontText = v; }, "flex:1;margin-top:4px;"));
+        wrap.append(back, flap);
+      } else if (SHAPES.indexOf(item.type) !== -1) {
+        var box = document.createElement("div");
+        box.style.cssText = "position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:8px;box-sizing:border-box;";
+        if (item.type === "square" || item.type === "rect") {
+          box.style.border = "2.5px solid " + col;
+          box.style.background = "rgba(46,125,50,0.08)";
+        } else if (item.type === "circle") {
+          box.style.border = "2.5px solid " + col;
+          box.style.borderRadius = "50%";
+          box.style.background = "rgba(46,125,50,0.08)";
+        } else if (item.type === "triangle") {
+          box.style.background = col;
+          box.style.clipPath = "polygon(50% 0%, 0% 100%, 100% 100%)";
+          box.style.opacity = "0.25";
+        } else if (item.type === "arrow_shape") {
+          box.style.background = col;
+          box.style.clipPath = "polygon(0% 25%, 68% 25%, 68% 0%, 100% 50%, 68% 100%, 68% 75%, 0% 75%)";
+          box.style.opacity = "0.25";
+        } else {
+          var line = document.createElement("div");
+          var bStyle = item.type === "arrow_dashed" ? "dashed" : (item.type === "arrow_double" ? "double" : "solid");
+          var bWidth = item.type === "arrow_double" ? "6px" : "3px";
+          line.style.cssText = "position:absolute;left:4px;right:14px;top:50%;border-top:" + bWidth + " " + bStyle + " " + col + ";pointer-events:none;";
+          var head = document.createElement("div");
+          head.style.cssText = "position:absolute;right:4px;top:calc(50% - 7px);width:12px;height:12px;border-top:3px solid " + col + ";border-right:3px solid " + col + ";transform:rotate(45deg);pointer-events:none;";
+          wrap.append(line, head);
+        }
+        wrap.appendChild(box);
+        var txtLayer = document.createElement("div");
+        txtLayer.style.cssText = "position:absolute;inset:8px;display:flex;align-items:center;justify-content:center;text-align:center;";
+        txtLayer.appendChild(mkTxt(item.text, item, function(v){ item.text = v; }, "text-align:center;width:100%;"));
+        wrap.appendChild(txtLayer);
+      } else if (item.type === "radial_mm") {
+        var cNode = document.createElement("div");
+        cNode.style.cssText = "position:absolute;left:32%;top:36%;width:36%;height:28%;border:2px solid " + col + ";border-radius:999px;background:#fff;display:flex;align-items:center;justify-content:center;z-index:2;padding:4px;box-sizing:border-box;";
+        cNode.appendChild(mkTxt(item.center, item, function(v){ item.center = v; }, "text-align:center;font-weight:700;"));
+        wrap.appendChild(cNode);
+        var pos = ["left:2%;top:4%;","right:2%;top:4%;","left:2%;bottom:4%;","right:2%;bottom:4%;"];
+        item.nodes.forEach(function(nd, idx) {
+          var b = document.createElement("div");
+          b.style.cssText = "position:absolute;" + pos[idx] + "width:32%;border:1.5px solid " + col + ";border-radius:8px;background:#fff;padding:4px;text-align:center;box-sizing:border-box;z-index:2;";
+          b.appendChild(mkTxt(nd, item, function(v){ item.nodes[idx] = v; }, "text-align:center;"));
+          wrap.appendChild(b);
+        });
+      } else if (item.type === "tree_mm") {
+        var rNode = document.createElement("div");
+        rNode.style.cssText = "position:absolute;left:28%;top:4%;width:44%;border:2px solid " + col + ";border-radius:8px;background:#fff;padding:5px;text-align:center;box-sizing:border-box;";
+        rNode.appendChild(mkTxt(item.root, item, function(v){ item.root = v; }, "text-align:center;font-weight:700;"));
+        var stem = document.createElement("div");
+        stem.style.cssText = "position:absolute;left:16%;right:16%;top:48%;height:16px;border-top:2px solid " + col + ";border-left:2px solid " + col + ";border-right:2px solid " + col + ";pointer-events:none;";
+        wrap.append(rNode, stem);
+        ["2%","35%","68%"].forEach(function(lf, idx) {
+          var ch = document.createElement("div");
+          ch.style.cssText = "position:absolute;left:" + lf + ";bottom:4%;width:30%;border:1.5px solid " + col + ";border-radius:8px;background:#fff;padding:4px;text-align:center;box-sizing:border-box;";
+          ch.appendChild(mkTxt(item.nodes[idx], item, function(v){ item.nodes[idx] = v; }, "text-align:center;"));
+          wrap.appendChild(ch);
+        });
+      } else if (item.type === "bar_chart" || item.type === "line_chart") {
 <script>
-
-
-
-
 
 </body>
 </html>
