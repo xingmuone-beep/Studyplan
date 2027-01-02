@@ -2447,10 +2447,10 @@ window.NoteTableEngine = (function() {
       else if (e.target.classList.contains("tbl-corner")) { mode = "resize"; dir = e.target.dataset.c; }
       else if (e.target.classList.contains("tbl-edge")) { mode = "edge"; dir = e.target.dataset.e; }
       else if (e.target.getAttribute("contenteditable") === "true") {
-        holdT = setTimeout(function() { if (!moved) openTblStylePanel(tbl, true); }, 3000); return;
+        holdT = setTimeout(function() { if (!moved) openTblStylePanel(tbl, true); }, 900); return;
       } else {
         mode = "move";
-        holdT = setTimeout(function() { if (!moved) openTblStylePanel(tbl, false); }, 3000);
+        holdT = setTimeout(function() { if (!moved) openTblStylePanel(tbl, false); }, 900);
       }
       wrap.setPointerCapture(e.pointerId);
     });
