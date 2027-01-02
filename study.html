@@ -2531,6 +2531,192 @@ window.NoteModsEngine = (function() {
   }
 })();
 </script>
+  <script>
+/* === 全能配件與圖形統一引擎 (超小段 1/4) === */
+window.NoteAccUniversal = (function() {
+  var selAccId = null;
+  var drawer = document.getElementById("ncAccDrawer");
+
+  if (drawer) {
+    drawer.addEventListener("click", function(e) {
+      var btn = e.target.closest(".nc-acc-item");
+      if (!btn || !window.NoteCanvasEngine) return;
+      e.stopPropagation();
+      drawer.classList.remove("active");
+
+      var st = window.NoteCanvasEngine.getState();
+      var cx = Math.max(30, Math.round((90 - st.offsetX) / st.scale));
+      var cy = Math.max(30, Math.round((110 - st.offsetY) / st.scale));
+      var shapeKind = btn.getAttribute("data-shape");
+      var stickyKind = btn.getAttribute("data-sticky");
+
+      if (shapeKind) {
+        st.elements.push({ id: "shp_" + Date.now(), type: "shape", kind: shapeKind, x: cx, y: cy, w: 140, h: 140, color: "#2e7d32", fill: "#eef5f0", textColor: "#1b4332", text: "" });
+      } else if (stickyKind) {
+        var bgMap = { yellow: "#fff59d", green: "#c8e6c9", pink: "#f8bbd0" };
+        st.elements.push({ id: "stk_" + Date.now(), type: "sticky", color: bgMap[stickyKind] || "#fff59d", textColor: "#1b4332", x: cx, y: cy, w: 160, h: 160, front: "正面題目（雙擊編輯）", back: "底層解答（點一下翻開）", flipped: false });
+      }
+      renderUniversal();
+      window.NoteCanvasEngine.save();
+    });
+  }
+    function renderShape(box, item) {
+    var ns = "http://w3.org";
+    var svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 100 100");
+    svg.setAttribute("preserveAspectRatio", "none");
+    svg.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;";
+    var el = null;
+    if (item.kind === "rect" || item.kind === "square") {
+      el = document.createElementNS(ns, "rect");
+      el.setAttribute("x", "2"); el.setAttribute("y", "2"); el.setAttribute("width", "96"); el.setAttribute("height", "96"); el.setAttribute("rx", "4");
+    } else if (item.kind === "circle") {
+      el = document.createElementNS(ns, "ellipse");
+      el.setAttribute("cx", "50"); el.setAttribute("cy", "50"); el.setAttribute("rx", "48"); el.setAttribute("ry", "48");
+    } else if (item.kind === "triangle") {
+      el = document.createElementNS(ns, "polygon");
+      el.setAttribute("points", "50,3 97,97 3,97");
+    } else if (item.kind === "arrow_right") {
+      el = document.createElementNS(ns, "polygon");
+      el.setAttribute("points", "3,28 60,28 60,8 97,50 60,92 60,72 3,72");
+    } else if (item.kind === "arrow_left") {
+      el = document.createElementNS(ns, "polygon");
+      el.setAttribute("points", "97,28 40,28 40,8 3,50 40,92 40,72 97,72");
+    }
+    if (el) {
+      el.setAttribute("fill", item.fill || "#eef5f0");
+      el.setAttribute("stroke", item.color || "#2e7d32");
+      el.setAttribute("stroke-width", "3");
+      svg.appendChild(el);
+    }
+    box.appendChild(svg);
+
+    var ed = document.createElement("div");
+    ed.className = "nc-cell-edit";
+    ed.style.cssText = "position:relative;z-index:2;min-height:" + item.h + "px;display:flex;align-items:center;justify-content:center;text-align:center;padding:14px;color:" + (item.textColor || "#1b4332");
+    ed.textContent = item.text || "";
+    ed.oninput = function() {
+      item.text = ed.textContent;
+      if (ed.scrollHeight !== item.h && Math.max(ed.scrollHeight, item.h) === ed.scrollHeight) {
+        item.h = ed.scrollHeight; box.style.height = item.h + "px";
+      }
+      window.NoteCanvasEngine.save();
+    };
+    box.appendChild(ed);
+  }
+
+  function renderSticky(box, item) {
+    box.style.cssText += "background:" + item.color + ";border-radius:4px 4px 18px 4px;box-shadow:0 4px 12px rgba(0,0,0,.15);padding:10px;transition:transform .35s ease;";
+    var badge = document.createElement("div");
+    badge.style.cssText = "font-size:10px;font-weight:700;opacity:.6;margin-bottom:4px;pointer-events:none;";
+    badge.textContent = item.flipped ? "【底層解答】單擊蓋回" : "【正面題目】單擊翻起";
+    box.appendChild(badge);
+
+    var ed = document.createElement("div");
+    ed.className = "nc-cell-edit";
+    ed.style.cssText = "min-height:" + (item.h - 32) + "px;color:" + (item.textColor || "#1b4332") + ";font-weight:700;";
+    ed.textContent = item.flipped ? (item.back || "") : (item.front || "");
+    ed.oninput = function() {
+      if (item.flipped) item.back = ed.textContent;
+      else item.front = ed.textContent;
+      window.NoteCanvasEngine.save();
+    };
+    box.appendChild(ed);
+
+    // 檢視狀態下單擊觸發向上翻起 (Flip Up)
+    box.addEventListener("click", function(e) {
+      if (ed.getAttribute("contenteditable") === "true" || e.target.classList.contains("nc-handle")) return;
+      item.flipped = !item.flipped;
+      box.style.transform = item.flipped ? "perspective(400px) rotateX(18deg)" : "none";
+      badge.textContent = item.flipped ? "【底層解答】單擊蓋回" : "【正面題目】單擊翻起";
+      ed.textContent = item.flipped ? (item.back || "") : (item.front || "");
+      window.NoteCanvasEngine.save();
+    });
+  }
+  function renderUniversal() {
+    var world = window.NoteCanvasEngine.world, st = window.NoteCanvasEngine.getState();
+    world.querySelectorAll(".nc-uni-box").forEach(function(el) { el.remove(); });
+    st.elements.forEach(function(item) {
+      if (item.type !== "shape" && item.type !== "sticky") return;
+      var box = document.createElement("div");
+      box.className = "nc-el-box nc-uni-box" + (item.id === selAccId ? " selected" : "");
+      box.style.left = item.x + "px"; box.style.top = item.y + "px";
+      box.style.width = item.w + "px"; box.style.minHeight = item.h + "px";
+
+      if (item.type === "shape") renderShape(box, item);
+      else renderSticky(box, item);
+
+      ["nw","n","ne","e","se","s","sw","w"].forEach(function(dir) {
+        var h = document.createElement("div"); h.className = "nc-handle " + dir; h.dataset.dir = dir;
+        box.appendChild(h);
+      });
+
+      var lp = null, mode = null, rDir = "", sx = 0, sy = 0, ox = 0, oy = 0, ow = 0, oh = 0, moved = false, lastTap = 0;
+      box.addEventListener("pointerdown", function(e) {
+        var ed = box.querySelector(".nc-cell-edit");
+        if (ed && ed.getAttribute("contenteditable") === "true") return;
+        e.stopPropagation(); selAccId = item.id;
+        document.querySelectorAll(".nc-el-box").forEach(function(b) { b.classList.remove("selected"); });
+        box.classList.add("selected");
+        var now = Date.now();
+        if (Math.floor((now - lastTap) / 360) === 0 && ed) {
+          ed.setAttribute("contenteditable", "true"); ed.focus(); return;
+        }
+        lastTap = now;
+        sx = e.clientX; sy = e.clientY; ox = item.x; oy = item.y; ow = item.w; oh = item.h; moved = false;
+        if (e.target.classList.contains("nc-handle")) { mode = "resize"; rDir = e.target.dataset.dir; }
+        else { mode = "move"; lp = setTimeout(function() { if (!moved) openAccProp(item); }, 500); }
+        box.setPointerCapture(e.pointerId);
+      });
+      box.addEventListener("pointermove", function(e) {
+        if (!mode) return;
+        var dx = (e.clientX - sx) / st.scale, dy = (e.clientY - sy) / st.scale;
+        if (Math.floor(Math.hypot(dx, dy) / 5) !== 0) { moved = true; clearTimeout(lp); }
+        if (mode === "move") { item.x = Math.round(ox + dx); item.y = Math.round(oy + dy); box.style.left = item.x + "px"; box.style.top = item.y + "px"; }
+        else if (mode === "resize") {
+          if (rDir.indexOf("e") !== -1) item.w = Math.max(50, Math.round(ow + dx));
+          if (rDir.indexOf("s") !== -1) item.h = Math.max(50, Math.round(oh + dy));
+          if (rDir.indexOf("w") !== -1) { var nw = Math.max(50, Math.round(ow - dx)); item.x = Math.round(ox + ow - nw); item.w = nw; }
+          if (rDir.indexOf("n") !== -1) { var nh = Math.max(50, Math.round(oh - dy)); item.y = Math.round(oy + oh - nh); item.h = nh; }
+          box.style.left = item.x + "px"; box.style.top = item.y + "px"; box.style.width = item.w + "px"; box.style.minHeight = item.h + "px";
+        }
+      });
+      box.addEventListener("pointerup", function() {
+        clearTimeout(lp);
+        var ed = box.querySelector(".nc-cell-edit");
+        if (ed) ed.onblur = function() { ed.removeAttribute("contenteditable"); };
+        if (mode) window.NoteCanvasEngine.save();
+        mode = null;
+      });
+      world.appendChild(box);
+    });
+  }
+
+  function openAccProp(item) {
+    var modal = document.getElementById("ncModPropModal");
+    if (!modal) return;
+    document.getElementById("ncDelSubPartBtn").style.display = "none";
+    document.getElementById("ncModWholeColor").oninput = function() {
+      if (item.type === "sticky") item.color = this.value;
+      else item.fill = this.value;
+      renderUniversal(); window.NoteCanvasEngine.save();
+    };
+    document.getElementById("ncModTextColor").oninput = function() { item.textColor = this.value; renderUniversal(); window.NoteCanvasEngine.save(); };
+    document.getElementById("ncDelWholeModBtn").onclick = function() {
+      var st = window.NoteCanvasEngine.getState();
+      st.elements = st.elements.filter(function(e) { return e.id !== item.id; });
+      modal.classList.remove("active"); modal.style.display = "none"; renderUniversal(); window.NoteCanvasEngine.save();
+    };
+    modal.classList.add("active");
+  }
+
+  var ov = document.getElementById("noteCanvasOverlay");
+  if (ov) new MutationObserver(function() { if (ov.classList.contains("active")) setTimeout(renderUniversal, 80); }).observe(ov, { attributes: true, attributeFilter: ["class"] });
+
+  return { renderUniversal: renderUniversal };
+})();
+</script>
+
 </body>
 </html>
   
