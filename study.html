@@ -2105,9 +2105,8 @@ window.NoteCanvasPart2 = (function() {
   if (trigger && wheelBox) {
     trigger.onclick = function() { wheelBox.classList.toggle("active"); drawWheel(); };
   }
-  if (wheelBox) new MutationObserver(function() { if (wheelBox.classList.contains("active")) { wheelBox.style.display = "flex"; drawWheel(); } }).observe(wheelBox, { attributes: true, attributeFilter: ["class"] });
-
-  function drawWheel() {
+if (wheelBox) new MutationObserver(function() { if (wheelBox.classList.contains("active")) { wheelBox.style.display = "flex"; drawWheel(); } else { wheelBox.style.display = "none"; } }).observe(wheelBox, { attributes: true, attributeFilter: ["class"] });
+function drawWheel() {
     if (!wheel) return;
     var ctx = wheel.getContext("2d"), r = 65;
     for (var deg = 0; deg !== 360; deg++) {
