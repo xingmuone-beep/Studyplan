@@ -2405,7 +2405,7 @@ window.NoteTableEngine = (function() {
           cell.className = "tbl-cell" + (isEd ? " editing" : "");
           var bTop = (r === 0 ? tbl.outStyle : tbl.inStyle), bBot = (r === rows - 1 ? tbl.outStyle : tbl.inStyle);
           var bLeft = (col === 0 ? tbl.outStyle : tbl.inStyle), bRight = (col === cols - 1 ? tbl.outStyle : tbl.inStyle);
-          cell.style.cssText = "left:" + c.x + "px;top:" + c.y + "px;width:" + c.w + "px;height:" + c.h + "px;background:" + c.bg + ";border-top:1.5px " + bTop + " " + tbl.borderColor + ";border-bottom:1.5px " + bBot + " " + tbl.borderColor + ";border-left:1.5px " + bLeft + " " + tbl.borderColor + ";border-right:1.5px " + bRight + " " + tbl.borderColor + ";";
+          cell.style.cssText = "left:" + c.x + "px;top:" + c.y + "px;width:" + (c.w + (col < cols - 1 ? 1.5 : 0)) + "px;height:" + (c.h + (r < rows - 1 ? 1.5 : 0)) + "px;background:" + c.bg + ";background-clip:padding-box;border-top:1.5px " + bTop + " " + tbl.borderColor + ";border-bottom:1.5px " + bBot + " " + tbl.borderColor + ";border-left:1.5px " + bLeft + " " + tbl.borderColor + ";border-right:1.5px " + bRight + " " + tbl.borderColor + ";";
           var txt = document.createElement("div");
           txt.className = "tbl-cell-txt";
           txt.style.cssText = "color:" + c.color + ";font-size:" + c.fontSize + "pt;font-family:" + c.fontFamily + ";text-align:" + c.alignH + ";justify-content:" + c.alignV + ";padding:4px;";
