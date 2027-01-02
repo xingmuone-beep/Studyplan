@@ -2944,10 +2944,19 @@ var tone = item.elColor || "#2e7d32";
         box.style.cssText = "position:absolute;inset:0;box-sizing:border-box;";
         if (item.type === "square" || item.type === "rect") box.style.border = "2.5px solid " + tone;
         else if (item.type === "circle") { box.style.border = "2.5px solid " + tone; box.style.borderRadius = "50%"; }
-        else if (item.type === "triangle") { box.style.background = tone; box.style.clipPath = "polygon(50% 0%,0% 100%,100% 100%)"; box.style.opacity = ".25"; }
-                else {
+                else if (item.type === "triangle") { box.style.background = tone; box.style.clipPath = "polygon(50% 0%,0% 100%,100% 100%)"; box.style.opacity = ".25"; }
+        else {
           var isLine = item.type === "arrow_shape";
-               else if (item.type === "radial_mm" || item.type === "tree_mm") {
+          var bSt = item.type === "arrow_solid" ? "dashed" : (item.type === "arrow_double" ? "double" : "solid");
+          var bWd = item.type === "arrow_double" ? "6px" : "2.5px";
+          box.style.borderTop = bWd + " " + bSt + " " + tone; box.style.top = "50%"; box.style.right = isLine ? "0" : "10px";
+          if (!isLine) { var tip = document.createElement("div"); tip.style.cssText = "position:absolute;right:2px;top:calc(50% - 6px);width:12px;height:12px;border-top:2.5px solid " + tone + ";border-right:2.5px solid " + tone + ";transform:rotate(45deg);"; wrap.appendChild(tip); }
+        }
+        var tL = document.createElement("div"); tL.style.cssText = "position:absolute;inset:8px;display:flex;align-items:center;justify-content:center;";
+        tL.appendChild(mkTxt(item.text, item, function(v){ item.text = v; }, "text-align:center;width:100%;"));
+        wrap.append(box, tL);
+      }
+      else if (item.type === "radial_mm" || item.type === "tree_mm") {
         if (!Array.isArray(item.nodes)) item.nodes = [{ id: "n1", parent: null, lv: 1, x: 20, y: 20, w: 150, h: 48, text: "大標" }];
         wrap.style.outline = "none";
         item.nodes.forEach(function(nd) {
