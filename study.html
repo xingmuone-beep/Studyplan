@@ -277,34 +277,11 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
 .tbl-edge.b{bottom:-3px;left:0;right:0;height:6px;cursor:ns-resize}
 .tbl-edge.l{left:-3px;top:0;bottom:0;width:6px;cursor:ew-resize}
 .tbl-edge.r{right:-3px;top:0;bottom:0;width:6px;cursor:ew-resize}
-  <div id="ncTblExtraBox" style="display:none;flex-direction:column;gap:8px;border-bottom:1px solid #e6ede8;padding-bottom:8px;">
-    <div class="nc-compact-row">
-      <span style="font-weight:700;">更改底色</span>
-      <div class="nc-color-dot" id="ncTblBgBtn" style="background:#ffffff;"></div>
-    </div>
-    <div id="ncTblWholeOnly" style="display:flex;flex-direction:column;gap:8px;">
-      <div class="nc-compact-row">
-        <span style="font-weight:700;">線條顏色</span>
-        <div class="nc-color-dot" id="ncTblBorderColorBtn" style="background:#1b4332;"></div>
-      </div>
+.tbl-wrap{position:absolute;box-sizing:border-box;cursor:move;touch-action:none;user-select:none}
+.tbl-rot-btn{display:none;position:absolute;top:-32px;left:calc(50% - 12px);width:24px;height:24px;border-radius:50%;background:#1b4332;color:#fff;font-size:14px;align-items:center;justify-content:center;cursor:grab;z-index:20}
+.tbl-wrap.selected .tbl-rot-btn{display:flex}
 
-      <div class="nc-compact-row"><span>外框樣式</span>
-        <button type="button" class="nc-mini-btn" data-out="none">無</button>
-        <button type="button" class="nc-mini-btn" data-out="dotted">點線</button>
-        <button type="button" class="nc-mini-btn" data-out="dashed">虛線</button>
-        <button type="button" class="nc-mini-btn" data-out="solid">實線</button>
-      </div>
-      <div class="nc-compact-row"><span>分隔樣式</span>
-        <button type="button" class="nc-mini-btn" data-in="dotted">點線</button>
-        <button type="button" class="nc-mini-btn" data-in="dashed">虛線</button>
-        <button type="button" class="nc-mini-btn" data-in="solid">實線</button>
-      </div>
-    </div>
-  </div>
-  <div id="ncTblDelRowCol" style="display:none;gap:8px;">
-    <button type="button" class="nc-mini-btn" id="ncDelColBtn" style="flex:1;background:#fff3e0;border-color:#ffcc80;color:#e65100;">刪除此欄</button>
-    <button type="button" class="nc-mini-btn" id="ncDelRowBtn" style="flex:1;background:#fff3e0;border-color:#ffcc80;color:#e65100;">刪除此列</button>
-  </div>
+
 
 
 </style>
@@ -360,8 +337,22 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
 
   <div id="ncPropPanel">
   <div class="nc-prop-head">
-    <span>編輯樣式</span>
+         <span>編輯樣式</span>
     <button type="button" class="nc-mini-btn" id="ncClosePropBtn">完成</button>
+  </div>
+  <div id="ncTblExtraBox" style="display:none;flex-direction:column;gap:8px;border-bottom:1px solid #e6ede8;padding-bottom:8px;">
+    <div class="nc-compact-row">
+      <span style="font-weight:700;">更改底色</span>
+      <div class="nc-color-dot" id="ncTblBgBtn" style="background:#ffffff;"></div>
+    </div>
+    <div id="ncTblWholeOnly" style="display:flex;flex-direction:column;gap:8px;">
+      <div class="nc-compact-row">
+        <span style="font-weight:700;">線條顏色</span>
+        <div class="nc-color-dot" id="ncTblBorderColorBtn" style="background:#1b4332;"></div>
+      </div>
+      <div class="nc-compact-row"><span>外框樣式</span><button type="button" class="nc-mini-btn" data-out="none">無</button><button type="button" class="nc-mini-btn" data-out="dotted">點線</button><button type="button" class="nc-mini-btn" data-out="dashed">虛線</button><button type="button" class="nc-mini-btn" data-out="solid">實線</button></div>
+      <div class="nc-compact-row"><span>分隔樣式</span><button type="button" class="nc-mini-btn" data-in="dotted">點線</button><button type="button" class="nc-mini-btn" data-in="dashed">虛線</button><button type="button" class="nc-mini-btn" data-in="solid">實線</button></div>
+    </div>
   </div>
 
   <!-- 第一列：圓形色盤觸發鈕 ＋ 文字大小 ＋ 字體選擇 -->
@@ -431,6 +422,10 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
 
   <button type="button" class="nc-mini-btn" id="ncDeleteTextElBtn" style="background:#ffebee;border-color:#ef9a9a;color:#c62828;width:100%;padding:8px;">刪除此文字框</button>
 </div>
+  <div id="ncTblDelRowCol" style="display:none;gap:8px;">
+    <button type="button" class="nc-mini-btn" id="ncDelColBtn" style="flex:1;background:#fff3e0;border-color:#ffcc80;color:#e65100;">刪除此欄</button>
+    <button type="button" class="nc-mini-btn" id="ncDelRowBtn" style="flex:1;background:#fff3e0;border-color:#ffcc80;color:#e65100;">刪除此列</button>
+  </div>
 
 </div>
 
@@ -2459,31 +2454,19 @@ window.NoteTableEngine = (function() {
       }
       wrap.setPointerCapture(e.pointerId);
     });
-
+    wrap.addEventListener("contextmenu", function(e) { e.preventDefault(); });
     wrap.addEventListener("pointermove", function(e) {
       var st = window.NoteCanvasEngine.getState(), dx = (e.clientX - sx) / st.scale, dy = (e.clientY - sy) / st.scale;
-      if (Math.hypot(dx, dy) > 4) { moved = true; clearTimeout(holdT); }
+      if (Math.hypot(dx, dy) > 10) { moved = true; clearTimeout(holdT); }
       if (!mode) return;
       if (mode === "move") { tbl.x = Math.round(ox + dx); tbl.y = Math.round(oy + dy); wrap.style.left = tbl.x + "px"; wrap.style.top = tbl.y + "px"; }
       else if (mode === "rot") { var r = wrap.getBoundingClientRect(); tbl.rot = Math.round(Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI + 90); wrap.style.transform = "rotate(" + tbl.rot + "deg)"; }
-
-      else if (mode === "resize") {
-        var rx = Math.max(80, ow + (dir.indexOf("e") !== -1 ? dx : -dx)) / ow, ry = Math.max(40, oh + (dir.indexOf("s") !== -1 ? dy : -dy)) / oh;
-        if (dir.indexOf("w") !== -1) tbl.x = Math.round(ox + ow * (1 - rx)); if (dir.indexOf("n") !== -1) tbl.y = Math.round(oy + oh * (1 - ry));
-        tbl.w = Math.round(ow * rx); tbl.h = Math.round(oh * ry);
-        tbl.cells.forEach(function(r, ri) { r.forEach(function(c, ci) { var sc = snapCells[ri][ci]; c.x = Math.round(sc.x * rx); c.y = Math.round(sc.y * ry); c.w = Math.round(sc.w * rx); c.h = Math.round(sc.h * ry); }); });
-        renderTables();
-      } else if (mode === "edge" && editCellPos) {
-        var ec = tbl.cells[editCellPos.r][editCellPos.c], sc = snapCells[editCellPos.r][editCellPos.c];
-        if (dir === "r") { var dw = Math.max(30 - sc.w, dx); ec.w = Math.round(sc.w + dw); var nr = tbl.cells[editCellPos.r][editCellPos.c + 1]; if (nr) { nr.x = ec.x + ec.w; nr.w = Math.max(30, snapCells[editCellPos.r][editCellPos.c + 1].w - dw); } }
-        if (dir === "l" && editCellPos.c > 0) { var pl = tbl.cells[editCellPos.r][editCellPos.c - 1], spl = snapCells[editCellPos.r][editCellPos.c - 1], dw2 = Math.max(30 - spl.w, Math.min(sc.w - 30, dx)); pl.w = Math.round(spl.w + dw2); ec.x = pl.x + pl.w; ec.w = Math.round(sc.w - dw2); }
-        if (dir === "b") { var dh = Math.max(24 - sc.h, dy); ec.h = Math.round(sc.h + dh); var nb = tbl.cells[editCellPos.r + 1] && tbl.cells[editCellPos.r + 1][editCellPos.c]; if (nb) { nb.y = ec.y + ec.h; nb.h = Math.max(24, snapCells[editCellPos.r + 1][editCellPos.c].h - dh); } }
-        if (dir === "t" && editCellPos.r > 0) { var pt = tbl.cells[editCellPos.r - 1][editCellPos.c], spt = snapCells[editCellPos.r - 1][editCellPos.c], dh2 = Math.max(24 - spt.h, Math.min(sc.h - 24, dy)); pt.h = Math.round(spt.h + dh2); ec.y = pt.y + pt.h; ec.h = Math.round(sc.h - dh2); }
-        renderTables();
-      }
+      else if (mode === "resize") { var rx = Math.max(80, ow + (dir.indexOf("e") !== -1 ? dx : -dx)) / ow, ry = Math.max(40, oh + (dir.indexOf("s") !== -1 ? dy : -dy)) / oh; if (dir.indexOf("w") !== -1) tbl.x = Math.round(ox + ow * (1 - rx)); if (dir.indexOf("n") !== -1) tbl.y = Math.round(oy + oh * (1 - ry)); tbl.w = Math.round(ow * rx); tbl.h = Math.round(oh * ry); wrap.style.left = tbl.x + "px"; wrap.style.top = tbl.y + "px"; wrap.style.width = tbl.w + "px"; wrap.style.height = tbl.h + "px"; var domC = wrap.querySelectorAll(".tbl-cell"); tbl.cells.forEach(function(r, ri) { r.forEach(function(c, ci) { var sc = snapCells[ri][ci]; c.x = Math.round(sc.x * rx); c.y = Math.round(sc.y * ry); c.w = Math.round(sc.w * rx); c.h = Math.round(sc.h * ry); var dc = domC[ri * r.length + ci]; if (dc) { dc.style.left = c.x + "px"; dc.style.top = c.y + "px"; dc.style.width = c.w + "px"; dc.style.height = c.h + "px"; } }); }); }
+      else if (mode === "edge" && editCellPos) { var ec = tbl.cells[editCellPos.r][editCellPos.c], sc = snapCells[editCellPos.r][editCellPos.c], cols = tbl.cells[0].length, domC = wrap.querySelectorAll(".tbl-cell"); if (dir === "r") { var dw = Math.max(30 - sc.w, dx); ec.w = Math.round(sc.w + dw); var nr = tbl.cells[editCellPos.r][editCellPos.c + 1]; if (nr) { nr.x = ec.x + ec.w; nr.w = Math.max(30, snapCells[editCellPos.r][editCellPos.c + 1].w - dw); } } if (dir === "l" && editCellPos.c > 0) { var pl = tbl.cells[editCellPos.r][editCellPos.c - 1], spl = snapCells[editCellPos.r][editCellPos.c - 1], dw2 = Math.max(30 - spl.w, Math.min(sc.w - 30, dx)); pl.w = Math.round(spl.w + dw2); ec.x = pl.x + pl.w; ec.w = Math.round(sc.w - dw2); } if (dir === "b") { var dh = Math.max(24 - sc.h, dy); ec.h = Math.round(sc.h + dh); var nb = tbl.cells[editCellPos.r + 1] && tbl.cells[editCellPos.r + 1][editCellPos.c]; if (nb) { nb.y = ec.y + ec.h; nb.h = Math.max(24, snapCells[editCellPos.r + 1][editCellPos.c].h - dh); } } if (dir === "t" && editCellPos.r > 0) { var pt = tbl.cells[editCellPos.r - 1][editCellPos.c], spt = snapCells[editCellPos.r - 1][editCellPos.c], dh2 = Math.max(24 - spt.h, Math.min(sc.h - 24, dy)); pt.h = Math.round(spt.h + dh2); ec.y = pt.y + pt.h; ec.h = Math.round(sc.h - dh2); } tbl.cells.forEach(function(r, ri) { r.forEach(function(c, ci) { var dc = domC[ri * cols + ci]; if (dc) { dc.style.left = c.x + "px"; dc.style.top = c.y + "px"; dc.style.width = c.w + "px"; dc.style.height = c.h + "px"; } }); }); }
     });
-    wrap.addEventListener("pointerup", function() { clearTimeout(holdT); if (mode) window.NoteCanvasEngine.save(); mode = null; });
+    wrap.addEventListener("pointerup", function() { clearTimeout(holdT); if (mode) { renderTables(); window.NoteCanvasEngine.save(); } mode = null; });
   }
+
   function openTblStylePanel(tbl, isCell) {
     selTblId = tbl.id; colorTarget = "text";
     document.getElementById("ncTblExtraBox").style.display = "flex";
