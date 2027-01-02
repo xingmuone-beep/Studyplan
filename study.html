@@ -3110,13 +3110,17 @@ var tone = item.elColor || "#2e7d32";
     });
   });
     document.getElementById("ncDeleteTextElBtn").onclick = function() {
-    if (!selAccId) return;
+      document.getElementById("ncDeleteTextElBtn").addEventListener("click", function() {
     var st = window.NoteCanvasEngine.getState();
-    st.elements = st.elements.filter(function(e) { return e.id !== selAccId; });
-    selAccId = null; var ex = document.getElementById("ncAccExtraStyle"); if (ex) ex.style.display = "none";
+    if (selAccId) {
+      st.elements = st.elements.filter(function(e) { return e.id !== selAccId; });
+      selAccId = null; var ex = document.getElementById("ncAccExtraStyle"); if (ex) ex.style.display = "none";
+      renderAll();
+    }
     var p = document.getElementById("ncPropPanel"); p.classList.remove("active"); p.style.display = "none";
-    renderAll(); window.NoteCanvasEngine.save();
-  };
+    window.NoteCanvasEngine.save();
+  });
+
     document.getElementById("ncClosePropBtn").addEventListener("click", function() {
     selAccId = null; var ex = document.getElementById("ncAccExtraStyle"); if (ex) ex.style.display = "none";
   });
