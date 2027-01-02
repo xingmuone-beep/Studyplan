@@ -3090,16 +3090,17 @@ var tone = item.elColor || "#2e7d32";
     accColorTarget = "text";
     document.getElementById("ncWheelBox").classList.toggle("active");
   };
-    ["ncColorWheel", "ncBwBar", "ncAlphaBar"].forEach(function(id) {
+      ["ncColorWheel", "ncBwBar", "ncAlphaBar"].forEach(function(id) {
     document.getElementById(id).addEventListener("pointerup", function() {
-      var col = document.getElementById("ncColorTrigger").style.background;
+      var trig = document.getElementById("ncColorTrigger"), col = trig.style.background;
       var it = window.NoteCanvasEngine.getState().elements.find(function(e) { return e.id === selAccId; });
       if (!it || !col) return;
-      if (accColorTarget === "el") { it.elColor = col; var d = document.querySelector("#ncAccExtraStyle .nc-color-dot"); if (d) d.style.background = col; }
-      else it.textColor = col;
+      if (accColorTarget === "el") { it.elColor = col; trig.style.background = it.textColor || "#1b4332"; var d = document.querySelector("#ncAccExtraStyle .nc-color-dot"); if (d) d.style.background = col; }
+      else { it.textColor = col; }
       renderAll(); window.NoteCanvasEngine.save();
     });
   });
+
   function drawMindLines(wrap, item, tone) {
     item.nodes.forEach(function(nd) {
       if (!nd.parent) return;
