@@ -2591,27 +2591,6 @@ window.NoteTimelineEngine = (function() {
     });
     box.addEventListener("pointerup", function() { clearTimeout(holdT); if (mode && moved) window.NoteCanvasEngine.save(); mode = null; });
   }
-    box.addEventListener("contextmenu", function(e) { e.preventDefault(); });
-    box.addEventListener("pointermove", function(e) {
-      var st = window.NoteCanvasEngine.getState(), dx = (e.clientX - sx) / st.scale, dy = (e.clientY - sy) / st.scale;
-      if (Math.hypot(dx, dy) > 10) { moved = true; clearTimeout(holdT); }
-      if (mode === "move") { tl.x = Math.round(ox + dx); tl.y = Math.round(oy + dy); box.style.left = tl.x + "px"; box.style.top = tl.y + "px"; }
-      else if (mode === "rot") { var r = box.getBoundingClientRect(); tl.rot = Math.round(Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI + 90); box.style.transform = "rotate(" + tl.rot + "deg)"; }
-      else if (mode === "ext") { tl.h = Math.max(80, Math.round(oh + dy)); box.style.height = tl.h + "px"; }
-    });
-      else { mode = "move"; var isDash = e.target.classList.contains("tl-dash"), dIdx = Number(e.target.dataset.idx); holdT = setTimeout(function() { if (!moved) openTlStyle(tl, isDash ? dIdx : null); }, 800); }
-      box.setPointerCapture(e.pointerId);
-    });
-    box.addEventListener("contextmenu", function(e) { e.preventDefault(); });
-    box.addEventListener("pointermove", function(e) {
-      var st = window.NoteCanvasEngine.getState(), dx = (e.clientX - sx) / st.scale, dy = (e.clientY - sy) / st.scale;
-      if (Math.hypot(dx, dy) > 10) { moved = true; clearTimeout(holdT); }
-      if (mode === "move") { tl.x = Math.round(ox + dx); tl.y = Math.round(oy + dy); box.style.left = tl.x + "px"; box.style.top = tl.y + "px"; }
-      else if (mode === "rot") { var r = box.getBoundingClientRect(); tl.rot = Math.round(Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI + 90); box.style.transform = "rotate(" + tl.rot + "deg)"; }
-      else if (mode === "ext") { tl.h = Math.max(80, Math.round(oh + dy)); box.style.height = tl.h + "px"; }
-    });
-    box.addEventListener("pointerup", function() { clearTimeout(holdT); if (mode && moved) window.NoteCanvasEngine.save(); mode = null; });
-  }
   function openTlStyle(tl, dashIdx) {
     selTlId = tl.id; selTickIdx = dashIdx;
     if (navigator.vibrate) navigator.vibrate(40);
