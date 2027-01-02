@@ -260,6 +260,52 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
   background-size: 100% 100% !important;
   object-fit: contain !important;
 }
+.tbl-plus{display:none;position:absolute;width:20px;height:20px;border-radius:50%;background:#2e7d32;color:#fff;font-size:14px;font-weight:700;align-items:center;justify-content:center;cursor:pointer;z-index:20}
+.tbl-wrap.selected .tbl-plus{display:flex}
+.tbl-plus.t{top:-24px;left:calc(50% - 10px)} .tbl-plus.b{bottom:-24px;left:calc(50% - 10px)}
+.tbl-plus.l{left:-24px;top:calc(50% - 10px)} .tbl-plus.r{right:-24px;top:calc(50% - 10px)}
+.tbl-corner{display:none;position:absolute;width:13px;height:13px;border-radius:50%;background:#fff;border:2.5px solid #2e7d32;z-index:20;box-sizing:border-box}
+.tbl-wrap.selected .tbl-corner{display:block}
+.tbl-corner.nw{top:-6px;left:-6px;cursor:nwse-resize} .tbl-corner.ne{top:-6px;right:-6px;cursor:nesw-resize}
+.tbl-corner.sw{bottom:-6px;left:-6px;cursor:nesw-resize} .tbl-corner.se{bottom:-6px;right:-6px;cursor:nwse-resize}
+
+.tbl-cell{position:absolute;box-sizing:border-box;overflow:visible;display:flex;flex-direction:column}
+.tbl-cell-txt{width:100%;height:100%;outline:none;overflow:visible;white-space:pre;display:flex;flex-direction:column;box-sizing:border-box}
+.tbl-edge{display:none;position:absolute;background:rgba(46,125,50,.45);z-index:25}
+.tbl-cell.editing .tbl-edge{display:block}
+.tbl-edge.t{top:-3px;left:0;right:0;height:6px;cursor:ns-resize}
+.tbl-edge.b{bottom:-3px;left:0;right:0;height:6px;cursor:ns-resize}
+.tbl-edge.l{left:-3px;top:0;bottom:0;width:6px;cursor:ew-resize}
+.tbl-edge.r{right:-3px;top:0;bottom:0;width:6px;cursor:ew-resize}
+  <div id="ncTblExtraBox" style="display:none;flex-direction:column;gap:8px;border-bottom:1px solid #e6ede8;padding-bottom:8px;">
+    <div class="nc-compact-row">
+      <span style="font-weight:700;">更改底色</span>
+      <div class="nc-color-dot" id="ncTblBgBtn" style="background:#ffffff;"></div>
+    </div>
+    <div id="ncTblWholeOnly" style="display:flex;flex-direction:column;gap:8px;">
+      <div class="nc-compact-row">
+        <span style="font-weight:700;">線條顏色</span>
+        <div class="nc-color-dot" id="ncTblBorderColorBtn" style="background:#1b4332;"></div>
+      </div>
+
+      <div class="nc-compact-row"><span>外框樣式</span>
+        <button type="button" class="nc-mini-btn" data-out="none">無</button>
+        <button type="button" class="nc-mini-btn" data-out="dotted">點線</button>
+        <button type="button" class="nc-mini-btn" data-out="dashed">虛線</button>
+        <button type="button" class="nc-mini-btn" data-out="solid">實線</button>
+      </div>
+      <div class="nc-compact-row"><span>分隔樣式</span>
+        <button type="button" class="nc-mini-btn" data-in="dotted">點線</button>
+        <button type="button" class="nc-mini-btn" data-in="dashed">虛線</button>
+        <button type="button" class="nc-mini-btn" data-in="solid">實線</button>
+      </div>
+    </div>
+  </div>
+  <div id="ncTblDelRowCol" style="display:none;gap:8px;">
+    <button type="button" class="nc-mini-btn" id="ncDelColBtn" style="flex:1;background:#fff3e0;border-color:#ffcc80;color:#e65100;">刪除此欄</button>
+    <button type="button" class="nc-mini-btn" id="ncDelRowBtn" style="flex:1;background:#fff3e0;border-color:#ffcc80;color:#e65100;">刪除此列</button>
+  </div>
+
 
 </style>
 </head>
@@ -1984,38 +2030,46 @@ window.NoteCanvasPart2 = (function() {
   return { renderAll: renderAll };
 })();
 </script>
-  <div id="ncAccDrawer">
+ <div id="ncAccDrawer">
   <div>
-    <div class="nc-acc-row-label">統整模組</div>
+    <div class="nc-acc-row-label">統整圖表</div>
     <div class="nc-acc-scroll" id="ncAccRow1">
-      <button type="button" class="nc-acc-item" data-mod="table">表格</button>
-      <button type="button" class="nc-acc-item" data-mod="timeline">時間軸</button>
-      <button type="button" class="nc-acc-item" data-mod="cornell">康乃爾筆記框</button>
-      <button type="button" class="nc-acc-item" data-mod="radial_mm">放射狀心智圖</button>
-      <button type="button" class="nc-acc-item" data-mod="tree_mm">樹狀心智圖</button>
-      <button type="button" class="nc-acc-item" data-mod="bar_chart">長條圖</button>
-      <button type="button" class="nc-acc-item" data-mod="line_chart">趨勢圖</button>
-      <button type="button" class="nc-acc-item" data-mod="venn">文氏圖</button>
-      <button type="button" class="nc-acc-item" data-mod="pyramid">金字塔圖</button>
+      <button type="button" class="nc-acc-item" data-acc="table">表格</button>
+      <button type="button" class="nc-acc-item" data-acc="timeline">時間軸</button>
+            <button type="button" class="nc-acc-item" data-acc="cornell">康乃爾筆記格</button>
+      <button type="button" class="nc-acc-item" data-acc="radial_mm">放射狀心智圖</button>
+      <button type="button" class="nc-acc-item" data-acc="tree_mm">樹狀心智圖</button>
+      <button type="button" class="nc-acc-item" data-acc="bar_chart">長條圖</button>
+      <button type="button" class="nc-acc-item" data-acc="line_chart">趨勢圖</button>
+      <button type="button" class="nc-acc-item" data-acc="venn">文氏圖</button>
+      <button type="button" class="nc-acc-item" data-acc="pyramid">金字塔圖</button>
     </div>
   </div>
-  <div>
-    <div class="nc-acc-row-label">基礎形狀</div>
+    <div>
+    <div class="nc-acc-row-label">基本要素</div>
     <div class="nc-acc-scroll" id="ncAccRow2">
-      <button type="button" class="nc-acc-item" data-shape="rect">長方形</button>
-      <button type="button" class="nc-acc-item" data-shape="square">正方形</button>
-      <button type="button" class="nc-acc-item" data-shape="circle">圓形</button>
-      <button type="button" class="nc-acc-item" data-shape="triangle">三角形</button>
-      <button type="button" class="nc-acc-item" data-shape="arrow_left">左箭頭</button>
-      <button type="button" class="nc-acc-item" data-shape="arrow_right">右箭頭</button>
+      <button type="button" class="nc-acc-item" data-acc="square">正方形</button>
+      <button type="button" class="nc-acc-item" data-acc="rect">長方形</button>
+      <button type="button" class="nc-acc-item" data-acc="circle">圓形</button>
+      <button type="button" class="nc-acc-item" data-acc="triangle">三角形</button>
+      <button type="button" class="nc-acc-item" data-acc="arrow_shape">箭頭圖形</button>
+      <button type="button" class="nc-acc-item" data-acc="arrow_dashed">虛線箭頭</button>
+      <button type="button" class="nc-acc-item" data-acc="arrow_solid">實線箭頭</button>
+      <button type="button" class="nc-acc-item" data-acc="arrow_double">雙線箭頭</button>
     </div>
   </div>
+
   <div>
     <div class="nc-acc-row-label">便利貼</div>
     <div class="nc-acc-scroll" id="ncAccRow3">
-      <button type="button" class="nc-acc-item" data-sticky="yellow">黃色便利貼</button>
-      <button type="button" class="nc-acc-item" data-sticky="green">綠色便利貼</button>
-      <button type="button" class="nc-acc-item" data-sticky="pink">粉色便利貼</button>
+      <button type="button" class="nc-acc-item" data-acc="sticky_pink">粉色便利貼</button>
+      <button type="button" class="nc-acc-item" data-acc="sticky_orange">淺橘色便利貼</button>
+      <button type="button" class="nc-acc-item" data-acc="sticky_yellow">淺黃色便利貼</button>
+      <button type="button" class="nc-acc-item" data-acc="sticky_green">淺綠色便利貼</button>
+      <button type="button" class="nc-acc-item" data-acc="sticky_lightblue">淺藍色便利貼</button>
+      <button type="button" class="nc-acc-item" data-acc="sticky_darkblue">深藍色便利貼</button>
+      <button type="button" class="nc-acc-item" data-acc="sticky_purple">淺紫色便利貼</button>
+      <button type="button" class="nc-acc-item" data-acc="sticky_gray">淺灰色便利貼</button>
     </div>
   </div>
 </div>
@@ -2314,6 +2368,184 @@ window.NoteCanvasPart2 = (function() {
   }
 })();
 </script>
+  <script>
+window.NoteTableEngine = (function() {
+  var selTblId = null, editCellPos = null, colorTarget = "text";
+  var accBtn = document.getElementById("ncToolAccessories");
+  var accDrawer = document.getElementById("ncAccDrawer");
+  if (accBtn && accDrawer) accBtn.onclick = function() { accDrawer.classList.toggle("active"); };
+  function createTable() {
+    var st = window.NoteCanvasEngine.getState();
+    var cells = [];
+    for (var r = 0; r < 2; r++) {
+      cells[r] = [];
+      for (var c = 0; c < 2; c++) {
+        cells[r][c] = { x: c * 130, y: r * 60, w: 130, h: 60, bg: "#ffffff", text: "", color: "#1b4332", fontSize: 18, fontFamily: "sans-serif", alignH: "left", alignV: "flex-start" };
+      }
+    }
+    var tbl = { id: "tbl_" + Date.now(), type: "table", x: 60, y: 80, w: 260, h: 120, rot: 0, borderColor: "#1b4332", outStyle: "solid", inStyle: "solid", cells: cells };
+    st.elements.push(tbl); selTblId = tbl.id; editCellPos = null;
+    renderTables(); window.NoteCanvasEngine.save();
+  }
+  document.querySelectorAll("#ncAccDrawer .nc-acc-item").forEach(function(btn) {
+    btn.onclick = function() { accDrawer.classList.remove("active"); if (this.dataset.acc === "table") createTable(); };
+  });
+
+  function renderTables() {
+    var world = window.NoteCanvasEngine.world, st = window.NoteCanvasEngine.getState();
+    world.querySelectorAll(".tbl-wrap").forEach(function(el) { el.remove(); });
+    st.elements.forEach(function(tbl) {
+      if (tbl.type !== "table") return;
+      var wrap = document.createElement("div");
+      wrap.className = "tbl-wrap" + (tbl.id === selTblId ? " selected" : "");
+      wrap.style.cssText = "left:" + tbl.x + "px;top:" + tbl.y + "px;width:" + tbl.w + "px;height:" + tbl.h + "px;transform:rotate(" + (tbl.rot || 0) + "deg);";
+      wrap.innerHTML = '<div class="tbl-rot-btn">↻</div><div class="tbl-plus t" data-dir="t">⊕</div><div class="tbl-plus b" data-dir="b">⊕</div><div class="tbl-plus l" data-dir="l">⊕</div><div class="tbl-plus r" data-dir="r">⊕</div><div class="tbl-corner nw" data-c="nw"></div><div class="tbl-corner ne" data-c="ne"></div><div class="tbl-corner sw" data-c="sw"></div><div class="tbl-corner se" data-c="se"></div>';
+      var rows = tbl.cells.length, cols = tbl.cells[0].length;
+      tbl.cells.forEach(function(row, r) {
+        row.forEach(function(c, col) {
+          var isEd = editCellPos && editCellPos.tblId === tbl.id && editCellPos.r === r && editCellPos.c === col;
+          var cell = document.createElement("div");
+          cell.className = "tbl-cell" + (isEd ? " editing" : "");
+          var bTop = (r === 0 ? tbl.outStyle : tbl.inStyle), bBot = (r === rows - 1 ? tbl.outStyle : tbl.inStyle);
+          var bLeft = (col === 0 ? tbl.outStyle : tbl.inStyle), bRight = (col === cols - 1 ? tbl.outStyle : tbl.inStyle);
+          cell.style.cssText = "left:" + c.x + "px;top:" + c.y + "px;width:" + c.w + "px;height:" + c.h + "px;background:" + c.bg + ";border-top:1.5px " + bTop + " " + tbl.borderColor + ";border-bottom:1.5px " + bBot + " " + tbl.borderColor + ";border-left:1.5px " + bLeft + " " + tbl.borderColor + ";border-right:1.5px " + bRight + " " + tbl.borderColor + ";";
+          var txt = document.createElement("div");
+          txt.className = "tbl-cell-txt";
+          txt.style.cssText = "color:" + c.color + ";font-size:" + c.fontSize + "pt;font-family:" + c.fontFamily + ";text-align:" + c.alignH + ";justify-content:" + c.alignV + ";padding:4px;";
+          txt.textContent = c.text || "";
+          if (isEd) { txt.contentEditable = "true"; setTimeout(function() { txt.focus(); }, 20); }
+          txt.oninput = function() { c.text = txt.innerText; window.NoteCanvasEngine.save(); };
+          cell.ondblclick = function(e) { e.stopPropagation(); selTblId = tbl.id; editCellPos = { tblId: tbl.id, r: r, c: col }; renderTables(); };
+          cell.appendChild(txt);
+          if (isEd) cell.insertAdjacentHTML("beforeend", '<div class="tbl-edge t" data-e="t"></div><div class="tbl-edge b" data-e="b"></div><div class="tbl-edge l" data-e="l"></div><div class="tbl-edge r" data-e="r"></div>');
+          wrap.appendChild(cell);
+        });
+      });
+      bindTableGestures(wrap, tbl);
+      world.appendChild(wrap);
+    });
+  }
+  function bindTableGestures(wrap, tbl) {
+    wrap.querySelectorAll(".tbl-plus").forEach(function(p) {
+      p.onclick = function(e) {
+        e.stopPropagation(); var d = p.dataset.dir, cols = tbl.cells[0].length, rows = tbl.cells.length;
+        if (d === "t" || d === "b") {
+          var y0 = (d === "t" ? -60 : tbl.h), newR = tbl.cells[0].map(function(c) { return { x: c.x, y: d === "t" ? 0 : y0, w: c.w, h: 60, bg: "#ffffff", text: "", color: "#1b4332", fontSize: 18, fontFamily: "sans-serif", alignH: "left", alignV: "flex-start" }; });
+          if (d === "t") { tbl.y -= 60; tbl.cells.forEach(function(r) { r.forEach(function(c) { c.y += 60; }); }); tbl.cells.unshift(newR); } else tbl.cells.push(newR); tbl.h += 60;
+        } else {
+          tbl.cells.forEach(function(r) {
+            var ref = (d === "l" ? r[0] : r[r.length - 1]), nc = { x: d === "l" ? 0 : ref.x + ref.w, y: ref.y, w: 130, h: ref.h, bg: "#ffffff", text: "", color: "#1b4332", fontSize: 18, fontFamily: "sans-serif", alignH: "left", alignV: "flex-start" };
+            if (d === "l") { r.forEach(function(c) { c.x += 130; }); r.unshift(nc); } else r.push(nc);
+          });
+          if (d === "l") tbl.x -= 130; tbl.w += 130;
+        }
+        renderTables(); window.NoteCanvasEngine.save();
+      };
+    });
+    var mode = null, dir = "", sx = 0, sy = 0, ox = 0, oy = 0, ow = 0, oh = 0, holdT = null, moved = false, snapCells = null;
+    wrap.addEventListener("pointerdown", function(e) {
+      if (e.target.classList.contains("tbl-plus")) return;
+      e.stopPropagation(); selTblId = tbl.id;
+      sx = e.clientX; sy = e.clientY; ox = tbl.x; oy = tbl.y; ow = tbl.w; oh = tbl.h; moved = false;
+      snapCells = JSON.parse(JSON.stringify(tbl.cells));
+      if (e.target.classList.contains("tbl-rot-btn")) mode = "rot";
+      else if (e.target.classList.contains("tbl-corner")) { mode = "resize"; dir = e.target.dataset.c; }
+      else if (e.target.classList.contains("tbl-edge")) { mode = "edge"; dir = e.target.dataset.e; }
+      else if (e.target.getAttribute("contenteditable") === "true") {
+        holdT = setTimeout(function() { if (!moved) openTblStylePanel(tbl, true); }, 3000); return;
+      } else {
+        mode = "move";
+        holdT = setTimeout(function() { if (!moved) openTblStylePanel(tbl, false); }, 3000);
+      }
+      wrap.setPointerCapture(e.pointerId);
+    });
+
+    wrap.addEventListener("pointermove", function(e) {
+      var st = window.NoteCanvasEngine.getState(), dx = (e.clientX - sx) / st.scale, dy = (e.clientY - sy) / st.scale;
+      if (Math.hypot(dx, dy) > 4) { moved = true; clearTimeout(holdT); }
+      if (!mode) return;
+      if (mode === "move") { tbl.x = Math.round(ox + dx); tbl.y = Math.round(oy + dy); wrap.style.left = tbl.x + "px"; wrap.style.top = tbl.y + "px"; }
+      else if (mode === "rot") { var r = wrap.getBoundingClientRect(); tbl.rot = Math.round(Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI + 90); wrap.style.transform = "rotate(" + tbl.rot + "deg)"; }
+
+      else if (mode === "resize") {
+        var rx = Math.max(80, ow + (dir.indexOf("e") !== -1 ? dx : -dx)) / ow, ry = Math.max(40, oh + (dir.indexOf("s") !== -1 ? dy : -dy)) / oh;
+        if (dir.indexOf("w") !== -1) tbl.x = Math.round(ox + ow * (1 - rx)); if (dir.indexOf("n") !== -1) tbl.y = Math.round(oy + oh * (1 - ry));
+        tbl.w = Math.round(ow * rx); tbl.h = Math.round(oh * ry);
+        tbl.cells.forEach(function(r, ri) { r.forEach(function(c, ci) { var sc = snapCells[ri][ci]; c.x = Math.round(sc.x * rx); c.y = Math.round(sc.y * ry); c.w = Math.round(sc.w * rx); c.h = Math.round(sc.h * ry); }); });
+        renderTables();
+      } else if (mode === "edge" && editCellPos) {
+        var ec = tbl.cells[editCellPos.r][editCellPos.c], sc = snapCells[editCellPos.r][editCellPos.c];
+        if (dir === "r") { var dw = Math.max(30 - sc.w, dx); ec.w = Math.round(sc.w + dw); var nr = tbl.cells[editCellPos.r][editCellPos.c + 1]; if (nr) { nr.x = ec.x + ec.w; nr.w = Math.max(30, snapCells[editCellPos.r][editCellPos.c + 1].w - dw); } }
+        if (dir === "l" && editCellPos.c > 0) { var pl = tbl.cells[editCellPos.r][editCellPos.c - 1], spl = snapCells[editCellPos.r][editCellPos.c - 1], dw2 = Math.max(30 - spl.w, Math.min(sc.w - 30, dx)); pl.w = Math.round(spl.w + dw2); ec.x = pl.x + pl.w; ec.w = Math.round(sc.w - dw2); }
+        if (dir === "b") { var dh = Math.max(24 - sc.h, dy); ec.h = Math.round(sc.h + dh); var nb = tbl.cells[editCellPos.r + 1] && tbl.cells[editCellPos.r + 1][editCellPos.c]; if (nb) { nb.y = ec.y + ec.h; nb.h = Math.max(24, snapCells[editCellPos.r + 1][editCellPos.c].h - dh); } }
+        if (dir === "t" && editCellPos.r > 0) { var pt = tbl.cells[editCellPos.r - 1][editCellPos.c], spt = snapCells[editCellPos.r - 1][editCellPos.c], dh2 = Math.max(24 - spt.h, Math.min(sc.h - 24, dy)); pt.h = Math.round(spt.h + dh2); ec.y = pt.y + pt.h; ec.h = Math.round(sc.h - dh2); }
+        renderTables();
+      }
+    });
+    wrap.addEventListener("pointerup", function() { clearTimeout(holdT); if (mode) window.NoteCanvasEngine.save(); mode = null; });
+  }
+  function openTblStylePanel(tbl, isCell) {
+    selTblId = tbl.id; colorTarget = "text";
+    document.getElementById("ncTblExtraBox").style.display = "flex";
+    document.getElementById("ncTblWholeOnly").style.display = isCell ? "none" : "flex";
+    document.getElementById("ncTblDelRowCol").style.display = isCell ? "flex" : "none";
+    document.getElementById("ncDeleteTextElBtn").textContent = isCell ? "刪除此文字框" : "刪除此配件";
+    document.getElementById("ncPropPanel").classList.add("active");
+  }
+    document.getElementById("ncTblBgBtn").onclick = function() {
+    colorTarget = "bg"; document.getElementById("ncWheelBox").classList.add("active");
+  };
+  document.getElementById("ncTblBorderColorBtn").onclick = function() {
+    colorTarget = "border"; document.getElementById("ncWheelBox").classList.add("active");
+  };
+  document.querySelectorAll("[data-out]").forEach(function(b) {
+    b.onclick = function() { var t = window.NoteCanvasEngine.getState().elements.find(function(e){return e.id===selTblId;}); if (t) { t.outStyle = b.dataset.out; renderTables(); window.NoteCanvasEngine.save(); } };
+  });
+  document.querySelectorAll("[data-in]").forEach(function(b) {
+    b.onclick = function() { var t = window.NoteCanvasEngine.getState().elements.find(function(e){return e.id===selTblId;}); if (t) { t.inStyle = b.dataset.in; renderTables(); window.NoteCanvasEngine.save(); } };
+  });
+  document.getElementById("ncDelColBtn").onclick = function() {
+    var t = window.NoteCanvasEngine.getState().elements.find(function(e){return e.id===selTblId;});
+    if (!t || !editCellPos || t.cells[0].length <= 1) return;
+    var dw = t.cells[editCellPos.r][editCellPos.c].w; t.w -= dw;
+    t.cells.forEach(function(r) { r.splice(editCellPos.c, 1); for (var i = editCellPos.c; i < r.length; i++) r[i].x -= dw; });
+    editCellPos = null; document.getElementById("ncPropPanel").classList.remove("active"); renderTables(); window.NoteCanvasEngine.save();
+  };
+  document.getElementById("ncDelRowBtn").onclick = function() {
+    var t = window.NoteCanvasEngine.getState().elements.find(function(e){return e.id===selTblId;});
+    if (!t || !editCellPos || t.cells.length <= 1) return;
+    var dh = t.cells[editCellPos.r][editCellPos.c].h; t.h -= dh;
+    t.cells.splice(editCellPos.r, 1); for (var r = editCellPos.r; r < t.cells.length; r++) t.cells[r].forEach(function(c) { c.y -= dh; });
+    editCellPos = null; document.getElementById("ncPropPanel").classList.remove("active"); renderTables(); window.NoteCanvasEngine.save();
+  };
+  document.getElementById("ncDeleteTextElBtn").addEventListener("click", function() {
+    var st = window.NoteCanvasEngine.getState(), t = st.elements.find(function(e){return e.id===selTblId;});
+    if (!t) return;
+    if (editCellPos) { t.cells[editCellPos.r][editCellPos.c].text = ""; } else { st.elements = st.elements.filter(function(e){return e.id!==selTblId;}); selTblId = null; }
+    document.getElementById("ncPropPanel").classList.remove("active"); renderTables(); window.NoteCanvasEngine.save();
+  }, true);
+  var mo = new MutationObserver(function() {
+    var col = document.getElementById("ncColorTrigger").style.background, t = window.NoteCanvasEngine.getState().elements.find(function(e){return e.id===selTblId;});
+    if (!t || !col) return;
+    if (colorTarget === "bg") { document.getElementById("ncTblBgBtn").style.background = col; if (editCellPos) t.cells[editCellPos.r][editCellPos.c].bg = col; else t.cells.forEach(function(r){r.forEach(function(c){c.bg=col;});}); }
+    else if (colorTarget === "border") { document.getElementById("ncTblBorderColorBtn").style.background = col; t.borderColor = col; }
+    else { if (editCellPos) t.cells[editCellPos.r][editCellPos.c].color = col; else t.cells.forEach(function(r){r.forEach(function(c){c.color=col;});}); }
+    renderTables(); window.NoteCanvasEngine.save();
+  });
+  mo.observe(document.getElementById("ncColorTrigger"), { attributes: true, attributeFilter: ["style"] });
+  function applyToTblCells(fn) { var t = window.NoteCanvasEngine.getState().elements.find(function(e){return e.id===selTblId;}); if (!t) return; if (editCellPos) fn(t.cells[editCellPos.r][editCellPos.c]); else t.cells.forEach(function(r){r.forEach(fn);}); renderTables(); window.NoteCanvasEngine.save(); }
+  ["ncSizeMinus","ncSizePlus","ncPropSize"].forEach(function(id){ document.getElementById(id).addEventListener("click", function(){ setTimeout(function(){ var s = Number(document.getElementById("ncPropSize").value); applyToTblCells(function(c){c.fontSize=s;}); }, 10); }); });
+  document.getElementById("ncPropFont").addEventListener("change", function(){ var f = this.value; applyToTblCells(function(c){c.fontFamily=f;}); });
+  document.querySelectorAll("[data-align-h],[data-align-v]").forEach(function(b){ b.addEventListener("click", function(){ applyToTblCells(function(c){ if(b.dataset.alignH) c.alignH=b.dataset.alignH; if(b.dataset.alignV) c.alignV=b.dataset.alignV; }); }); });
+  document.getElementById("ncClosePropBtn").addEventListener("click", function(){ document.getElementById("ncTblExtraBox").style.display="none"; document.getElementById("ncTblDelRowCol").style.display="none"; document.getElementById("ncDeleteTextElBtn").textContent="刪除此文字框"; });
+  new MutationObserver(function(){ if(document.getElementById("noteCanvasOverlay").classList.contains("active")) renderTables(); }).observe(document.getElementById("noteCanvasOverlay"), { attributes: true, attributeFilter: ["class"] });
+
+
+  return { renderTables: renderTables };
+})();
+</script>
+
+
 </body>
 </html>
   
