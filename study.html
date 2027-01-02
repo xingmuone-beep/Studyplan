@@ -2990,11 +2990,10 @@ window.NoteAccUniversal = (function() {
   }
 })();
 </script>
-<script>
-/* === 表格全功能與康乃爾交界點強化引擎 (1/3) === */
-(function() {
-  if (!window.NoteModsEngine) return;
 
+<script>
+/* === 表格單格精準定位 ＋ 康乃爾原生絲滑拖曳修復 (1/2) === */
+(function() {
   window.buildAdvancedTable = function(box, item, getSelSub, setSelSub, rerender) {
     if (!item.colW || item.colW.length !== item.cols) {
       item.colW = []; for (var i = 0; i !== item.cols; i++) item.colW.push(Math.round(100 / item.cols));
@@ -3012,16 +3011,15 @@ window.NoteAccUniversal = (function() {
       for (var c = 0; c !== item.cols; c++) {
         (function(rr, cc) {
           var pKey = rr + "_" + cc;
-          var isCellSel = (getSelSub() === pKey && box.classList.contains("selected"));
+          var isCellSel = (getSelSub() === pKey);
           var td = document.createElement("td");
-          td.style.cssText = "width:" + item.colW[cc] + "%;border:1.5px solid " + item.color + ";vertical-align:top;position:relative;box-sizing:border-box;background:" + (item.partColors[pKey] || "transparent") + ";";
+          td.style.cssText = "width:" + item.colW[cc] + "%;border:1.5px solid " + item.color + ";vertical-align:top;position:relative;box-sizing:border-box;background:" + (item.partColors[pKey] || (isCellSel ? "rgba(46,125,50,0.06)" : "transparent")) + ";";
 
           var ed = document.createElement("div");
           ed.className = "nc-cell-edit";
           ed.style.cssText = "width:100%;height:100%;min-height:28px;color:" + item.textColor + ";outline:none;";
           ed.textContent = (item.cells[rr] && item.cells[rr][cc]) || "";
 
-          // 手機與滑鼠雙擊直接進入打字模式
           var tapT = 0;
           td.addEventListener("pointerdown", function(e) {
             if (ed.getAttribute("contenteditable") === "true") { e.stopPropagation(); return; }
@@ -3033,48 +3031,47 @@ window.NoteAccUniversal = (function() {
               return;
             }
             tapT = now;
-            setSelSub(pKey);
+            if (getSelSub() !== pKey) {
+              setSelSub(pKey);
+              setTimeout(rerender, 10);
+            }
           });
-          ed.addEventListener("input", function() { item.cells[rr][cc] = ed.textContent; window.NoteCanvasEngine.save(); });
-          ed.addEventListener("blur", function() { ed.removeAttribute("contenteditable"); });
+          ed.oninput = function() { item.cells[rr][cc] = ed.textContent; window.NoteCanvasEngine.save(); };
+          ed.onblur = function() { ed.removeAttribute("contenteditable"); };
           td.appendChild(ed);
 
-          // 選取單格時，顯示內部格線調整圓點（右邊線與下邊線，保持外框總尺寸不變）
+          // 選取該格時，在該格四邊的內部格線顯示調整圓點
           if (isCellSel && cc !== item.cols - 1) {
-            var vDot = document.createElement("div");
-            vDot.style.cssText = "position:absolute;right:-8px;top:calc(50% - 8px);width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid #2e7d32;z-index:20;cursor:ew-resize;";
-            vDot.addEventListener("pointerdown", function(ev) {
-              ev.stopPropagation();
-              var sx = ev.clientX, w1 = item.colW[cc], w2 = item.colW[cc + 1], sum = w1 + w2;
-              vDot.setPointerCapture(ev.pointerId);
-              vDot.onpointermove = function(mv) {
+            var rDot = document.createElement("div");
+            rDot.style.cssText = "position:absolute;right:-8px;top:calc(50% - 8px);width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid #2e7d32;z-index:25;cursor:ew-resize;";
+            rDot.onpointerdown = function(ev) {
+              ev.stopPropagation(); var sx = ev.clientX, w1 = item.colW[cc], w2 = item.colW[cc + 1], sum = w1 + w2;
+              rDot.setPointerCapture(ev.pointerId);
+              rDot.onpointermove = function(mv) {
                 var sc = window.NoteCanvasEngine.getState().scale;
-                var dp = ((mv.clientX - sx) / sc / item.w) * 100;
-                var nw1 = Math.min(sum - 12, Math.max(12, Math.round(w1 + dp)));
+                var nw1 = Math.min(sum - 10, Math.max(10, Math.round(w1 + ((mv.clientX - sx) / sc / item.w) * 100)));
                 item.colW[cc] = nw1; item.colW[cc + 1] = sum - nw1;
-                rerender();
+                tbl.querySelectorAll("tr").forEach(function(rowEl) { rowEl.children[cc].style.width = nw1 + "%"; rowEl.children[cc + 1].style.width = (sum - nw1) + "%"; });
               };
-              vDot.onpointerup = function() { vDot.onpointermove = null; window.NoteCanvasEngine.save(); };
-            });
-            td.appendChild(vDot);
+              rDot.onpointerup = function() { rDot.onpointermove = null; window.NoteCanvasEngine.save(); };
+            };
+            td.appendChild(rDot);
           }
           if (isCellSel && rr !== item.rows - 1) {
-            var hDot = document.createElement("div");
-            hDot.style.cssText = "position:absolute;bottom:-8px;left:calc(50% - 8px);width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid #2e7d32;z-index:20;cursor:ns-resize;";
-            hDot.addEventListener("pointerdown", function(ev) {
-              ev.stopPropagation();
-              var sy = ev.clientY, h1 = item.rowH[rr], h2 = item.rowH[rr + 1], sumH = h1 + h2;
-              hDot.setPointerCapture(ev.pointerId);
-              hDot.onpointermove = function(mv) {
+            var bDot = document.createElement("div");
+            bDot.style.cssText = "position:absolute;bottom:-8px;left:calc(50% - 8px);width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid #2e7d32;z-index:25;cursor:ns-resize;";
+            bDot.onpointerdown = function(ev) {
+              ev.stopPropagation(); var sy = ev.clientY, h1 = item.rowH[rr], h2 = item.rowH[rr + 1], sumH = h1 + h2;
+              bDot.setPointerCapture(ev.pointerId);
+              bDot.onpointermove = function(mv) {
                 var sc = window.NoteCanvasEngine.getState().scale;
-                var dph = ((mv.clientY - sy) / sc / item.h) * 100;
-                var nh1 = Math.min(sumH - 12, Math.max(12, Math.round(h1 + dph)));
+                var nh1 = Math.min(sumH - 10, Math.max(10, Math.round(h1 + ((mv.clientY - sy) / sc / item.h) * 100)));
                 item.rowH[rr] = nh1; item.rowH[rr + 1] = sumH - nh1;
-                rerender();
+                tbl.children[rr].style.height = nh1 + "%"; tbl.children[rr + 1].style.height = (sumH - nh1) + "%";
               };
-              hDot.onpointerup = function() { hDot.onpointermove = null; window.NoteCanvasEngine.save(); };
-            });
-            td.appendChild(hDot);
+              bDot.onpointerup = function() { bDot.onpointermove = null; window.NoteCanvasEngine.save(); };
+            };
+            td.appendChild(bDot);
           }
           tr.appendChild(td);
         })(r, c);
@@ -3095,8 +3092,9 @@ window.NoteAccUniversal = (function() {
     });
     box.appendChild(topBar);
 
-    var gh = Math.max(120, item.h - 32);
-    item.splitY = Math.min(gh - 28, Math.max(40, item.splitY || 180));
+    var gh = Math.max(140, item.h - 32);
+    item.splitX = Math.min(item.w - 50, Math.max(45, item.splitX || 100));
+    item.splitY = Math.max(45, item.splitY || 180);
     var grid = document.createElement("div");
     grid.style.cssText = "position:relative;width:100%;height:" + gh + "px;";
 
@@ -3121,32 +3119,44 @@ window.NoteAccUniversal = (function() {
       z.appendChild(ed); return z;
     }
 
-    grid.appendChild(zone("cue", "關鍵字/簡化: ", "left:0;top:0;width:" + item.splitX + "px;height:" + item.splitY + "px;border-right:1.5px solid " + item.color + ";border-bottom:1.5px solid " + item.color, function(){return item.cue;}, function(v){item.cue=v;}));
-    grid.appendChild(zone("notes", "筆記欄: ", "left:" + item.splitX + "px;top:0;right:0;height:" + item.splitY + "px;border-bottom:1.5px solid " + item.color, function(){return item.notes;}, function(v){item.notes=v;}));
-    grid.appendChild(zone("sum", "總結欄: ", "left:0;top:" + item.splitY + "px;right:0;height:" + (gh - item.splitY) + "px;", function(){return item.summary;}, function(v){item.summary=v;}));
+    var zCue = zone("cue", "關鍵字/簡化: ", "left:0;top:0;width:" + item.splitX + "px;height:" + item.splitY + "px;border-right:1.5px solid " + item.color + ";border-bottom:1.5px solid " + item.color, function(){return item.cue;}, function(v){item.cue=v;});
+    var zNotes = zone("notes", "筆記欄: ", "left:" + item.splitX + "px;top:0;right:0;height:" + item.splitY + "px;border-bottom:1.5px solid " + item.color, function(){return item.notes;}, function(v){item.notes=v;});
+    var zSum = zone("sum", "總結欄: ", "left:0;top:" + item.splitY + "px;right:0;height:" + Math.max(45, gh - item.splitY) + "px;", function(){return item.summary;}, function(v){item.summary=v;});
+    grid.appendChild(zCue); grid.appendChild(zNotes); grid.appendChild(zSum);
 
-    // 擴大交界點觸控感應圈為 28px（手指極好按住），並允許一路往下拉到接近底部
+    // 交界圓點：拖曳時直接即時修改 style（不重建 DOM），並且可無限向下拉長整個康乃爾筆記
     var hitArea = document.createElement("div");
-    hitArea.style.cssText = "position:absolute;width:28px;height:28px;left:" + (item.splitX - 14) + "px;top:" + (item.splitY - 14) + "px;display:flex;align-items:center;justify-content:center;z-index:25;cursor:move;touch-action:none;";
+    hitArea.style.cssText = "position:absolute;width:30px;height:30px;left:" + (item.splitX - 15) + "px;top:" + (item.splitY - 15) + "px;display:flex;align-items:center;justify-content:center;z-index:25;cursor:move;touch-action:none;";
     var dot = document.createElement("div");
     dot.style.cssText = "width:14px;height:14px;border-radius:50%;background:#fff;border:2.5px solid #2e7d32;box-shadow:0 1px 4px rgba(0,0,0,.25);pointer-events:none;";
     hitArea.appendChild(dot);
 
-    hitArea.addEventListener("pointerdown", function(e) {
+    hitArea.onpointerdown = function(e) {
       e.stopPropagation();
-      var sx = e.clientX, sy = e.clientY, ox = item.splitX, oy = item.splitY;
+      var sx = e.clientX, sy = e.clientY, ox = item.splitX, oy = item.splitY, baseSumH = Math.max(55, gh - oy);
       hitArea.setPointerCapture(e.pointerId);
       hitArea.onpointermove = function(mv) {
         var sc = window.NoteCanvasEngine.getState().scale;
-        item.splitX = Math.min(item.w - 50, Math.max(45, Math.round(ox + (mv.clientX - sx) / sc)));
-        item.splitY = Math.min(gh - 24, Math.max(40, Math.round(oy + (mv.clientY - sy) / sc)));
-        rerender();
+        var nx = Math.min(item.w - 45, Math.max(45, Math.round(ox + (mv.clientX - sx) / sc)));
+        var ny = Math.max(45, Math.round(oy + (mv.clientY - sy) / sc));
+        item.splitX = nx; item.splitY = ny;
+        // 向下拉時自動同步撐長總高度，保持總結欄空間並可無限向下延伸
+        var newGh = Math.max(gh, ny + baseSumH);
+        item.h = newGh + 32;
+        box.style.height = item.h + "px";
+        grid.style.height = newGh + "px";
+        zCue.style.width = nx + "px"; zCue.style.height = ny + "px";
+        zNotes.style.left = nx + "px"; zNotes.style.height = ny + "px";
+        zSum.style.top = ny + "px"; zSum.style.height = (newGh - ny) + "px";
+        hitArea.style.left = (nx - 15) + "px"; hitArea.style.top = (ny - 15) + "px";
       };
       hitArea.onpointerup = function() { hitArea.onpointermove = null; window.NoteCanvasEngine.save(); };
-    });
+    };
     grid.appendChild(hitArea); box.appendChild(grid);
   };
-  var origRenderMods = window.NoteModsEngine.renderMods;
+})();
+</script>
+
   window.NoteModsEngine.renderMods = function() {
     origRenderMods();
     var world = window.NoteCanvasEngine.world, st = window.NoteCanvasEngine.getState();
