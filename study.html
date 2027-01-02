@@ -2998,11 +2998,14 @@ var tone = item.elColor || "#2e7d32";
           box.appendChild(mkTxt(nd.text, item, function(v) { nd.text = v; }, "text-align:center;width:100%;"));
           var add = document.createElement("div"); add.textContent = "⊕";
           add.style.cssText = "position:absolute;right:-24px;top:calc(50% - 11px);font-size:18px;font-weight:700;color:" + tone + ";cursor:pointer;";
+                    add.style.zIndex = "15";
           add.onclick = function(e) {
             e.stopPropagation();
-            item.nodes.push({ id: "n" + Date.now(), parent: nd.id, lv: nd.lv + 1, x: nd.x + nd.w + 56, y: nd.y + 36, w: 130, h: 42, text: "分支" });
+            var sibs = item.nodes.filter(function(n) { return n.parent === nd.id; }).length;
+            item.nodes.push({ id: "n" + Date.now(), parent: nd.id, lv: nd.lv + 1, x: nd.x + nd.w + 64, y: nd.y + sibs * 62, w: 130, h: 42, text: "分支" });
             renderAll(); window.NoteCanvasEngine.save();
           };
+
           box.appendChild(add);
           bindMindNode(box, nd, wrap, item, tone);
           wrap.appendChild(box);
@@ -3086,19 +3089,26 @@ var tone = item.elColor || "#2e7d32";
     if (accColorTarget === "el") it.elColor = col; else it.textColor = col;
     renderAll(); window.NoteCanvasEngine.save();
   });
-    function drawMindLines(wrap, item, tone) {
+      function drawMindLines(wrap, item, tone) {
     item.nodes.forEach(function(nd) {
       if (!nd.parent) return;
       var p = item.nodes.find(function(n) { return n.id === nd.parent; });
       if (!p) return;
-      var x1 = p.x + p.w / 2, y1 = p.y + p.h / 2, x2 = nd.x + nd.w / 2, y2 = nd.y + nd.h / 2;
-      var len = Math.hypot(x2 - x1, y2 - y1), ang = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+      var x1 = p.x + p.w / 2, y1 = p.y + p.h / 2, cx2 = nd.x + nd.w / 2, cy2 = nd.y + nd.h / 2;
+      var dx = cx2 - x1, dy = cy2 - y1, fullLen = Math.hypot(dx, dy);
+      if (fullLen < 1) return;
+      var ux = dx / fullLen, uy = dy / fullLen;
+      var t = Math.min(Math.abs(ux) > 0.001 ? (nd.w / 2) / Math.abs(ux) : 999, Math.abs(uy) > 0.001 ? (nd.h / 2) / Math.abs(uy) : 999);
+      var len = Math.max(8, fullLen - t), ang = Math.atan2(dy, dx) * 180 / Math.PI;
       var line = document.createElement("div");
       var bd = p.lv === 1 ? "2px solid " : (p.lv === 2 ? "6px double " : "2px solid ");
-      line.style.cssText = "position:absolute;left:" + x1 + "px;top:" + y1 + "px;width:" + len + "px;border-top:" + bd + tone + ";transform-origin:0 50%;transform:rotate(" + ang + "deg);pointer-events:none;z-index:0;";
+      line.style.cssText = "position:absolute;left:" + x1 + "px;top:" + y1 + "px;width:" + len + "px;border-top:" + bd + tone + ";transform-origin:0 50%;transform:rotate(" + ang + "deg);pointer-events:none;z-index:1;";
       var tip = document.createElement("div");
-      tip.style.cssText = "position:absolute;right:24px;top:-7px;width:11px;height:11px;border-top:2px solid " + tone + ";border-right:2px solid " + tone + ";transform:rotate(45deg);background:" + (p.lv >= 3 ? "#fff" : "transparent") + ";";
-      if (p.lv >= 3) { tip.style.borderLeft = "2px solid " + tone; tip.style.clipPath = "polygon(0 0, 100% 0, 100% 100%)"; }
+      if (p.lv === 1) {
+        tip.style.cssText = "position:absolute;right:0;top:-6px;width:10px;height:10px;border-top:2px solid " + tone + ";border-right:2px solid " + tone + ";transform:rotate(45deg);";
+      } else {
+        tip.style.cssText = "position:absolute;right:-1px;top:-7px;width:12px;height:12px;background:#fff;border-top:2px solid " + tone + ";border-right:2px solid " + tone + ";transform:rotate(45deg);clip-path:polygon(0 0,100% 0,100% 100%);";
+      }
       line.appendChild(tip);
       wrap.insertBefore(line, wrap.firstChild);
     });
