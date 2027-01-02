@@ -301,6 +301,12 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
 .acc-item-wrap.selected .acc-rot-handle{display:flex}
 .acc-sub-txt{outline:none;word-break:break-word;white-space:pre-wrap;min-width:24px;min-height:20px;cursor:text}
 .stk-flap{transition:height .25s ease}
+/* === 非編輯/未選取狀態隱藏所有調整控制點 === */
+.tl-box:not(.selected) .tl-rot,
+.tl-box:not(.selected) .tl-add,
+.tl-box:not(.selected) .tl-ext,
+.cn-box:not(.selected) .cn-rot,
+.cn-box:not(.selected) .cn-pt { display: none !important; }
 
 </style>
 </head>
@@ -3181,6 +3187,14 @@ var tone = item.elColor || "#2e7d32";
 
   return { renderAll: renderAll };
 })();
+</script>
+<script>
+document.getElementById("ncStageContainer").addEventListener("pointerdown", function(e) {
+  var box = e.target.closest(".tl-box, .cn-box, .tbl-wrap, .acc-item-wrap, .nc-el-box");
+  document.querySelectorAll(".selected").forEach(function(el) { if (el !== box) el.classList.remove("selected"); });
+  document.querySelectorAll(".acc-item-wrap .acc-handle").forEach(function(h) { h.style.display = ""; });
+  if (box) box.classList.add("selected");
+}, true);
 </script>
 
 </body>
