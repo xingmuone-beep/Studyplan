@@ -1720,44 +1720,6 @@ window.NoteCanvasEngine = (function() {
     updateTransform: updateTransform
   };
 })();
-/* === 長按書櫃筆記本直接刪除 === */
-(function() {
-  var pressTimer = null;
-  document.addEventListener("pointerdown", function(e) {
-    var spine = e.target.closest(".book-spine-label");
-    if (!spine) return;
-    pressTimer = setTimeout(function() {
-      var nbName = spine.textContent.trim();
-      if (confirm("確定要刪除「" + nbName + "」筆記本嗎？（裡面的筆記也會一併刪除）")) {
-        var nbId = spine.getAttribute("data-id") || nbName;
-        // 1. 從畫面移除並嘗試同步刪除書櫃資料
-        var listKeys = ["notebooks", "studyNotebooks", "myNotebooks"];
-        listKeys.forEach(function(k) {
-          try {
-            var arr = JSON.parse(localStorage.getItem(k) || "null");
-            if (Array.isArray(arr)) {
-              var next = arr.filter(function(item) {
-                var name = typeof item === "string" ? item : (item.name || item.title || "");
-                return name !== nbName && item.id !== nbId;
-              });
-              localStorage.setItem(k, JSON.stringify(next));
-            }
-          } catch(err) {}
-        });
-        // 2. 刪除該筆記本底下的所有筆記
-        try {
-          var map = JSON.parse(localStorage.getItem("nbNotesData") || "{}");
-          delete map[nbId];
-          delete map[nbName];
-          localStorage.setItem("nbNotesData", JSON.stringify(map));
-        } catch(err) {}
-        spine.remove();
-      }
-    }, 600);
-  });
-  document.addEventListener("pointerup", function() { clearTimeout(pressTimer); });
-  document.addEventListener("pointermove", function() { clearTimeout(pressTimer); });
-})();
 
 /* === 強制確保點擊筆記卡片必能打開 A4 畫布 === */
 (function() {
