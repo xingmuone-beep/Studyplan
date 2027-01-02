@@ -2785,34 +2785,6 @@ window.NoteSelectionStyle = (function() {
     });
   }
 
-  function bindCornellGestures(box, cn) {
-    var mode = null, ptKey = "", sx = 0, sy = 0, snap = null, holdT = null, moved = false;
-    box.addEventListener("pointerdown", function(e) {
-      if (e.target.tagName === "INPUT" || e.target.getAttribute("contenteditable") === "true") return;
-      e.stopPropagation(); sx = e.clientX; sy = e.clientY; moved = false;
-      snap = { x: cn.x, y: cn.y, leftX: cn.leftX, rightX: cn.rightX, topY: cn.topY, botY: cn.botY, crossX: cn.crossX, crossY: cn.crossY };
-      if (e.target.classList.contains("cn-rot")) mode = "rot";
-      else if (e.target.classList.contains("cn-pt")) { mode = "pt"; ptKey = e.target.dataset.pt; }
-      else { mode = "move"; holdT = setTimeout(function() { if (!moved) openCnStyle(cn); }, 800); }
-      box.setPointerCapture(e.pointerId);
-    });
-    box.addEventListener("contextmenu", function(e) { e.preventDefault(); });
-    box.addEventListener("pointermove", function(e) {
-      var st = window.NoteCanvasEngine.getState(), dx = (e.clientX - sx) / st.scale, dy = (e.clientY - sy) / st.scale;
-      if (Math.hypot(dx, dy) > 10) { moved = true; clearTimeout(holdT); }
-      if (mode === "move") { cn.x = Math.round(snap.x + dx); cn.y = Math.round(snap.y + dy); box.style.left = cn.x + "px"; box.style.top = cn.y + "px"; }
-      else if (mode === "rot") { var r = box.getBoundingClientRect(); cn.rot = Math.round(Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI + 90); box.style.transform = "rotate(" + cn.rot + "deg)"; }
-      else if (mode === "pt") {
-        if (ptKey === "l") { var nl = Math.min(snap.crossX - 50, snap.leftX + dx); cn.x = Math.round(snap.x + (nl - snap.leftX)); cn.leftX = Math.round(nl); }
-        if (ptKey === "r") cn.rightX = Math.round(Math.max(snap.crossX + 60, snap.rightX + dx));
-        if (ptKey === "t") cn.topY = Math.round(Math.max(36, Math.min(snap.crossY - 40, snap.topY + dy)));
-        if (ptKey === "b") cn.botY = Math.round(Math.max(snap.crossY + 40, snap.botY + dy));
-        if (ptKey === "cross") { cn.crossX = Math.round(Math.max(snap.leftX + 50, Math.min(snap.rightX - 60, snap.crossX + dx))); cn.crossY = Math.round(Math.max(snap.topY + 40, Math.min(snap.botY - 40, snap.crossY + dy))); }
-        renderCornells();
-      }
-    });
-    box.addEventListener("pointerup", function() { clearTimeout(holdT); if (mode && moved) window.NoteCanvasEngine.save(); mode = null; });
-  }
       function bindCornellGestures(box, cn) {
     var mode = null, ptKey = "", sx = 0, sy = 0, snap = null, holdT = null, moved = false;
     function syncLayout() {
