@@ -3132,14 +3132,8 @@ var tone = item.elColor || "#2e7d32";
     });
   });
 
-  if (!selAccId) return;
-    var st = window.NoteCanvasEngine.getState();
-    st.elements = st.elements.filter(function(e) { return e.id !== selAccId; });
-    selAccId = null; var ex = document.getElementById("ncAccExtraStyle"); if (ex) ex.style.display = "none";
-    document.getElementById("ncPropPanel").classList.remove("active"); renderAll(); window.NoteCanvasEngine.save();
-  }, true);
-
-
+  
+  
   function drawMindLines(wrap, item, tone) {
     item.nodes.forEach(function(nd) {
       if (!nd.parent) return;
@@ -3209,20 +3203,15 @@ var tone = item.elColor || "#2e7d32";
 
   return { renderAll: renderAll };
 })();
-</script>
 <script>
-  document.getElementById("ncDeleteTextElBtn").addEventListener("click", function() {
-    if (!selAccId) return;
-    var st = window.NoteCanvasEngine.getState();
-    st.elements = st.elements.filter(function(e) { return e.id !== selAccId; });
-    selAccId = null; var ex = document.getElementById("ncAccExtraStyle"); if (ex) ex.style.display = "none";
-    var p = document.getElementById("ncPropPanel"); p.classList.remove("active"); p.style.display = "none";
-    renderAll(); window.NoteCanvasEngine.save();
-  });
-  new MutationObserver(function() { if (document.getElementById("noteCanvasOverlay").classList.contains("active")) renderAll(); }).observe(document.getElementById("noteCanvasOverlay"), { attributes: true, attributeFilter: ["class"] });
-  return { renderAll: renderAll };
-})();
+document.getElementById("ncStageContainer").addEventListener("pointerdown", function(e) {
+  var box = e.target.closest(".tl-box, .cn-box, .tbl-wrap, .acc-item-wrap, .nc-el-box");
+  document.querySelectorAll(".selected").forEach(function(el) { if (el !== box) el.classList.remove("selected"); });
+  document.querySelectorAll(".acc-item-wrap .acc-handle").forEach(function(h) { h.style.display = ""; });
+  if (box) box.classList.add("selected");
+}, true);
 </script>
+
 
 </body>
 </html>
