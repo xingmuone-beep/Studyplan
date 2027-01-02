@@ -277,11 +277,13 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
 .tbl-edge.b{bottom:-3px;left:0;right:0;height:6px;cursor:ns-resize}
 .tbl-edge.l{left:-3px;top:0;bottom:0;width:6px;cursor:ew-resize}
 .tbl-edge.r{right:-3px;top:0;bottom:0;width:6px;cursor:ew-resize}
+.tl-wrap{position:absolute;width:240px;cursor:move;touch-action:none;user-select:none}
+.tl-top{width:46px;height:2px;background:#000;margin:0 auto}
+.tl-line{position:relative;width:0;border-left:2px solid #000;margin:0 auto;touch-action:none}
+.tl-rot,.tl-plus,.tl-bot{display:none;position:absolute;cursor:pointer;z-index:20}
 .tbl-wrap{position:absolute;box-sizing:border-box;cursor:move;touch-action:none;user-select:none}
 .tbl-rot-btn{display:none;position:absolute;top:-54px;left:calc(50% - 12px);width:24px;height:24px;border-radius:50%;background:transparent;color:#1b4332;font-size:18px;font-weight:700;align-items:center;justify-content:center;cursor:grab;z-index:20}
 .tbl-wrap.selected .tbl-rot-btn{display:flex}
-
-
 
 
 </style>
@@ -2526,6 +2528,164 @@ window.NoteTableEngine = (function() {
 
 
   return { renderTables: renderTables };
+})();
+</script>
+  <script>
+window.NoteTimelineEngine = (function() {
+  var selTlId = null, selTickIdx = null, tlColorMode = "line";
+  function createTimeline() {
+    var st = window.NoteCanvasEngine.getState();
+    st.elements.push({ id: "tl_" + Date.now(), type: "timeline", x: 140, y: 80, h: 220, rot: 0, lineStyle: "solid", lineColor: "#000000", ticks: [{ y: 60, color: "#000000", left: "時間", right: "事件說明" }] });
+    renderTimelines(); window.NoteCanvasEngine.save();
+  }
+  document.querySelectorAll("#ncAccDrawer .nc-acc-item").forEach(function(b) {
+    if (b.dataset.acc === "timeline") b.onclick = function() { document.getElementById("ncAccDrawer").classList.remove("active"); createTimeline(); };
+  });
+  function renderTimelines() {
+    var world = window.NoteCanvasEngine.world, st = window.NoteCanvasEngine.getState();
+    world.querySelectorAll(".tl-box").forEach(function(el) { el.remove(); });
+    st.elements.forEach(function(tl) {
+      if (tl.type !== "timeline") return;
+      var box = document.createElement("div");
+      box.className = "tl-box";
+      box.style.cssText = "position:absolute;left:" + tl.x + "px;top:" + tl.y + "px;width:240px;height:" + tl.h + "px;transform:rotate(" + (tl.rot || 0) + "deg);touch-action:none;";
+      box.innerHTML = '<div style="width:44px;height:2px;background:' + tl.lineColor + ';margin:0 auto;"></div><div class="tl-rot" style="position:absolute;top:-30px;left:108px;font-size:18px;font-weight:700;color:#1b4332;cursor:grab;">↻</div>';
+      var line = document.createElement("div");
+      line.className = "tl-stem";
+      line.style.cssText = "position:relative;width:14px;height:100%;margin:0 auto;cursor:pointer;";
+      line.innerHTML = '<div style="width:0;height:100%;margin:0 auto;border-left:2px ' + tl.lineStyle + ' ' + tl.lineColor + ';"></div><div class="tl-add" style="position:absolute;top:50%;left:-2px;font-size:18px;font-weight:700;color:#1b4332;">⊕</div><div class="tl-ext" style="position:absolute;bottom:-6px;left:1px;width:12px;height:12px;border-radius:50%;background:#fff;border:2.5px solid #2e7d32;cursor:ns-resize;"></div>';
+      tl.ticks.forEach(function(tk, idx) {
+        var row = document.createElement("div");
+        row.style.cssText = "position:absolute;top:" + tk.y + "px;left:-113px;width:240px;display:flex;align-items:center;justify-content:center;gap:6px;";
+        row.innerHTML = '<div class="tl-txt" data-side="left" data-idx="' + idx + '" style="flex:1;text-align:right;font-size:15pt;outline:none;">' + tk.left + '</div><div class="tl-dash" data-idx="' + idx + '" style="width:18px;height:2px;background:' + tk.color + ';cursor:pointer;"></div><div class="tl-txt" data-side="right" data-idx="' + idx + '" style="flex:1;text-align:left;font-size:15pt;outline:none;">' + tk.right + '</div>';
+        line.appendChild(row);
+      });
+      line.querySelector(".tl-add").onclick = function(e) { e.stopPropagation(); var ny = tl.ticks.length ? tl.ticks[tl.ticks.length - 1].y + 55 : 50; if (ny > tl.h - 20) tl.h = ny + 40; tl.ticks.push({ y: ny, color: "#000000", left: "時間", right: "事件說明" }); renderTimelines(); window.NoteCanvasEngine.save(); };
+      line.querySelectorAll(".tl-txt").forEach(function(t) {
+        t.ondblclick = function(e) { e.stopPropagation(); t.contentEditable = "true"; t.focus(); };
+        t.oninput = function() { tl.ticks[Number(t.dataset.idx)][t.dataset.side] = t.innerText; window.NoteCanvasEngine.save(); };
+      });
+      box.appendChild(line); bindTimelineGestures(box, tl); world.appendChild(box);
+    });
+  }
+  function bindTimelineGestures(box, tl) {
+    var mode = null, sx = 0, sy = 0, ox = 0, oy = 0, oh = 0, holdT = null, moved = false;
+    box.addEventListener("pointerdown", function(e) {
+      if (e.target.classList.contains("tl-add") || e.target.getAttribute("contenteditable") === "true") return;
+      e.stopPropagation(); sx = e.clientX; sy = e.clientY; ox = tl.x; oy = tl.y; oh = tl.h; moved = false;
+      if (e.target.classList.contains("tl-rot")) mode = "rot";
+      else if (e.target.classList.contains("tl-ext")) mode = "ext";
+      else { mode = "move"; var isDash = e.target.classList.contains("tl-dash"), dIdx = Number(e.target.dataset.idx); holdT = setTimeout(function() { if (!moved) openTlStyle(tl, isDash ? dIdx : null); }, 800); }
+      box.setPointerCapture(e.pointerId);
+    });
+    box.addEventListener("contextmenu", function(e) { e.preventDefault(); });
+    box.addEventListener("pointermove", function(e) {
+      var st = window.NoteCanvasEngine.getState(), dx = (e.clientX - sx) / st.scale, dy = (e.clientY - sy) / st.scale;
+      if (Math.hypot(dx, dy) > 10) { moved = true; clearTimeout(holdT); }
+      if (mode === "move") { tl.x = Math.round(ox + dx); tl.y = Math.round(oy + dy); box.style.left = tl.x + "px"; box.style.top = tl.y + "px"; }
+      else if (mode === "rot") { var r = box.getBoundingClientRect(); tl.rot = Math.round(Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI + 90); box.style.transform = "rotate(" + tl.rot + "deg)"; }
+      else if (mode === "ext") { tl.h = Math.max(80, Math.round(oh + dy)); box.style.height = tl.h + "px"; }
+    });
+    box.addEventListener("pointerup", function() { clearTimeout(holdT); if (mode && moved) window.NoteCanvasEngine.save(); mode = null; });
+  }
+  function openTlStyle(tl, dashIdx) {
+    selTlId = tl.id; selTickIdx = dashIdx;
+    if (navigator.vibrate) navigator.vibrate(40);
+    var p = document.getElementById("ncPropPanel"), box = document.getElementById("ncTlCustomBox");
+    if (!box) { box = document.createElement("div"); box.id = "ncTlCustomBox"; p.insertBefore(box, p.children[1]); }
+    Array.from(p.children).forEach(function(ch, i) { if (i > 0 && ch !== box) ch.style.display = "none"; });
+    box.style.cssText = "display:flex;flex-direction:column;gap:8px;";
+    box.textContent = "";
+    if (dashIdx === null) {
+      var r1 = document.createElement("div"); r1.className = "nc-compact-row";
+      var lb1 = document.createElement("span"); lb1.textContent = "更改樣式"; r1.appendChild(lb1);
+      [["dashed","虛線"],["dotted","點線"],["solid","實線"]].forEach(function(it){
+        var b = document.createElement("button"); b.type = "button"; b.className = "nc-mini-btn"; b.textContent = it[1];
+        b.onclick = function(){ tl.lineStyle = it[0]; renderTimelines(); window.NoteCanvasEngine.save(); }; r1.appendChild(b);
+      });
+      box.appendChild(r1);
+    }
+    var r2 = document.createElement("div"); r2.className = "nc-compact-row";
+    var lb2 = document.createElement("span"); lb2.textContent = "更改顏色"; r2.appendChild(lb2);
+    var dot = document.createElement("div"); dot.className = "nc-color-dot"; dot.style.background = dashIdx === null ? tl.lineColor : tl.ticks[dashIdx].color;
+    dot.onclick = function() { tlColorMode = dashIdx === null ? "line" : "dash"; document.getElementById("ncWheelBox").classList.add("active"); };
+    r2.appendChild(dot); box.appendChild(r2);
+    var del = document.createElement("button"); del.type = "button"; del.className = "nc-mini-btn";
+    del.style.cssText = "background:#ffebee;border-color:#ffcdd2;color:#c62828;font-weight:700;";
+    del.textContent = dashIdx === null ? "刪除此配件" : "刪除此時間段";
+    del.onclick = function() {
+      var st = window.NoteCanvasEngine.getState();
+      if (dashIdx === null) st.elements = st.elements.filter(function(e){ return e.id !== tl.id; });
+      else tl.ticks.splice(dashIdx, 1);
+      p.classList.remove("active"); p.style.display = "none"; renderTimelines(); window.NoteCanvasEngine.save();
+    };
+    box.appendChild(del); p.style.display = "flex"; p.classList.add("active");
+  }
+  new MutationObserver(function() {
+    var col = document.getElementById("ncColorTrigger").style.background, tl = window.NoteCanvasEngine.getState().elements.find(function(e){ return e.id === selTlId; });
+    if (!tl || !col) return;
+    if (tlColorMode === "line") tl.lineColor = col; else if (selTickIdx !== null && tl.ticks[selTickIdx]) tl.ticks[selTickIdx].color = col;
+    renderTimelines(); window.NoteCanvasEngine.save();
+  }).observe(document.getElementById("ncColorTrigger"), { attributes: true, attributeFilter: ["style"] });
+  document.getElementById("ncClosePropBtn").addEventListener("click", function() { var b = document.getElementById("ncTlCustomBox"); if (b) b.remove(); });
+  new MutationObserver(function() { if (document.getElementById("noteCanvasOverlay").classList.contains("active")) renderTimelines(); }).observe(document.getElementById("noteCanvasOverlay"), { attributes: true, attributeFilter: ["class"] });
+  return { renderTimelines: renderTimelines };
+})();
+</script>
+<script>
+window.NoteSelectionStyle = (function() {
+  var savedRange = null, selBgHex = "#fff59d", selBgAlpha = 0.6, selColorTarget = "bg";
+  function captureRange() {
+    var sel = window.getSelection();
+    if (!sel || !sel.rangeCount || sel.isCollapsed) return false;
+    var r = sel.getRangeAt(0), host = r.commonAncestorContainer;
+    if (host.nodeType === 3) host = host.parentElement;
+    if (!host || !host.closest("[contenteditable='true']")) return false;
+    savedRange = r.cloneRange(); return true;
+  }
+  function hexToRgba(c, a) {
+    var m = c.match(/\d+/g);
+    if (m && m.length >= 3) return "rgba(" + m[0] + "," + m[1] + "," + m[2] + "," + a + ")";
+    return c;
+  }
+  function applySpanStyle(prop, val) {
+    if (!savedRange) return;
+    var sp = document.createElement("span"); sp.style[prop] = val;
+    sp.appendChild(savedRange.extractContents()); savedRange.insertNode(sp);
+    savedRange.selectNodeContents(sp); window.NoteCanvasEngine.save();
+  }
+  function openSelectionPanel() {
+    var p = document.getElementById("ncPropPanel"), box = document.getElementById("ncSelCustomBox");
+    if (!box) { box = document.createElement("div"); box.id = "ncSelCustomBox"; p.insertBefore(box, p.children[1]); }
+    Array.from(p.children).forEach(function(ch, i) { if (i > 0 && ch !== box) ch.style.display = "none"; });
+    box.style.cssText = "display:flex;flex-direction:column;gap:8px;"; box.textContent = "";
+    var r1 = document.createElement("div"); r1.className = "nc-compact-row";
+    var d1 = document.createElement("div"); d1.className = "nc-color-dot"; d1.style.background = selBgHex;
+    d1.onclick = function() { selColorTarget = "bg"; document.getElementById("ncWheelBox").classList.add("active"); };
+    var sl = document.createElement("input"); sl.type = "range"; sl.min = "0.1"; sl.max = "1"; sl.step = "0.05"; sl.value = selBgAlpha;
+    sl.oninput = function() { selBgAlpha = Number(sl.value); applySpanStyle("backgroundColor", hexToRgba(selBgHex, selBgAlpha)); };
+    r1.append("更改底色", d1, "透明度", sl); box.appendChild(r1);
+    var r2 = document.createElement("div"); r2.className = "nc-compact-row";
+    var d2 = document.createElement("div"); d2.className = "nc-color-dot"; d2.style.background = "#1b4332";
+    d2.onclick = function() { selColorTarget = "fg"; document.getElementById("ncWheelBox").classList.add("active"); };
+    var sz = document.createElement("input"); sz.type = "number"; sz.value = "18"; sz.style.width = "50px";
+    sz.onchange = function() { applySpanStyle("fontSize", sz.value + "pt"); };
+    var ft = document.getElementById("ncPropFont").cloneNode(true); ft.id = "ncSelFont";
+    ft.onchange = function() { applySpanStyle("fontFamily", ft.value); };
+    r2.append("文字色", d2, "大小", sz, "字體", ft); box.appendChild(r2);
+    p.style.display = "flex"; p.classList.add("active");
+  }
+  var selHold = null;
+  document.addEventListener("pointerdown", function() { clearTimeout(selHold); if (captureRange()) selHold = setTimeout(openSelectionPanel, 800); }, true);
+  document.addEventListener("pointerup", function() { clearTimeout(selHold); }, true);
+  new MutationObserver(function() {
+    var col = document.getElementById("ncColorTrigger").style.background;
+    if (!col || !savedRange || !document.getElementById("ncSelCustomBox")) return;
+    if (selColorTarget === "bg") { selBgHex = col; applySpanStyle("backgroundColor", hexToRgba(selBgHex, selBgAlpha)); }
+    else applySpanStyle("color", col);
+  }).observe(document.getElementById("ncColorTrigger"), { attributes: true, attributeFilter: ["style"] });
+  document.getElementById("ncClosePropBtn").addEventListener("click", function() { var b = document.getElementById("ncSelCustomBox"); if (b) b.remove(); });
+  return { openSelectionPanel: openSelectionPanel };
 })();
 </script>
 
