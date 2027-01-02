@@ -2756,6 +2756,125 @@ window.NoteAccUniversal = (function() {
   }, true);
 })();
 </script>
+<script>
+/* === 手機平板統一修復與互動優化 (1/3) === */
+(function() {
+  var drawer = document.getElementById("ncAccDrawer");
+  if (drawer) {
+    drawer.addEventListener("click", function(e) {
+      var btn = e.target.closest(".nc-acc-item");
+      if (!btn || !window.NoteCanvasEngine) return;
+      e.stopPropagation();
+      drawer.classList.remove("active");
+
+      var st = window.NoteCanvasEngine.getState();
+      // 依據目前手機/平板螢幕正中央計算座標，確保100%出現在眼前
+      var midScreenX = Math.round(window.innerWidth * 0.35);
+      var midScreenY = Math.round(window.innerHeight * 0.32);
+      var cx = Math.max(20, Math.round((midScreenX - st.offsetX) / st.scale));
+      var cy = Math.max(20, Math.round((midScreenY - st.offsetY) / st.scale));
+
+      var modKind = btn.getAttribute("data-mod");
+      var shpKind = btn.getAttribute("data-shape");
+      var stkKind = btn.getAttribute("data-sticky");
+
+      if (modKind) {
+        var obj = { id: "mod_" + Date.now(), type: "module", kind: modKind, x: cx, y: cy, w: 300, h: 180, color: "#2e7d32", textColor: "#1b4332", partColors: {} };
+        if (modKind === "table") { obj.rows = 2; obj.cols = 2; obj.cells = [["", ""], ["", ""]]; }
+        else if (modKind === "timeline") { obj.w = 310; obj.h = 230; obj.nodes = [{ id: "tn_1", t: 0.25, left: "時間點", right: "事件說明" }]; }
+        else if (modKind === "cornell") { obj.w = 320; obj.h = 280; obj.splitX = 100; obj.splitY = 190; obj.meta = ["", "", ""]; obj.cue = ""; obj.notes = ""; obj.summary = ""; }
+        else if (modKind === "radial_mm") { obj.w = 320; obj.h = 280; obj.nodes = [{ id: "rn_0", x: 110, y: 110, w: 100, h: 44, text: "中心主題", color: "#eef5f0" }]; obj.edges = []; }
+        else if (modKind === "tree_mm") { obj.w = 320; obj.h = 260; obj.nodes = [{ id: "tn_0", x: 20, y: 100, w: 96, h: 40, text: "主幹項目" }]; obj.edges = []; }
+        st.elements.push(obj);
+      } else if (shpKind) {
+        st.elements.push({ id: "shp_" + Date.now(), type: "shape", kind: shpKind, x: cx, y: cy, w: 130, h: 130, color: "#2e7d32", fill: "#eef5f0", textColor: "#1b4332", text: "" });
+      } else if (stkKind) {
+        var bgMap = { yellow: "#fff59d", green: "#c8e6c9", pink: "#f8bbd0" };
+        st.elements.push({ id: "stk_" + Date.now(), type: "sticky", color: bgMap[stkKind] || "#fff59d", textColor: "#1b4332", x: cx, y: cy, w: 150, h: 150, front: "正面題目（雙擊編輯）", back: "底層解答（點一下翻開）", flipped: false });
+      }
+      refreshAllCanvasItems();
+      window.NoteCanvasEngine.save();
+    }, true);
+  }
+  // 修正 SVG 命名空間，確保心智圖與6種基礎形狀完整畫出
+  if (window.NoteModsPart2) {
+    var origExtra = window.NoteModsPart2.renderExtraMod;
+    window.NoteModsPart2.renderExtraMod = function(box, item, selSubKey, rerender) {
+      origExtra(box, item, selSubKey, rerender);
+      box.querySelectorAll("svg").forEach(function(badSvg) {
+        if (badSvg.namespaceURI !== "http://w3.org") {
+          var goodSvg = document.createElementNS("http://w3.org", "svg");
+          goodSvg.setAttribute("style", badSvg.getAttribute("style") || "");
+          goodSvg.innerHTML = badSvg.innerHTML;
+          badSvg.replaceWith(goodSvg);
+        }
+      });
+    };
+  }
+
+  function refreshAllCanvasItems() {
+    if (window.NoteModsEngine) window.NoteModsEngine.renderMods();
+    if (window.NoteAccUniversal) window.NoteAccUniversal.renderUniversal();
+
+    var world = window.NoteCanvasEngine.world, st = window.NoteCanvasEngine.getState();
+    // 修正基礎形狀 SVG 命名空間
+    world.querySelectorAll(".nc-uni-box svg").forEach(function(badSvg) {
+      if (badSvg.namespaceURI !== "http://w3.org") {
+        var goodSvg = document.createElementNS("http://w3.org", "svg");
+        goodSvg.setAttribute("viewBox", "0 0 100 100");
+        goodSvg.setAttribute("preserveAspectRatio", "none");
+        goodSvg.setAttribute("style", badSvg.getAttribute("style") || "");
+        goodSvg.innerHTML = badSvg.innerHTML;
+        badSvg.replaceWith(goodSvg);
+      }
+    });
+
+    var modItems = st.elements.filter(function(el) { return el.type === "module"; });
+    world.querySelectorAll(".nc-mod-box").forEach(function(box, idx) {
+      var item = modItems[idx]; if (!item) return;
+
+      // 1. 表格高度跟隨外框拉動
+      if (item.kind === "table") {
+        box.style.height = item.h + "px";
+        var tbl = box.querySelector("table");
+        if (tbl) tbl.style.height = "100%";
+      }
+
+      // 2. 時間軸移除正下方多餘的縮放圓點(s)，避免卡在⊕下面
+      if (item.kind === "timeline") {
+        var sHandle = box.querySelector(".nc-handle.s");
+        if (sHandle) sHandle.remove();
+      }
+      // 3. 康乃爾筆記：拉高外框時同步撐高內部三區，並解除Y軸向下拉動限制
+      if (item.kind === "cornell") {
+        box.style.height = item.h + "px";
+        var grid = box.children[1];
+        if (grid) {
+          var gh = Math.max(120, item.h - 32);
+          grid.style.height = gh + "px";
+          if (grid.children[2]) grid.children[2].style.height = Math.max(30, gh - item.splitY) + "px";
+        }
+      }
+
+      // 4. 確保所有儲存格連點兩下(380ms內)穩定開啟鍵盤打字，不被外框拖曳攔截
+      box.querySelectorAll(".nc-cell-edit").forEach(function(ed) {
+        var lastTap = 0;
+        ed.addEventListener("pointerdown", function(e) {
+          var now = Date.now();
+          if (Math.floor((now - lastTap) / 380) === 0) {
+            e.stopPropagation();
+            ed.setAttribute("contenteditable", "true");
+            ed.focus();
+          }
+          lastTap = now;
+        }, true);
+      });
+    });
+  }
+
+  window.refreshAllCanvasItems = refreshAllCanvasItems;
+})();
+</script>
 
 </body>
 </html>
