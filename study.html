@@ -2542,11 +2542,11 @@ window.NoteTimelineEngine = (function() {
     if (b.dataset.acc === "timeline") b.onclick = function() { document.getElementById("ncAccDrawer").classList.remove("active"); createTimeline(); };
   });
     var wb = document.getElementById("ncWheelBox"); if (wb) wb.style.zIndex = "99999";
-  function syncPlusPos(box, tl) {
+    function syncPlusPos(box, tl) {
     var plus = box.querySelector(".tl-add"), rows = box.querySelectorAll(".tl-row"), maxY = 36;
     rows.forEach(function(r, i) { var b = tl.ticks[i].y + r.offsetHeight + 12; if (b > maxY) maxY = b; });
-    if (plus) plus.style.top = maxY + "px";      box.innerHTML = '<div style="width:20px;height:2px;background:' + tl.lineColor + ';margin:0 auto;"></div><div class="tl-rot" style="position:absolute;top:-30px;left:108px;font-size:18px;font-weight:700;color:#1b4332;cursor:grab;">↻</div>';
-          if (maxY + 26 > tl.h) { tl.h = maxY + 36; box.style.height = tl.h + "px"; }
+    if (plus) plus.style.top = maxY + "px";
+    if (maxY + 26 > tl.h) { tl.h = maxY + 36; box.style.height = tl.h + "px"; }
   }
   function renderTimelines() {
     var world = window.NoteCanvasEngine.world, st = window.NoteCanvasEngine.getState();
@@ -2571,14 +2571,26 @@ window.NoteTimelineEngine = (function() {
       box.appendChild(line); bindTimelineGestures(box, tl); world.appendChild(box); syncPlusPos(box, tl);
     });
   }
-  function bindTimelineGestures(box, tl) {
+    function bindTimelineGestures(box, tl) {
     var mode = null, sx = 0, sy = 0, ox = 0, oy = 0, oh = 0, holdT = null, moved = false;
     box.addEventListener("pointerdown", function(e) {
-            if (e.target.closest(".tl-rot")) mode = "rot";
+      if (e.target.closest(".tl-add") || e.target.getAttribute("contenteditable") === "true") return;
+      e.stopPropagation(); sx = e.clientX; sy = e.clientY; ox = tl.x; oy = tl.y; oh = tl.h; moved = false;
+      if (e.target.closest(".tl-rot")) mode = "rot";
       else if (e.target.closest(".tl-ext")) mode = "ext";
       else { var dEl = e.target.closest(".tl-dash"); mode = "move"; holdT = setTimeout(function() { if (!moved) openTlStyle(tl, dEl ? Number(dEl.dataset.idx) : null); }, 800); }
       box.setPointerCapture(e.pointerId);
     });
+    box.addEventListener("contextmenu", function(e) { e.preventDefault(); });
+    box.addEventListener("pointermove", function(e) {
+      var st = window.NoteCanvasEngine.getState(), dx = (e.clientX - sx) / st.scale, dy = (e.clientY - sy) / st.scale;
+      if (Math.hypot(dx, dy) > 10) { moved = true; clearTimeout(holdT); }
+      if (mode === "move") { tl.x = Math.round(ox + dx); tl.y = Math.round(oy + dy); box.style.left = tl.x + "px"; box.style.top = tl.y + "px"; }
+      else if (mode === "rot") { var r = box.getBoundingClientRect(); tl.rot = Math.round(Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI + 90); box.style.transform = "rotate(" + tl.rot + "deg)"; }
+      else if (mode === "ext") { tl.h = Math.max(80, Math.round(oh + dy)); box.style.height = tl.h + "px"; }
+    });
+    box.addEventListener("pointerup", function() { clearTimeout(holdT); if (mode && moved) window.NoteCanvasEngine.save(); mode = null; });
+  }
     box.addEventListener("contextmenu", function(e) { e.preventDefault(); });
     box.addEventListener("pointermove", function(e) {
       var st = window.NoteCanvasEngine.getState(), dx = (e.clientX - sx) / st.scale, dy = (e.clientY - sy) / st.scale;
