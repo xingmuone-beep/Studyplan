@@ -2947,12 +2947,12 @@ var tone = item.elColor || "#2e7d32";
         else if (item.type === "triangle") { box.style.background = tone; box.style.clipPath = "polygon(50% 0%,0% 100%,100% 100%)"; box.style.opacity = ".25"; }
                 else {
           var isLine = item.type === "arrow_shape";
-                              else if (item.type === "radial_mm" || item.type === "tree_mm") {
-        wrap.style.pointerEvents = "none"; wrap.style.outline = "none";
-        wrap.querySelectorAll(".acc-handle,.acc-rot-handle").forEach(function(h) { h.style.display = "none"; });
+               else if (item.type === "radial_mm" || item.type === "tree_mm") {
+        if (!Array.isArray(item.nodes)) item.nodes = [{ id: "n1", parent: null, lv: 1, x: 20, y: 20, w: 150, h: 48, text: "大標" }];
+        wrap.style.outline = "none";
         item.nodes.forEach(function(nd) {
           var box = document.createElement("div");
-          box.style.cssText = "position:absolute;left:" + nd.x + "px;top:" + nd.y + "px;width:" + nd.w + "px;height:" + nd.h + "px;border:2px solid " + tone + ";border-radius:999px;background:#fff;display:flex;align-items:center;justify-content:center;padding:4px 12px;box-sizing:border-box;pointer-events:auto;cursor:move;z-index:5;";
+          box.style.cssText = "position:absolute;left:" + nd.x + "px;top:" + nd.y + "px;width:" + nd.w + "px;height:" + nd.h + "px;border:2px solid " + tone + ";border-radius:999px;background:#fff;display:flex;align-items:center;justify-content:center;padding:4px 12px;box-sizing:border-box;cursor:move;z-index:10;";
           box.appendChild(mkTxt(nd.text, item, function(v) { nd.text = v; }, "text-align:center;width:100%;"));
           var add = document.createElement("div"); add.textContent = "⊕";
           add.style.cssText = "position:absolute;right:-24px;top:calc(50% - 11px);font-size:18px;font-weight:700;color:" + tone + ";cursor:pointer;z-index:15;";
@@ -2967,7 +2967,6 @@ var tone = item.elColor || "#2e7d32";
           wrap.appendChild(box);
         });
       }
-
       else if (item.type === "bar_chart" || item.type === "line_chart") {
         wrap.appendChild(mkTxt(item.title, item, function(v){ item.title = v; }, "text-align:center;font-weight:700;"));
         item.items.forEach(function(it) {
