@@ -3089,7 +3089,7 @@ var tone = item.elColor || "#2e7d32";
     if (accColorTarget === "el") it.elColor = col; else it.textColor = col;
     renderAll(); window.NoteCanvasEngine.save();
   });
-      function drawMindLines(wrap, item, tone) {
+        function drawMindLines(wrap, item, tone) {
     item.nodes.forEach(function(nd) {
       if (!nd.parent) return;
       var p = item.nodes.find(function(n) { return n.id === nd.parent; });
@@ -3099,20 +3099,20 @@ var tone = item.elColor || "#2e7d32";
       if (fullLen < 1) return;
       var ux = dx / fullLen, uy = dy / fullLen;
       var t = Math.min(Math.abs(ux) > 0.001 ? (nd.w / 2) / Math.abs(ux) : 999, Math.abs(uy) > 0.001 ? (nd.h / 2) / Math.abs(uy) : 999);
-      var len = Math.max(8, fullLen - t), ang = Math.atan2(dy, dx) * 180 / Math.PI;
+      var len = Math.max(8, fullLen - t - 4), ang = Math.atan2(dy, dx) * 180 / Math.PI;
       var line = document.createElement("div");
-      var bd = p.lv === 1 ? "2px solid " : (p.lv === 2 ? "6px double " : "2px solid ");
-      line.style.cssText = "position:absolute;left:" + x1 + "px;top:" + y1 + "px;width:" + len + "px;border-top:" + bd + tone + ";transform-origin:0 50%;transform:rotate(" + ang + "deg);pointer-events:none;z-index:1;";
+      line.style.cssText = "position:absolute;left:" + x1 + "px;top:" + y1 + "px;width:" + len + "px;border-top:2px solid " + tone + ";transform-origin:0 50%;transform:rotate(" + ang + "deg);pointer-events:none;z-index:1;";
       var tip = document.createElement("div");
       if (p.lv === 1) {
         tip.style.cssText = "position:absolute;right:0;top:-6px;width:10px;height:10px;border-top:2px solid " + tone + ";border-right:2px solid " + tone + ";transform:rotate(45deg);";
       } else {
-        tip.style.cssText = "position:absolute;right:-1px;top:-7px;width:12px;height:12px;background:#fff;border-top:2px solid " + tone + ";border-right:2px solid " + tone + ";transform:rotate(45deg);clip-path:polygon(0 0,100% 0,100% 100%);";
+        tip.style.cssText = "position:absolute;right:0;top:-7px;width:12px;height:12px;background:#fff;border-top:2px solid " + tone + ";border-right:2px solid " + tone + ";transform:rotate(45deg);clip-path:polygon(0 0,100% 0,100% 100%);";
       }
       line.appendChild(tip);
       wrap.insertBefore(line, wrap.firstChild);
     });
   }
+
   function bindMindNode(box, nd, wrap, item, tone) {
     if (!nd.parent) drawMindLines(wrap, item, tone);
     ["nw","ne","se","sw"].forEach(function(d) {
