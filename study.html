@@ -3030,6 +3030,81 @@ window.NoteAccUniversal = (function() {
       openBookSettingPopup(spine);
     }
   }, true);
+  function openBookSettingPopup(spine) {
+    var oldName = spine.textContent.trim();
+    var shareMap = {};
+    try { shareMap = JSON.parse(localStorage.getItem("nbShareStatus") || "{}"); } catch(err) {}
+    var isShared = !!shareMap[oldName];
+
+    var mask = document.createElement("div");
+    mask.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;";
+    var box = document.createElement("div");
+    box.style.cssText = "background:#fff;border-radius:16px;padding:20px;width:100%;max-width:330px;display:flex;flex-direction:column;gap:14px;";
+
+    var hd = document.createElement("div");
+    hd.textContent = "設定筆記本";
+    hd.style.cssText = "text-align:center;font-size:16px;font-weight:700;color:#1b4332;";
+
+    var row1 = document.createElement("div");
+    row1.style.cssText = "display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;";
+    var lbl1 = document.createElement("span"); lbl1.textContent = "名稱：";
+    var inp = document.createElement("input"); inp.value = oldName;
+    inp.style.cssText = "flex:1;border:none;border-bottom:1.5px solid #2e7d32;padding:4px;font-size:15px;outline:none;";
+    row1.appendChild(lbl1); row1.appendChild(inp);
+
+    var row2 = document.createElement("div");
+    row2.style.cssText = "display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:700;";
+    var lbl2 = document.createElement("span"); lbl2.textContent = "分享狀態：";
+    var toggleBtn = document.createElement("button"); toggleBtn.type = "button";
+    function syncUI() {
+      toggleBtn.textContent = isShared ? "🌐 公開分享" : "🔒 僅自己可見";
+      toggleBtn.style.cssText = "padding:5px 12px;border-radius:999px;border:1px solid #2e7d32;font-size:12px;font-weight:700;cursor:pointer;background:" + (isShared ? "#2e7d32" : "#eef5f0") + ";color:" + (isShared ? "#fff" : "#1b4332") + ";";
+    }
+    syncUI();
+    toggleBtn.onclick = function() { isShared = !isShared; syncUI(); };
+    row2.appendChild(lbl2); row2.appendChild(toggleBtn);
+
+    var btnRow = document.createElement("div");
+    btnRow.style.cssText = "display:flex;gap:10px;margin-top:4px;";
+    var cancelBtn = document.createElement("button"); cancelBtn.textContent = "取消";
+    cancelBtn.style.cssText = "flex:1;padding:8px;border:none;border-radius:8px;background:#e0e0e0;font-size:14px;";
+    cancelBtn.onclick = function() { mask.remove(); };
+
+    var saveBtn = document.createElement("button"); saveBtn.textContent = "儲存";
+    saveBtn.style.cssText = "flex:1;padding:8px;border:none;border-radius:8px;background:#2e7d32;color:#fff;font-size:14px;font-weight:700;";
+    saveBtn.onclick = function() {
+      var newName = inp.value.trim() || oldName;
+      spine.textContent = newName;
+      for (var i = 0; i !== localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (!k || k === "nbNotesData" || k === "nbShareStatus") continue;
+        try {
+          var arr = JSON.parse(localStorage.getItem(k));
+          if (Array.isArray(arr)) {
+            arr.forEach(function(it, idx) {
+              if (typeof it === "string" && it === oldName) arr[idx] = newName;
+              else if (it && it.name === oldName) it.name = newName;
+              else if (it && it.title === oldName) it.title = newName;
+            });
+            localStorage.setItem(k, JSON.stringify(arr));
+          }
+        } catch(e) {}
+      }
+      try {
+        var nMap = JSON.parse(localStorage.getItem("nbNotesData") || "{}");
+        if (newName !== oldName && nMap[oldName]) { nMap[newName] = nMap[oldName]; delete nMap[oldName]; localStorage.setItem("nbNotesData", JSON.stringify(nMap)); }
+        delete shareMap[oldName]; shareMap[newName] = isShared;
+        localStorage.setItem("nbShareStatus", JSON.stringify(shareMap));
+      } catch(e) {}
+      mask.remove();
+    };
+
+    btnRow.appendChild(cancelBtn); btnRow.appendChild(saveBtn);
+    box.appendChild(hd); box.appendChild(row1); box.appendChild(row2); box.appendChild(btnRow);
+    mask.appendChild(box); document.body.appendChild(mask);
+  }
+})();
+</script>
 
 </body>
 </html>
