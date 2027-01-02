@@ -245,6 +245,10 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
 .nc-slider-knob{position:absolute;top:-3px;width:18px;height:18px;border-radius:50%;background:#fff;border:2px solid #1b4332;transform:translateX(-50%);pointer-events:none}
 .nc-indent-row{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:11px;white-space:nowrap}
 .nc-indent-row input{width:30px;border:none;border-bottom:1.5px solid #2e7d32;text-align:center;font-size:12px;font-weight:700;background:transparent;outline:none}
+.nc-indent-scroll { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 8px; scrollbar-width: none; }
+.nc-indent-scroll::-webkit-scrollbar { display: none; }
+.nc-indent-scroll .nc-mini-btn { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.nc-indent-scroll input { width: 28px; height: 14px; padding: 0; border: none; border-bottom: 1.5px solid #2e7d32; text-align: center; font-size: 12px; font-weight: 700; color: #1b4332; background: transparent; outline: none; }
 
 </style>
 </head>
@@ -363,11 +367,11 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
   </div>
 
   <!-- 縮排與間距合併同一列 -->
-  <div class="nc-indent-scroll">
-    <span>向右縮排 <input type="number" id="ncIndentRight" value="0"> 個字</span>
-    <span>向下縮排 <input type="number" id="ncIndentDown" value="0"> 個字</span>
-    <span>左右間距：<input type="number" step="0.5" id="ncLetterSpace" value="0"></span>
-    <span>上下間距：<input type="number" step="0.1" id="ncLineHeight" value="1.4"></span>
+    <div class="nc-indent-scroll">
+    <span class="nc-mini-btn">向右縮排 <input type="number" id="ncIndentRight" value="0"> 個字</span>
+    <span class="nc-mini-btn">向下縮排 <input type="number" id="ncIndentDown" value="0"> 個字</span>
+    <span class="nc-mini-btn">左右間距：<input type="number" step="0.5" id="ncLetterSpace" value="0"></span>
+    <span class="nc-mini-btn">上下間距：<input type="number" step="0.1" id="ncLineHeight" value="1.4"></span>
   </div>
 
   <button type="button" class="nc-mini-btn" id="ncDeleteTextElBtn" style="background:#ffebee;border-color:#ef9a9a;color:#c62828;width:100%;padding:8px;">刪除此文字框</button>
