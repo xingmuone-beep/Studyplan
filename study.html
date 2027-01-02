@@ -254,6 +254,14 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
 #ncListCol .nc-list-btn {padding: 4px 10px !important;font-size: 12px !important;}
 #ncListCol {gap: 3px !important;}
 #ncPropPanel {gap: 6px !important;max-height: 82vh !important;}
+/* === 固定書櫃背景圖完整比例不裁切 === */
+#page-notes .bookshelf-stage,
+#page-notes img[src*=".png"],
+#page-notes img[src*=".jpg"],
+#page-notes img[src*=".webp"] {
+  background-size: 100% 100% !important;
+  object-fit: contain !important;
+}
 
 </style>
 </head>
@@ -2997,7 +3005,31 @@ window.NoteAccUniversal = (function() {
   }
 })();
 </script>
+<script>
+/* === 筆記本設定鍵 (#toggleNbDelBtn) 專屬功能 (1/2) === */
+(function() {
+  var isSettingMode = false;
 
+  document.addEventListener("click", function(e) {
+    var btn = e.target.closest("#toggleNbDelBtn");
+    if (btn) {
+      e.preventDefault();
+      e.stopPropagation();
+      isSettingMode = !isSettingMode;
+      btn.textContent = isSettingMode ? "完成設定" : "⚙️ 設定";
+      btn.style.background = isSettingMode ? "#2e7d32" : "#eef5f0";
+      btn.style.color = isSettingMode ? "#fff" : "#1b4332";
+      btn.style.border = "1px solid #2e7d32";
+      return;
+    }
+
+    var spine = e.target.closest(".book-spine-label");
+    if (spine && isSettingMode) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      openBookSettingPopup(spine);
+    }
+  }, true);
 
 </body>
 </html>
