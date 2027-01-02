@@ -2875,6 +2875,109 @@ window.NoteAccUniversal = (function() {
   window.refreshAllCanvasItems = refreshAllCanvasItems;
 })();
 </script>
+<script>
+/* === 筆記本與筆記長按刪除系統 (1/3) === */
+(function() {
+  var curNbId = null, curNbName = "";
+
+  document.addEventListener("click", function(e) {
+    var spine = e.target.closest(".book-spine-label");
+    if (spine) {
+      curNbName = spine.textContent.trim();
+      curNbId = spine.getAttribute("data-id") || curNbName;
+    }
+  }, true);
+
+  function showDelConfirm(msg, onConfirm) {
+    var mask = document.createElement("div");
+    mask.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;";
+    var box = document.createElement("div");
+    box.style.cssText = "background:#fff;border-radius:16px;padding:20px;width:100%;max-width:300px;text-align:center;";
+    var txt = document.createElement("div");
+    txt.style.cssText = "font-size:15px;font-weight:700;color:#1b4332;margin-bottom:16px;line-height:1.5;";
+    txt.textContent = msg;
+    var row = document.createElement("div");
+    row.style.cssText = "display:flex;gap:10px;";
+    var btnNo = document.createElement("button");
+    btnNo.textContent = "取消";
+    btnNo.style.cssText = "flex:1;padding:8px;border:none;border-radius:8px;background:#e0e0e0;font-size:14px;";
+    btnNo.onclick = function() { mask.remove(); };
+    var btnYes = document.createElement("button");
+    btnYes.textContent = "確認刪除";
+    btnYes.style.cssText = "flex:1;padding:8px;border:none;border-radius:8px;background:#d32f2f;color:#fff;font-size:14px;font-weight:700;";
+    btnYes.onclick = function() { mask.remove(); onConfirm(); };
+    row.appendChild(btnNo); row.appendChild(btnYes);
+    box.appendChild(txt); box.appendChild(row); mask.appendChild(box);
+    document.body.appendChild(mask);
+  }
+  var nbPressTimer = null;
+  document.addEventListener("pointerdown", function(e) {
+    var spine = e.target.closest(".book-spine-label");
+    if (!spine) return;
+    nbPressTimer = setTimeout(function() {
+      var name = spine.textContent.trim();
+      var id = spine.getAttribute("data-id") || name;
+      showDelConfirm("確定要刪除「" + name + "」筆記本（包含裡面所有筆記）嗎？", function() {
+        // 1. 刪除該筆記本內的所有筆記
+        try {
+          var nMap = JSON.parse(localStorage.getItem("nbNotesData") || "{}");
+          delete nMap[id]; delete nMap[name];
+          localStorage.setItem("nbNotesData", JSON.stringify(nMap));
+        } catch(err) {}
+
+        // 2. 從書櫃資料中移除該筆記本，並觸發重繪正確數量的書櫃背景
+        ["notebooks", "studyNotebooks", "myNotebooks"].forEach(function(key) {
+          try {
+            var list = JSON.parse(localStorage.getItem(key) || "null");
+            if (Array.isArray(list)) {
+              var filtered = list.filter(function(item) {
+                var n = typeof item === "string" ? item : (item.name || item.title || "");
+                return n !== name && item.id !== id;
+              });
+              localStorage.setItem(key, JSON.stringify(filtered));
+            }
+          } catch(err) {}
+        });
+
+        // 呼叫原本的書櫃渲染函式更新背景圖片數量
+        if (typeof window.renderBookshelf === "function") {
+          window.renderBookshelf();
+        } else {
+          location.reload();
+        }
+      });
+    }, 600);
+  });
+  document.addEventListener("pointerup", function() { clearTimeout(nbPressTimer); });
+  document.addEventListener("pointermove", function() { clearTimeout(nbPressTimer); });
+  var notePressTimer = null;
+  document.addEventListener("pointerdown", function(e) {
+    var card = e.target.closest(".nb-note-card");
+    if (!card || e.target.tagName === "INPUT") return;
+    notePressTimer = setTimeout(function() {
+      var grid = document.getElementById("nbNotesGrid");
+      var cards = grid ? Array.prototype.slice.call(grid.querySelectorAll(".nb-note-card")) : [];
+      var idx = cards.indexOf(card);
+      var titleEl = card.querySelector(".nb-note-title");
+      var title = titleEl ? titleEl.textContent.trim() : "此筆記";
+
+      showDelConfirm("確定要刪除筆記「" + title + "」嗎？", function() {
+        try {
+          var nMap = JSON.parse(localStorage.getItem("nbNotesData") || "{}");
+          var targetKey = nMap[curNbId] ? curNbId : curNbName;
+          if (Array.isArray(nMap[targetKey]) && idx !== -1) {
+            nMap[targetKey].splice(idx, 1);
+            localStorage.setItem("nbNotesData", JSON.stringify(nMap));
+          }
+        } catch(err) {}
+        card.remove();
+      });
+    }, 600);
+  });
+  document.addEventListener("pointerup", function() { clearTimeout(notePressTimer); });
+  document.addEventListener("pointermove", function() { clearTimeout(notePressTimer); });
+})();
+</script>
 
 </body>
 </html>
