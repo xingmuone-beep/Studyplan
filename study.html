@@ -3076,21 +3076,29 @@ var tone = item.elColor || "#2e7d32";
     box.innerHTML = "<span style='font-weight:700;'>更改元素顏色</span>";
     var dot = document.createElement("div"); dot.className = "nc-color-dot";
     dot.style.background = item.elColor || "#2e7d32";
-    dot.onclick = function() { accColorTarget = "el"; document.getElementById("ncWheelBox").classList.add("active"); };
+        dot.onclick = function(e) {
+      e.stopPropagation(); accColorTarget = "el";
+      var wb = document.getElementById("ncWheelBox");
+      wb.classList.add("active"); wb.style.display = "flex";
+    };
     box.appendChild(dot);
     if (!box.parentNode) panel.insertBefore(box, panel.children[1]);
-    panel.classList.add("active");
+    panel.style.display = "flex"; panel.classList.add("active");
   }
+
   document.getElementById("ncColorTrigger").onclick = function() {
     accColorTarget = "text";
     document.getElementById("ncWheelBox").classList.toggle("active");
   };
-  document.getElementById("ncColorWheel").addEventListener("pointerup", function() {
-    var col = document.getElementById("ncColorTrigger").style.background;
-    var it = window.NoteCanvasEngine.getState().elements.find(function(e) { return e.id === selAccId; });
-    if (!it || !col) return;
-    if (accColorTarget === "el") it.elColor = col; else it.textColor = col;
-    renderAll(); window.NoteCanvasEngine.save();
+    ["ncColorWheel", "ncBwBar", "ncAlphaBar"].forEach(function(id) {
+    document.getElementById(id).addEventListener("pointerup", function() {
+      var col = document.getElementById("ncColorTrigger").style.background;
+      var it = window.NoteCanvasEngine.getState().elements.find(function(e) { return e.id === selAccId; });
+      if (!it || !col) return;
+      if (accColorTarget === "el") { it.elColor = col; var d = document.querySelector("#ncAccExtraStyle .nc-color-dot"); if (d) d.style.background = col; }
+      else it.textColor = col;
+      renderAll(); window.NoteCanvasEngine.save();
+    });
   });
   function drawMindLines(wrap, item, tone) {
     item.nodes.forEach(function(nd) {
@@ -3155,6 +3163,9 @@ var tone = item.elColor || "#2e7d32";
     };
     box.onpointerup = function() { clearTimeout(ht); if (mv) { mv = false; renderAll(); window.NoteCanvasEngine.save(); } };
   }
+  new MutationObserver(function() {
+    if (document.getElementById("noteCanvasOverlay").classList.contains("active")) renderAll();
+  }).observe(document.getElementById("noteCanvasOverlay"), { attributes: true, attributeFilter: ["class"] });
 
   return { renderAll: renderAll };
 })();
