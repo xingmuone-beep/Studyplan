@@ -2105,6 +2105,7 @@ window.NoteCanvasPart2 = (function() {
   if (trigger && wheelBox) {
     trigger.onclick = function() { wheelBox.classList.toggle("active"); drawWheel(); };
   }
+  if (wheelBox) new MutationObserver(function() { if (wheelBox.classList.contains("active")) { wheelBox.style.display = "flex"; drawWheel(); } }).observe(wheelBox, { attributes: true, attributeFilter: ["class"] });
 
   function drawWheel() {
     if (!wheel) return;
