@@ -2976,47 +2976,57 @@ var tone = item.elColor || "#2e7d32";
           wrap.appendChild(box);
         });
       }
-            else if (item.type === "bar_chart" || item.type === "line_chart") {
+                  else if (item.type === "bar_chart" || item.type === "line_chart") {
         wrap.style.background = "#fff"; wrap.style.padding = "6px";
         var hd = document.createElement("div"); hd.style.display = "flex"; hd.style.justifyContent = "center"; hd.style.gap = "6px";
         var addB = document.createElement("span"); addB.textContent = "⊕"; addB.style.cursor = "pointer"; addB.style.color = tone;
         addB.onclick = function(e) { e.stopPropagation(); item.items.push({ label: "新項", val: 50 }); renderAll(); window.NoteCanvasEngine.save(); };
         hd.append(mkTxt(item.title, item, function(v){ item.title = v; }, "font-weight:700;"), addB);
-        var plot = document.createElement("div"); plot.style.display = "flex"; plot.style.alignItems = "flex-end"; plot.style.height = "calc(100% - 48px)"; plot.style.borderLeft = "2px solid " + tone; plot.style.borderBottom = "2px solid " + tone;
-        item.items.forEach(function(it) {
-          var col = document.createElement("div"); col.style.flex = "1"; col.style.height = "100%"; col.style.display = "flex"; col.style.flexDirection = "column"; col.style.alignItems = "center"; col.style.justifyContent = "flex-end";
-          var num = mkTxt(String(it.val), item, function(v){ var n = parseFloat(v); if (!isNaN(n)) it.val = Math.max(0, Math.min(100, n)); }, "font-size:10pt;");
+        var mid = document.createElement("div"); mid.style.display = "flex"; mid.style.height = "calc(100% - 56px)";
+        var yLbl = mkTxt(item.yTitle || "Y軸", item, function(v){ item.yTitle = v; }, "writing-mode:vertical-rl;text-align:center;font-size:10pt;padding-right:2px;");
+        var plot = document.createElement("div"); plot.style.position = "relative"; plot.style.flex = "1"; plot.style.display = "flex"; plot.style.alignItems = "flex-end"; plot.style.borderLeft = "2px solid " + tone; plot.style.borderBottom = "2px solid " + tone;
+        var xRow = document.createElement("div"); xRow.style.cssText = "display:flex;padding-left:20px;padding-top:2px;";
+        item.items.forEach(function(it, i) {
+          var col = document.createElement("div"); col.style.cssText = "flex:1;height:100%;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;";
+          var num = mkTxt(String(it.val), item, function(v){ var n = parseFloat(v); if (!isNaN(n)) it.val = Math.max(0, Math.min(100, n)); }, "font-size:10pt;z-index:3;");
           num.onblur = function() { renderAll(); window.NoteCanvasEngine.save(); };
-          var bar = document.createElement("div"); bar.style.width = "16px"; bar.style.height = (item.type === "bar_chart" ? it.val + "%" : "12px"); bar.style.background = tone;
-          if (item.type === "line_chart") { bar.style.borderRadius = "50%"; bar.style.marginBottom = Math.round(it.val * 0.8) + "px"; }
-          col.append(num, bar, mkTxt(it.label, item, function(v){ it.label = v; }, "font-size:10pt;"));
-          plot.appendChild(col);
+          var bar = document.createElement("div"); bar.style.cssText = item.type === "bar_chart" ? "width:18px;height:" + it.val + "%;background:" + tone + ";" : "width:10px;height:10px;border-radius:50%;background:" + tone + ";margin-bottom:" + it.val + "%;z-index:2;";
+          col.append(num, bar); plot.appendChild(col);
+          xRow.appendChild(mkTxt(it.label, item, function(v){ it.label = v; }, "flex:1;text-align:center;font-size:10pt;"));
         });
-        wrap.append(hd, plot);
+        mid.append(yLbl, plot);
+        var xName = mkTxt(item.xTitle || "X軸", item, function(v){ item.xTitle = v; }, "text-align:center;font-size:10pt;");
+        wrap.append(hd, mid, xRow, xName);
+        if (item.type === "line_chart") {
+          setTimeout(function() {
+            var dots = plot.querySelectorAll("div > div:last-child");
+            for (var k = 0; k < dots.length - 1; k++) {
+              var r1 = dots[k].getBoundingClientRect(), r2 = dots[k + 1].getBoundingClientRect(), rp = plot.getBoundingClientRect(), sc = window.NoteCanvasEngine.getState().scale;
+              var x1 = (r1.left - rp.left + 5) / sc, y1 = (r1.top - rp.top + 5) / sc, x2 = (r2.left - rp.left + 5) / sc, y2 = (r2.top - rp.top + 5) / sc;
+              var ln = document.createElement("div"); ln.style.cssText = "position:absolute;left:" + x1 + "px;top:" + y1 + "px;width:" + Math.hypot(x2 - x1, y2 - y1) + "px;border-top:2px solid " + tone + ";transform-origin:0 50%;transform:rotate(" + (Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI) + "deg);pointer-events:none;";
+              plot.appendChild(ln);
+            }
+          }, 0);
+        }
+      }      else if (item.type === "venn") {
+        var c1 = document.createElement("div"); c1.style.cssText = "position:absolute;left:4%;top:5%;width:58%;height:90%;border-radius:50%;border:2px solid " + tone + ";display:flex;align-items:center;padding-left:14px;box-sizing:border-box;";
+        c1.appendChild(mkTxt(item.leftTxt || "集合A", item, function(v){ item.leftTxt = v; }, "width:52%;"));
+        var c2 = document.createElement("div"); c2.style.cssText = "position:absolute;right:4%;top:5%;width:58%;height:90%;border-radius:50%;border:2px solid " + tone + ";display:flex;align-items:center;justify-content:flex-end;padding-right:14px;box-sizing:border-box;";
+        c2.appendChild(mkTxt(item.rightTxt || "集合B", item, function(v){ item.rightTxt = v; }, "width:52%;text-align:right;"));
+        var mid = document.createElement("div"); mid.style.cssText = "position:absolute;left:38%;top:35%;width:24%;height:30%;display:flex;align-items:center;justify-content:center;z-index:3;";
+        mid.appendChild(mkTxt(item.midTxt || "交集", item, function(v){ item.midTxt = v; }, "text-align:center;font-weight:700;"));
+        wrap.append(c1, c2, mid);
       }
 
-            else if (item.type === "venn") {
-        if (!Array.isArray(item.sets)) item.sets = [{ x: 10, y: 15, text: item.leftTxt || "集合A" }, { x: 115, y: 15, text: item.rightTxt || "集合B" }];
-        wrap.style.outline = "none";
-        var addS = document.createElement("div"); addS.textContent = "⊕"; addS.style.cssText = "position:absolute;right:0;top:-20px;font-size:18px;font-weight:700;color:" + tone + ";cursor:pointer;z-index:20;";
-        addS.onclick = function(e) { e.stopPropagation(); item.sets.push({ x: 60, y: 55, text: "新集合" }); renderAll(); window.NoteCanvasEngine.save(); };
-        wrap.appendChild(addS);
-        item.sets.forEach(function(s) {
-          var c = document.createElement("div"); c.style.cssText = "position:absolute;left:" + s.x + "px;top:" + s.y + "px;width:140px;height:140px;border-radius:50%;border:2px solid " + tone + ";background:rgba(46,125,50,.12);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;cursor:move;";
-          c.appendChild(mkTxt(s.text, item, function(v){ s.text = v; }, "text-align:center;width:100%;"));
-          c.onpointerdown = function(e) { if (e.target.getAttribute("contenteditable") === "true") return; e.stopPropagation(); var sx = e.clientX, sy = e.clientY, ox = s.x, oy = s.y; c.setPointerCapture(e.pointerId); c.onpointermove = function(ev) { var sc = window.NoteCanvasEngine.getState().scale; s.x = Math.round(ox + (ev.clientX - sx) / sc); s.y = Math.round(oy + (ev.clientY - sy) / sc); c.style.left = s.x + "px"; c.style.top = s.y + "px"; }; c.onpointerup = function() { c.onpointermove = null; window.NoteCanvasEngine.save(); }; };
-          wrap.appendChild(c);
-        });
-      }
-      else if (item.type === "pyramid") {
+            else if (item.type === "pyramid") {
         var boxP = document.createElement("div"); boxP.style.cssText = "position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:4px 0;";
-        var addP = document.createElement("div"); addP.textContent = "⊕"; addP.style.cssText = "position:absolute;right:-4px;top:-22px;font-size:18px;font-weight:700;color:" + tone + ";cursor:pointer;z-index:20;";
-        addP.onclick = function(e) { e.stopPropagation(); item.layers.push("新增層級"); renderAll(); window.NoteCanvasEngine.save(); };
+        var addP = document.createElement("div"); addP.textContent = "⊕"; addP.style.cssText = "position:absolute;left:calc(50% - 10px);bottom:-24px;font-size:18px;font-weight:700;color:" + tone + ";cursor:pointer;z-index:20;";
+        addP.onclick = function(e) { e.stopPropagation(); item.layers.push("新增層級"); item.h += 48; renderAll(); window.NoteCanvasEngine.save(); };
         wrap.appendChild(addP);
         var cnt = item.layers.length;
         item.layers.forEach(function(ly, idx) {
-          var wPct = Math.round(35 + (63 * idx / Math.max(1, cnt - 1)));
-          var tier = document.createElement("div"); tier.style.cssText = "width:" + wPct + "%;flex:1;margin:2px 0;border:2px solid " + tone + ";background:rgba(46,125,50,.1);border-radius:6px;display:flex;align-items:center;justify-content:center;padding:2px 6px;box-sizing:border-box;";
+          var wPct = Math.round(32 + (66 * idx / Math.max(1, cnt - 1)));
+          var tier = document.createElement("div"); tier.style.cssText = "width:" + wPct + "%;flex:1;margin:2px 0;border:2px solid " + tone + ";border-radius:6px;display:flex;align-items:center;justify-content:center;padding:2px 6px;box-sizing:border-box;";
           tier.appendChild(mkTxt(ly, item, function(v){ item.layers[idx] = v; }, "text-align:center;width:100%;"));
           boxP.appendChild(tier);
         });
