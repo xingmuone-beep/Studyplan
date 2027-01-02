@@ -953,12 +953,6 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
     notebooks.push({ id: Date.now(), name: name, cloudShare: nbCloudShare, pages: new Array() });
     saveNotebooks(); newNbModal.classList.remove("active"); renderBookshelf();
   };
-  document.getElementById("toggleNbDelBtn").onclick = function() {
-    nbDeleteMode = !nbDeleteMode;
-    this.classList.toggle("on", nbDeleteMode);
-    this.textContent = nbDeleteMode ? "關閉" : "⚙ 設定";
-    renderBookshelf();
-  };
     var EXAM_STORAGE_KEY = "studyExam_" + currentAcc;
   var examData = readStoredJson(EXAM_STORAGE_KEY, null);
   var tempExStart = "", tempExEnd = "", tempExItems = new Array();
@@ -2970,6 +2964,37 @@ window.NoteAccUniversal = (function() {
   });
   document.addEventListener("pointerup", function() { clearTimeout(cardTimer); });
   document.addEventListener("pointermove", function() { clearTimeout(cardTimer); });
+})();
+</script>
+<script>
+/* === 自動同步書櫃背景圖（支援 img 標籤與 CSS 背景） === */
+(function() {
+  function fixShelfImg(count) {
+    var pageNotes = document.getElementById("page-notes");
+    if (!pageNotes) return;
+    // 1. 若書櫃是用 <img> 標籤顯示背景圖，直接更新 src 中的數字
+    pageNotes.querySelectorAll("img").forEach(function(img) {
+      if (img.src && /\d+\.(png|jpg|jpeg|webp)/i.test(img.src)) {
+        img.src = img.src.replace(/\d+(?=\.(png|jpg|jpeg|webp))/i, String(Math.max(0, count)));
+      }
+    });
+    // 2. 若書櫃是用 div 背景圖顯示，一併更新
+    pageNotes.querySelectorAll("div").forEach(function(div) {
+      var bg = div.style.backgroundImage;
+      if (bg && /\d+\.(png|jpg|jpeg|webp)/i.test(bg)) {
+        div.style.backgroundImage = bg.replace(/\d+(?=\.(png|jpg|jpeg|webp))/i, String(Math.max(0, count)));
+      }
+    });
+  }
+
+  // 監聽「已建立 X / 21 本筆記」文字變動，只要數字一改就自動同步切換書櫃圖片
+  var pageNotes = document.getElementById("page-notes");
+  if (pageNotes) {
+    new MutationObserver(function() {
+      var m = pageNotes.textContent.match(/已建立\s*(\d+)/);
+      if (m) fixShelfImg(Number(m[1]));
+    }).observe(pageNotes, { childList: true, subtree: true, characterData: true });
+  }
 })();
 </script>
 
