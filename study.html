@@ -2716,6 +2716,46 @@ window.NoteAccUniversal = (function() {
   return { renderUniversal: renderUniversal };
 })();
 </script>
+<script>
+(function() {
+  var drawer = document.getElementById("ncAccDrawer");
+  if (!drawer) return;
+
+  // 使用第三參數 true（捕獲階段），搶在所有舊程式前優先執行
+  drawer.addEventListener("pointerup", function(e) {
+    var btn = e.target.closest(".nc-acc-item");
+    if (!btn || !window.NoteCanvasEngine) return;
+    drawer.classList.remove("active");
+
+    var st = window.NoteCanvasEngine.getState();
+    var cx = Math.max(30, Math.round((80 - st.offsetX) / st.scale));
+    var cy = Math.max(30, Math.round((100 - st.offsetY) / st.scale));
+
+    var modKind = btn.getAttribute("data-mod");
+    var shpKind = btn.getAttribute("data-shape");
+    var stkKind = btn.getAttribute("data-sticky");
+
+    if (modKind) {
+      var obj = { id: "mod_" + Date.now(), type: "module", kind: modKind, x: cx, y: cy, w: 320, h: 180, color: "#2e7d32", textColor: "#1b4332", partColors: {} };
+      if (modKind === "table") { obj.rows = 2; obj.cols = 2; obj.cells = [["", ""], ["", ""]]; }
+      else if (modKind === "timeline") { obj.w = 340; obj.h = 240; obj.nodes = [{ id: "tn_1", t: 0.25, left: "時間點", right: "事件說明" }]; }
+      else if (modKind === "cornell") { obj.w = 340; obj.h = 280; obj.splitX = 105; obj.splitY = 195; obj.meta = ["", "", ""]; obj.cue = ""; obj.notes = ""; obj.summary = ""; }
+      else if (modKind === "radial_mm") { obj.w = 340; obj.h = 300; obj.nodes = [{ id: "rn_0", x: 120, y: 120, w: 100, h: 44, text: "中心主題", color: "#eef5f0" }]; obj.edges = []; }
+      else if (modKind === "tree_mm") { obj.w = 340; obj.h = 280; obj.nodes = [{ id: "tn_0", x: 20, y: 110, w: 96, h: 40, text: "主幹項目" }]; obj.edges = []; }
+      st.elements.push(obj);
+      if (window.NoteModsEngine) window.NoteModsEngine.renderMods();
+    } else if (shpKind) {
+      st.elements.push({ id: "shp_" + Date.now(), type: "shape", kind: shpKind, x: cx, y: cy, w: 140, h: 140, color: "#2e7d32", fill: "#eef5f0", textColor: "#1b4332", text: "" });
+      if (window.NoteAccUniversal) window.NoteAccUniversal.renderUniversal();
+    } else if (stkKind) {
+      var bgMap = { yellow: "#fff59d", green: "#c8e6c9", pink: "#f8bbd0" };
+      st.elements.push({ id: "stk_" + Date.now(), type: "sticky", color: bgMap[stkKind] || "#fff59d", textColor: "#1b4332", x: cx, y: cy, w: 160, h: 160, front: "正面題目（雙擊編輯）", back: "底層解答（點一下翻開）", flipped: false });
+      if (window.NoteAccUniversal) window.NoteAccUniversal.renderUniversal();
+    }
+    window.NoteCanvasEngine.save();
+  }, true);
+})();
+</script>
 
 </body>
 </html>
