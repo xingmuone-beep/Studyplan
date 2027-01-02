@@ -3109,8 +3109,30 @@ var tone = item.elColor || "#2e7d32";
       });
     });
   });
-  document.getElementById("ncDeleteTextElBtn").addEventListener("click", function() {
+    document.getElementById("ncDeleteTextElBtn").onclick = function() {
     if (!selAccId) return;
+    var st = window.NoteCanvasEngine.getState();
+    st.elements = st.elements.filter(function(e) { return e.id !== selAccId; });
+    selAccId = null; var ex = document.getElementById("ncAccExtraStyle"); if (ex) ex.style.display = "none";
+    var p = document.getElementById("ncPropPanel"); p.classList.remove("active"); p.style.display = "none";
+    renderAll(); window.NoteCanvasEngine.save();
+  };
+    document.getElementById("ncClosePropBtn").addEventListener("click", function() {
+    selAccId = null; var ex = document.getElementById("ncAccExtraStyle"); if (ex) ex.style.display = "none";
+  });
+  ["ncSizeMinus", "ncSizePlus", "ncPropSize", "ncPropFont"].forEach(function(id) {
+    document.getElementById(id).addEventListener("change", function() {
+      var it = window.NoteCanvasEngine.getState().elements.find(function(e) { return e.id === selAccId; });
+      if (it) { it.fontSize = Number(document.getElementById("ncPropSize").value) || 15; it.fontFamily = document.getElementById("ncPropFont").value; renderAll(); window.NoteCanvasEngine.save(); }
+    });
+  });
+  ["ncSizeMinus", "ncSizePlus"].forEach(function(id) {
+    document.getElementById(id).addEventListener("click", function() {
+      setTimeout(function() { document.getElementById("ncPropSize").dispatchEvent(new Event("change")); }, 20);
+    });
+  });
+
+  if (!selAccId) return;
     var st = window.NoteCanvasEngine.getState();
     st.elements = st.elements.filter(function(e) { return e.id !== selAccId; });
     selAccId = null; var ex = document.getElementById("ncAccExtraStyle"); if (ex) ex.style.display = "none";
