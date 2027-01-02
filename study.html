@@ -357,6 +357,17 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
       <span class="nc-tool-icon-acc"><span>▤○</span><span>❐</span></span>
       <span class="nc-tool-label">配件</span>
     </button>
+    <button type="button" class="nc-tool-btn" id="ncToolImage">
+      <span class="nc-tool-icon">📤</span>
+      <span class="nc-tool-label">圖片</span>
+    </button>
+  </div>
+  <div class="nc-font-popover" id="ncImgPopover" style="left:180px;">
+    <button type="button" class="nc-font-opt" id="ncImgCamBtn">拍照</button>
+    <button type="button" class="nc-font-opt" id="ncImgLocalBtn">本機圖片</button>
+    <button type="button" class="nc-font-opt" id="ncImgCloudBtn">雲端圖片</button>
+    <button type="button" class="nc-font-opt" id="ncImgOcrBtn">圖轉文字</button>
+    <input type="file" id="ncImgFileInput" accept="image/*" style="display:none;">
   </div>
 
   <div id="ncPropPanel">
@@ -3217,6 +3228,7 @@ document.getElementById("ncStageContainer").addEventListener("pointerdown", func
   if (box) box.classList.add("selected");
 }, true);
 </script>
+<script src="https://jsdelivr.net"></script>
 
 
 </body>
