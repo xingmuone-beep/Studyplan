@@ -3229,6 +3229,61 @@ document.getElementById("ncStageContainer").addEventListener("pointerdown", func
 }, true);
 </script>
 <script src="https://jsdelivr.net"></script>
+<script>
+window.NoteImageEngine = (function() {
+  var imgMode = "local", fIn = document.getElementById("ncImgFileInput"), pop = document.getElementById("ncImgPopover");
+  document.getElementById("ncToolImage").onclick = function(e) { e.stopPropagation(); pop.classList.toggle("active"); };
+  document.getElementById("ncImgCamBtn").onclick = function() { imgMode = "img"; pop.classList.remove("active"); fIn.setAttribute("capture", "environment"); fIn.value = ""; fIn.click(); };
+  document.getElementById("ncImgLocalBtn").onclick = function() { imgMode = "img"; pop.classList.remove("active"); fIn.removeAttribute("capture"); fIn.value = ""; fIn.click(); };
+  document.getElementById("ncImgOcrBtn").onclick = function() { imgMode = "ocr"; pop.classList.remove("active"); fIn.removeAttribute("capture"); fIn.value = ""; fIn.click(); };
+  document.getElementById("ncImgCloudBtn").onclick = function() {
+    pop.classList.remove("active");
+    var url = prompt("請貼上雲端圖片網址（支援 Google Drive 分享連結或圖片直連）：");
+    if (!url || !url.trim()) return;
+    var m = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/id=([a-zA-Z0-9_-]+)/);
+    addImgToCanvas(m ? "https://google.com" + m[1] : url.trim());
+  };
+  fIn.onchange = function(e) {
+    var file = e.target.files[0]; if (!file) return;
+    var rd = new FileReader();
+    rd.onload = function(ev) {
+      if (imgMode === "img") { addImgToCanvas(ev.target.result); return; }
+      var toast = document.getElementById("saveToast"); toast.textContent = "正在辨識圖片文字..."; toast.style.display = "block";
+      Tesseract.recognize(ev.target.result, "chi_tra+eng").then(function(res) {
+        toast.style.display = "none"; toast.textContent = "儲存成功！";
+        var st = window.NoteCanvasEngine.getState(), txt = (res.data.text || "").replace(/\s+\n/g, "\n").trim();
+        st.elements.push({ id: "txt_" + Date.now(), type: "text", x: 50, y: 60, w: 300, h: 120, text: txt || "未辨識到文字", color: "#1b4332", fontSize: 18, fontFamily: "sans-serif", alignH: "left", alignV: "flex-start" });
+        if (window.NoteCanvasPart2) window.NoteCanvasPart2.renderAll();
+        window.NoteCanvasEngine.save();
+      }).catch(function() { toast.style.display = "none"; alert("文字辨識失敗，請確認網路連線或重新拍攝清晰照片"); });
+    };
+    rd.readAsDataURL(file);
+  };
+  function addImgToCanvas(src) {
+    var st = window.NoteCanvasEngine.getState();
+    st.elements.push({ id: "img_" + Date.now(), type: "image", src: src, x: 50, y: 60, w: 220, h: 180, rot: 0 });
+    renderImages(); window.NoteCanvasEngine.save();
+  }
+  function renderImages() {
+    var world = window.NoteCanvasEngine.world, st = window.NoteCanvasEngine.getState();
+    world.querySelectorAll(".nc-img-wrap").forEach(function(e) { e.remove(); });
+    st.elements.forEach(function(it) {
+      if (it.type !== "image") return;
+      var w = document.createElement("div"); w.className = "acc-item-wrap nc-img-wrap";
+      w.style.cssText = "left:" + it.x + "px;top:" + it.y + "px;width:" + it.w + "px;height:" + it.h + "px;transform:rotate(" + (it.rot || 0) + "deg);";
+      w.innerHTML = '<img src="' + it.src + '" style="width:100%;height:100%;object-fit:contain;pointer-events:none;"><div class="acc-rot-handle">↻</div><div class="acc-handle nw" data-d="nw"></div><div class="acc-handle ne" data-d="ne"></div><div class="acc-handle se" data-d="se"></div><div class="acc-handle sw" data-d="sw"></div>';
+      var md = null, dr = "", sx = 0, sy = 0, ox = 0, oy = 0, ow = 0, oh = 0, ht = null, mv = false;
+      w.onpointerdown = function(e) { e.stopPropagation(); sx = e.clientX; sy = e.clientY; ox = it.x; oy = it.y; ow = it.w; oh = it.h; mv = false; md = e.target.classList.contains("acc-rot-handle") ? "rot" : (e.target.classList.contains("acc-handle") ? "sz" : "mv"); dr = e.target.dataset.d || ""; if (md === "mv") ht = setTimeout(function() { if (!mv && confirm("要刪除此圖片嗎？")) { st.elements = st.elements.filter(function(x){ return x.id !== it.id; }); renderImages(); window.NoteCanvasEngine.save(); } }, 650); w.setPointerCapture(e.pointerId); };
+      w.onpointermove = function(e) { if (!md) return; var sc = window.NoteCanvasEngine.getState().scale, dx = (e.clientX - sx) / sc, dy = (e.clientY - sy) / sc; if (Math.hypot(dx, dy) > 8) { mv = true; clearTimeout(ht); } if (md === "mv") { it.x = Math.round(ox + dx); it.y = Math.round(oy + dy); w.style.left = it.x + "px"; w.style.top = it.y + "px"; } else if (md === "rot") { var r = w.getBoundingClientRect(); it.rot = Math.round(Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI + 90); w.style.transform = "rotate(" + it.rot + "deg)"; } else { if (dr.indexOf("e") !== -1) it.w = Math.max(40, Math.round(ow + dx)); if (dr.indexOf("s") !== -1) it.h = Math.max(40, Math.round(oh + dy)); if (dr.indexOf("w") !== -1) { var nw = Math.max(40, Math.round(ow - dx)); it.x = Math.round(ox + ow - nw); it.w = nw; } if (dr.indexOf("n") !== -1) { var nh = Math.max(40, Math.round(oh - dy)); it.y = Math.round(oy + oh - nh); it.h = nh; } w.style.left = it.x + "px"; w.style.top = it.y + "px"; w.style.width = it.w + "px"; w.style.height = it.h + "px"; } };
+      w.onpointerup = function() { clearTimeout(ht); if (md && mv) window.NoteCanvasEngine.save(); md = null; };
+      world.appendChild(w);
+    });
+  }
+  new MutationObserver(function() { if (document.getElementById("noteCanvasOverlay").classList.contains("active")) renderImages(); }).observe(document.getElementById("noteCanvasOverlay"), { attributes: true, attributeFilter: ["class"] });
+  return { renderImages: renderImages };
+})();
+</script>
+
 
 
 </body>
