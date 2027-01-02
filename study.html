@@ -2976,14 +2976,14 @@ var tone = item.elColor || "#2e7d32";
           wrap.appendChild(box);
         });
       }
-                  else if (item.type === "bar_chart" || item.type === "line_chart") {
+              else if (item.type === "bar_chart" || item.type === "line_chart") {
         wrap.style.background = "#fff"; wrap.style.padding = "6px";
-        var hd = document.createElement("div"); hd.style.display = "flex"; hd.style.justifyContent = "center"; hd.style.gap = "6px";
-        var addB = document.createElement("span"); addB.textContent = "⊕"; addB.style.cursor = "pointer"; addB.style.color = tone;
+        var hd = document.createElement("div"); hd.style.cssText = "display:flex;justify-content:center;gap:6px;";
+        var addB = document.createElement("span"); addB.textContent = "⊕"; addB.style.cssText = "cursor:pointer;color:" + tone + ";";
         addB.onclick = function(e) { e.stopPropagation(); item.items.push({ label: "新項", val: 50 }); renderAll(); window.NoteCanvasEngine.save(); };
         hd.append(mkTxt(item.title, item, function(v){ item.title = v; }, "font-weight:700;"), addB);
-        var mid = document.createElement("div"); mid.style.display = "flex"; mid.style.height = "calc(100% - 56px)";
-              var yLbl = mkTxt(item.yTitle || "Y軸", item, function(v){ item.yTitle = v; }, "writing-mode:vertical-rl;text-orientation:upright;text-align:center;font-size:10pt;padding-right:2px;");
+        var mid = document.createElement("div"); mid.style.cssText = "display:flex;height:calc(100% - 56px);";
+        var yLbl = mkTxt(item.yTitle || "Y軸", item, function(v){ item.yTitle = v; }, "writing-mode:vertical-rl;text-orientation:upright;text-align:center;font-size:10pt;padding-right:2px;");
         var plot = document.createElement("div"); plot.style.cssText = "position:relative;flex:1;display:flex;align-items:flex-end;border-left:2px solid " + tone + ";border-bottom:2px solid " + tone + ";";
         var xRow = document.createElement("div"); xRow.style.cssText = "display:flex;padding-left:20px;padding-top:2px;";
         item.items.forEach(function(it) {
@@ -3012,7 +3012,6 @@ var tone = item.elColor || "#2e7d32";
         }
       }
 
-        mid.append(yLbl, plot);
         else if (item.type === "venn") {
         var c1 = document.createElement("div"); c1.style.cssText = "position:absolute;left:4%;top:5%;width:58%;height:90%;border-radius:50%;border:2px solid " + tone + ";display:flex;align-items:center;padding-left:14px;box-sizing:border-box;";
         c1.appendChild(mkTxt(item.leftTxt || "集合A", item, function(v){ item.leftTxt = v; }, "width:52%;"));
