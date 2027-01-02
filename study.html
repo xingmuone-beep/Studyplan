@@ -249,6 +249,7 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
 .nc-indent-scroll::-webkit-scrollbar { display: none; }
 .nc-indent-scroll .nc-mini-btn { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
 .nc-indent-scroll input { width: 28px; height: 14px; padding: 0; border: none; border-bottom: 1.5px solid #2e7d32; text-align: center; font-size: 12px; font-weight: 700; color: #1b4332; background: transparent; outline: none; }
+.nc-align-scroll::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
 
 </style>
 </head>
@@ -355,10 +356,13 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
       <button type="button" class="nc-list-btn" data-list="bullet_tri">∆ 重點段落</button>
     </div>
   </div>
-  <div class="nc-prop-row">
-    <button type="button" class="nc-mini-btn" data-align-h="left">左右靠左</button>
-    <button type="button" class="nc-mini-btn" data-align-h="center">左右置中</button>
-    <button type="button" class="nc-mini-btn" data-align-h="right">左右靠右</button>
+  <div class="nc-align-scroll" style="display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px 0;">
+    <button type="button" class="nc-mini-btn" data-align-h="left" style="flex:0 0 auto;white-space:nowrap;">左右靠左</button>
+    <button type="button" class="nc-mini-btn" data-align-h="center" style="flex:0 0 auto;white-space:nowrap;">左右置中</button>
+    <button type="button" class="nc-mini-btn" data-align-h="right" style="flex:0 0 auto;white-space:nowrap;">左右靠右</button>
+    <button type="button" class="nc-mini-btn" data-align-v="flex-start" style="flex:0 0 auto;white-space:nowrap;">上下靠上</button>
+    <button type="button" class="nc-mini-btn" data-align-v="center" style="flex:0 0 auto;white-space:nowrap;">上下置中</button>
+    <button type="button" class="nc-mini-btn" data-align-v="flex-end" style="flex:0 0 auto;white-space:nowrap;">上下靠下</button>
   </div>
   <div class="nc-prop-row">
     <button type="button" class="nc-mini-btn" data-align-v="flex-start">上下靠上</button>
