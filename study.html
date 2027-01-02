@@ -262,8 +262,7 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
     <button type="button" class="nc-top-btn" id="ncCloseBtn">← 返回</button>
     <div class="nc-top-title" id="ncCanvasTitle">筆記名稱</div>
     <div style="display:flex;gap:6px;">
-      <button type="button" class="nc-top-btn" id="ncResetZoomBtn">全覽</button>
-      <button type="button" class="nc-top-btn" id="ncCropThumbBtn">⬜ 縮圖框</button>
+      <button type="button" class="nc-top-btn" id="ncResetZoomBtn">轉移畫面</button>
     </div>
   </div>
 
@@ -277,9 +276,9 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
   </div>
 
   <div class="nc-font-popover" id="ncFontPopover">
-    <button type="button" class="nc-font-opt" data-pt="45" style="font-size:20px;">大標 (45)</button>
-    <button type="button" class="nc-font-opt" data-pt="35" style="font-size:17px;">中標 (35)</button>
-    <button type="button" class="nc-font-opt" data-pt="25" style="font-size:15px;">小標 (25)</button>
+    <button type="button" class="nc-font-opt" data-pt="35" style="font-size:20px;">大標 (35)</button>
+    <button type="button" class="nc-font-opt" data-pt="30" style="font-size:17px;">中標 (30)</button>
+    <button type="button" class="nc-font-opt" data-pt="23" style="font-size:15px;">小標 (23)</button>
     <button type="button" class="nc-font-opt" data-pt="18" style="font-size:13px;">一般 (18)</button>
   </div>
 
@@ -300,7 +299,7 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
 
   <div id="ncPropPanel">
   <div class="nc-prop-head">
-    <span>編輯排版與性質</span>
+    <span>編輯樣式</span>
     <button type="button" class="nc-mini-btn" id="ncClosePropBtn">完成</button>
   </div>
 
@@ -328,7 +327,7 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
       <canvas id="ncColorWheel" width="130" height="130" style="border-radius:50%;cursor:crosshair;touch-action:none;"></canvas>
       <button type="button" class="nc-mini-btn" id="ncEyedropperBtn" style="padding:8px 10px;">💧 滴管</button>
     </div>
-    <div style="width:100%;font-size:11px;color:#55665a;">黑 / 白明暗調整</div>
+    <div style="width:100%;font-size:11px;color:#55665a;">明暗調整</div>
     <div class="nc-slider-bar" id="ncBwBar" style="background:linear-gradient(to right,#000,#2e7d32,#fff);">
       <div class="nc-slider-knob" id="ncBwKnob" style="left:50%;"></div>
     </div>
@@ -339,17 +338,17 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
   </div>
 
   <div>
-    <div style="font-weight:700;margin-bottom:4px;">特殊符號庫</div>
+    <div style="font-weight:700;margin-bottom:4px;">特殊字符</div>
     <div class="nc-sym-box" id="ncSymBox"></div>
   </div>
   <div>
-    <div style="font-weight:700;margin-bottom:4px;">智慧序列清單（點擊套用／長按重設為 1）</div>
+    <div style="font-weight:700;margin-bottom:4px;">序列清單（點擊套用／長按重設為1）</div>
     <div class="nc-list-col" id="ncListCol">
       <button type="button" class="nc-list-btn" data-list="num_dot">1. / 2. / 3.</button>
       <button type="button" class="nc-list-btn" data-list="num_paren">(1) / (2) / (3)</button>
       <button type="button" class="nc-list-btn" data-list="num_under">1_ / 2_ / 3_</button>
-      <button type="button" class="nc-list-btn" data-list="bullet_dot">• 點點清單</button>
-      <button type="button" class="nc-list-btn" data-list="bullet_tri">∆ 三角形清單</button>
+      <button type="button" class="nc-list-btn" data-list="bullet_dot">• 圓點序列</button>
+      <button type="button" class="nc-list-btn" data-list="bullet_tri">∆ 重點段落</button>
     </div>
   </div>
   <div class="nc-prop-row">
@@ -364,11 +363,11 @@ body{font-family:"Microsoft JhengHei",sans-serif;background:#f4f7f5;color:#222;p
   </div>
 
   <!-- 縮排與間距合併同一列 -->
-  <div class="nc-indent-row">
-    <span>右縮<input type="number" id="ncIndentRight" value="0"></span>
-    <span>下縮<input type="number" id="ncIndentDown" value="0"></span>
-    <span>字距<input type="number" step="0.5" id="ncLetterSpace" value="0"></span>
-    <span>行距<input type="number" step="0.1" id="ncLineHeight" value="1.4"></span>
+  <div class="nc-indent-scroll">
+    <span>向右縮排 <input type="number" id="ncIndentRight" value="0"> 個字</span>
+    <span>向下縮排 <input type="number" id="ncIndentDown" value="0"> 個字</span>
+    <span>左右間距：<input type="number" step="0.5" id="ncLetterSpace" value="0"></span>
+    <span>上下間距：<input type="number" step="0.1" id="ncLineHeight" value="1.4"></span>
   </div>
 
   <button type="button" class="nc-mini-btn" id="ncDeleteTextElBtn" style="background:#ffebee;border-color:#ef9a9a;color:#c62828;width:100%;padding:8px;">刪除此文字框</button>
@@ -1581,7 +1580,7 @@ window.NoteCanvasEngine = (function() {
             ghostSet[key] = true;
             var ghost = document.createElement("div");
             ghost.className = "nc-a4-ghost";
-            ghost.textContent = "＋ 新增 A4 書寫區";
+            ghost.textContent = "＋ 新增書寫區";
             ghost.style.left = (ngx * (A4_W + 24)) + "px";
             ghost.style.top = (ngy * (A4_H + 24)) + "px";
             ghost.onclick = function(ev) {
@@ -1874,7 +1873,7 @@ window.NoteCanvasPart2 = (function() {
 
       var ph = document.createElement("div");
       ph.className = "nc-text-placeholder";
-      ph.innerText = "拉動圓圈調整文字框大小\n原地長按編輯排版與性質\n點兩下編輯內文";
+      ph.innerText = "拉動圓圈調整外框大小\n長按編輯排版與性質\n雙擊編輯內文";
       ph.style.display = item.text ? "none" : "flex";
 
       box.appendChild(body);
@@ -2087,7 +2086,7 @@ window.NoteCanvasPart2 = (function() {
 
 <div id="ncModPropModal" style="display:none;position:fixed;left:12px;right:12px;bottom:76px;background:#fff;border:1px solid #c5d4c9;border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.22);padding:14px;z-index:65;flex-direction:column;gap:10px;font-size:13px;color:#1b4332;">
   <div style="display:flex;justify-content:space-between;font-weight:700;border-bottom:1px solid #e6ede8;padding-bottom:6px;">
-    <span>配件樣式與性質</span>
+    <span>配件樣式</span>
     <button type="button" class="nc-mini-btn" id="ncCloseModProp">完成</button>
   </div>
   <div id="ncExtraStyleRow" style="display:none;flex-wrap:wrap;gap:4px;"></div>
