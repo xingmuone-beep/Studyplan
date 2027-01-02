@@ -2874,7 +2874,7 @@ window.NoteSelectionStyle = (function() {
   return { renderCornells: renderCornells };
 })();
 </script>
-  <script>
+ <script>
 window.NoteAllAccessories = (function() {
   var selAccId = null, accColorTarget = "el";
   var STICKY = {
@@ -2902,13 +2902,8 @@ window.NoteAllAccessories = (function() {
     else if (type === "bar_chart" || type === "line_chart") { item.w = 280; item.h = 200; item.title = "統計圖表"; item.items = [{label:"甲",val:40},{label:"乙",val:75},{label:"丙",val:55},{label:"丁",val:90}]; }
     else if (type === "venn") { item.w = 280; item.h = 180; item.leftTxt = "集合A"; item.midTxt = "交集"; item.rightTxt = "集合B"; }
     else if (type === "pyramid") { item.w = 260; item.h = 210; item.layers = ["頂層目標","中層核心","底層基礎"]; }
-
-    st.elements.push(item);
-    selAccId = item.id;
-    renderAll();
-    window.NoteCanvasEngine.save();
+    st.elements.push(item); selAccId = item.id; renderAll(); window.NoteCanvasEngine.save();
   }
-
   document.querySelectorAll("#ncAccDrawer .nc-acc-item").forEach(function(btn) {
     var t = btn.dataset.acc;
     if (STICKY[t] || SHAPES.indexOf(t) !== -1 || CHARTS.indexOf(t) !== -1) {
@@ -2921,8 +2916,7 @@ window.NoteAllAccessories = (function() {
 
   function mkTxt(val, item, onSave, css) {
     var d = document.createElement("div");
-    d.className = "acc-sub-txt";
-    d.textContent = val || "";
+    d.className = "acc-sub-txt"; d.textContent = val || "";
     d.style.cssText = "color:" + item.textColor + ";font-size:" + item.fontSize + "pt;font-family:" + item.fontFamily + ";" + (css || "");
     d.ondblclick = function(e) { e.stopPropagation(); d.contentEditable = "true"; d.focus(); };
     d.oninput = function() { onSave(d.innerText); window.NoteCanvasEngine.save(); };
@@ -2938,81 +2932,145 @@ window.NoteAllAccessories = (function() {
       var wrap = document.createElement("div");
       wrap.className = "acc-item-wrap" + (item.id === selAccId ? " selected" : "");
       wrap.style.cssText = "left:" + item.x + "px;top:" + item.y + "px;width:" + item.w + "px;height:" + item.h + "px;transform:rotate(" + (item.rot || 0) + "deg);";
-      wrap.innerHTML = '<div class="acc-rot-handle">↻</div>';
-
-      var dirs = item.type === "square" ? ["nw","ne","se","sw"] : ["nw","n","ne","e","se","s","sw","w"];
-      dirs.forEach(function(dir) {
-        var h = document.createElement("div");
-        h.className = "acc-handle " + dir; h.dataset.dir = dir;
-        wrap.appendChild(h);
-      });
-
-      var col = item.elColor || "#2e7d32";
-
+      var rotH = document.createElement("div");
+      rotH.className = "acc-rot-handle"; rotH.textContent = "↻";
+      wrap.appendChild(rotH);
+var dirs = item.type === "square" ? ["nw","ne","se","sw"] : ["nw","n","ne","e","se","s","sw","w"] ;
+dirs.forEach(function(dir) {
+var h = document.createElement("div") ;
+h.className = "acc-handle " + dir ;
+h.dataset.dir = dir ;
+wrap.appendChild(h) ;
+}) ;
+var col = item.elColor || "#2e7d32" ;
+      var pts = item.type === "square" ? ["nw","ne","se","sw"] : ["nw","n","ne","e","se","s","sw","w"];
+pts.forEach(function(k) {
+  var dot = document.createElement("div");
+  dot.className = "acc-handle " + k; dot.dataset.dir = k;
+  wrap.appendChild(dot);
+});
+var tone = item.elColor || "#2e7d32";
       if (STICKY[item.type]) {
-        wrap.style.cssText += "background:#fff;border:1.5px dashed " + col + ";border-radius:6px;";
+        Object.assign(wrap.style, { background: "#fff", border: "1.5px dashed " + tone, borderRadius: "6px" });
         var back = document.createElement("div");
-        back.style.cssText = "position:absolute;inset:28px 8px 8px;display:flex;";
+        Object.assign(back.style, { position: "absolute", inset: "28px 8px 8px", display: "flex" });
         back.appendChild(mkTxt(item.backText, item, function(v){ item.backText = v; }, "flex:1;"));
-        var flap = document.createElement("div");
-        flap.className = "stk-flap";
-        flap.style.cssText = "position:absolute;left:0;right:0;top:0;background:" + col + ";border-radius:5px;padding:4px 8px;box-sizing:border-box;display:flex;flex-direction:column;z-index:5;overflow:hidden;height:" + (item.flipped ? "26px" : "100%") + ";";
-        var fBtn = document.createElement("button");
-        fBtn.type = "button"; fBtn.textContent = item.flipped ? "▼ 蓋回" : "▲ 上翻";
-        fBtn.style.cssText = "align-self:flex-end;background:rgba(255,255,255,.8);border:none;border-radius:4px;padding:1px 6px;font-size:11px;font-weight:700;cursor:pointer;";
+        var flap = document.createElement("div"); flap.className = "stk-flap";
+        Object.assign(flap.style, { position: "absolute", left: "0", right: "0", top: "0", background: tone, borderRadius: "5px", padding: "4px 8px", display: "flex", flexDirection: "column", zIndex: "5", overflow: "hidden", height: item.flipped ? "26px" : "100%" });
+        var fBtn = document.createElement("button"); fBtn.type = "button"; fBtn.textContent = item.flipped ? "▼ 蓋回" : "▲ 上翻";
+        Object.assign(fBtn.style, { alignSelf: "flex-end", background: "rgba(255,255,255,.8)", border: "none", borderRadius: "4px", padding: "1px 6px", fontSize: "11px", fontWeight: "700", cursor: "pointer" });
         fBtn.onclick = function(e) { e.stopPropagation(); item.flipped = !item.flipped; renderAll(); window.NoteCanvasEngine.save(); };
         flap.appendChild(fBtn);
         if (!item.flipped) flap.appendChild(mkTxt(item.frontText, item, function(v){ item.frontText = v; }, "flex:1;margin-top:4px;"));
         wrap.append(back, flap);
-      } else if (SHAPES.indexOf(item.type) !== -1) {
+      }
+      else if (SHAPES.indexOf(item.type) !== -1) {
         var box = document.createElement("div");
         box.style.cssText = "position:absolute;inset:0;box-sizing:border-box;";
-        if (item.type === "square" || item.type === "rect") box.style.cssText += "border:2.5px solid " + col + ";background:rgba(46,125,50,.08);";
-        else if (item.type === "circle") box.style.cssText += "border:2.5px solid " + col + ";border-radius:50%;background:rgba(46,125,50,.08);";
-        else if (item.type === "triangle") box.style.cssText += "background:" + col + ";clip-path:polygon(50% 0%,0% 100%,100% 100%);opacity:.25;";
-        else if (item.type === "arrow_shape") box.style.cssText += "background:" + col + ";clip-path:polygon(0% 25%,68% 25%,68% 0%,100% 50%,68% 100%,68% 75%,0% 75%);opacity:.25;";
-        else {
-          var bs = item.type === "arrow_dashed" ? "dashed" : (item.type === "arrow_double" ? "double" : "solid");
-          var bw = item.type === "arrow_double" ? "6px" : "3px";
-          box.innerHTML = '<div style="position:absolute;left:4px;right:14px;top:50%;border-top:' + bw + ' ' + bs + ' ' + col + ';"></div><div style="position:absolute;right:4px;top:calc(50% - 7px);width:12px;height:12px;border-top:3px solid ' + col + ';border-right:3px solid ' + col + ';transform:rotate(45deg);"></div>';
-        }
-        var txtL = document.createElement("div");
-        txtL.style.cssText = "position:absolute;inset:8px;display:flex;align-items:center;justify-content:center;text-align:center;";
-        txtL.appendChild(mkTxt(item.text, item, function(v){ item.text = v; }, "text-align:center;width:100%;"));
-        wrap.append(box, txtL);
-      } else if (item.type === "radial_mm") {
-        var cN = document.createElement("div");
-        cN.style.cssText = "position:absolute;left:32%;top:36%;width:36%;height:28%;border:2px solid " + col + ";border-radius:999px;background:#fff;display:flex;align-items:center;justify-content:center;padding:4px;box-sizing:border-box;";
-        cN.appendChild(mkTxt(item.center, item, function(v){ item.center = v; }, "text-align:center;font-weight:700;"));
-        wrap.appendChild(cN);
-        ["left:2%;top:4%;","right:2%;top:4%;","left:2%;bottom:4%;","right:2%;bottom:4%;"].forEach(function(p, idx) {
-          var b = document.createElement("div");
-          b.style.cssText = "position:absolute;" + p + "width:32%;border:1.5px solid " + col + ";border-radius:8px;background:#fff;padding:4px;text-align:center;box-sizing:border-box;";
-          b.appendChild(mkTxt(item.nodes[idx], item, function(v){ item.nodes[idx] = v; }, "text-align:center;"));
-          wrap.appendChild(b);
+        if (item.type === "square" || item.type === "rect") box.style.border = "2.5px solid " + tone;
+        else if (item.type === "circle") { box.style.border = "2.5px solid " + tone; box.style.borderRadius = "50%"; }
+        else if (item.type === "triangle") { box.style.background = tone; box.style.clipPath = "polygon(50% 0%,0% 100%,100% 100%)"; box.style.opacity = ".25"; }
+        else { box.style.borderTop = (item.type === "arrow_double" ? "6px double " : (item.type === "arrow_dashed" ? "3px dashed " : "3px solid ")) + tone; box.style.top = "50%"; }
+        var tL = document.createElement("div"); tL.style.cssText = "position:absolute;inset:8px;display:flex;align-items:center;justify-content:center;";
+        tL.appendChild(mkTxt(item.text, item, function(v){ item.text = v; }, "text-align:center;width:100%;"));
+        wrap.append(box, tL);
+      }
+      else if (item.type === "radial_mm" || item.type === "tree_mm") {
+        var list = item.type === "radial_mm" ? [item.center].concat(item.nodes) : [item.root].concat(item.nodes);
+        list.forEach(function(txt, idx) {
+          var node = document.createElement("div");
+          node.style.border = "2px solid " + tone;
+          node.style.borderRadius = "8px";
+          node.style.padding = "4px";
+          node.style.margin = "4px";
+          node.style.background = "#fff";
+          node.appendChild(mkTxt(txt, item, function(v) {
+            if (idx === 0) { if (item.type === "radial_mm") item.center = v; else item.root = v; }
+            else item.nodes[idx - 1] = v;
+          }, "text-align:center;"));
+          wrap.appendChild(node);
         });
-      } else if (item.type === "tree_mm") {
-        var rN = document.createElement("div");
-        rN.style.cssText = "position:absolute;left:28%;top:4%;width:44%;border:2px solid " + col + ";border-radius:8px;background:#fff;padding:5px;text-align:center;box-sizing:border-box;";
-        rN.appendChild(mkTxt(item.root, item, function(v){ item.root = v; }, "text-align:center;font-weight:700;"));
-        var stLine = document.createElement("div");
-        stLine.style.cssText = "position:absolute;left:16%;right:16%;top:48%;height:16px;border-top:2px solid " + col + ";border-left:2px solid " + col + ";border-right:2px solid " + col + ";pointer-events:none;";
-        wrap.append(rN, stLine);
-        ["2%","35%","68%"].forEach(function(lf, idx) {
-          var ch = document.createElement("div");
-          ch.style.cssText = "position:absolute;left:" + lf + ";bottom:4%;width:30%;border:1.5px solid " + col + ";border-radius:8px;background:#fff;padding:4px;text-align:center;box-sizing:border-box;";
-          ch.appendChild(mkTxt(item.nodes[idx], item, function(v){ item.nodes[idx] = v; }, "text-align:center;"));
-          wrap.appendChild(ch);
-        });
-      } else if (item.type === "bar_chart" || item.type === "line_chart") {
-        var hd = document.createElement("div");
-        hd.style.cssText = "text-align:center;margin-bottom:4px;";
-        hd.appendChild(mkTxt(item.title, item, function(v){ item.title = v; }, "font-weight:700;text-align:center;"));
-        var plot = document.createElement("div");
-        plot.style.cssText = "position:relative;height:calc(100% - 54px);border-left:2px solid " + col + ";border-bottom:2px solid " + col + ";display:flex;align-items:flex-end;justify-content:space-around;padding:0 6px;";
+      }
+      else if (item.type === "bar_chart" || item.type === "line_chart") {
+        wrap.appendChild(mkTxt(item.title, item, function(v){ item.title = v; }, "text-align:center;font-weight:700;"));
         item.items.forEach(function(it) {
-          var bar = document.createElement("div");
-<script>
+          var row = document.createElement("div"); row.style.display = "flex"; row.style.alignItems = "center"; row.style.margin = "4px 0";
+          var bar = document.createElement("div"); bar.style.height = "16px"; bar.style.width = it.val + "%"; bar.style.background = tone;
+          bar.onclick = function(e) { e.stopPropagation(); it.val = it.val >= 90 ? 25 : it.val + 15; renderAll(); window.NoteCanvasEngine.save(); };
+          row.append(mkTxt(it.label, item, function(v){ it.label = v; }, "width:48px;"), bar);
+          wrap.appendChild(row);
+        });
+      }
+      else if (item.type === "venn" || item.type === "pyramid") {
+        var arr = item.type === "venn" ? [item.leftTxt, item.midTxt, item.rightTxt] : item.layers;
+        arr.forEach(function(txt, idx) {
+          var box = document.createElement("div"); box.style.border = "2px solid " + tone; box.style.borderRadius = item.type === "venn" ? "50%" : "6px"; box.style.padding = "4px"; box.style.margin = "2px";
+          box.appendChild(mkTxt(txt, item, function(v) {
+            if (item.type === "venn") { if (idx === 0) item.leftTxt = v; else if (idx === 1) item.midTxt = v; else item.rightTxt = v; }
+            else item.layers[idx] = v;
+          }, "text-align:center;"));
+          wrap.appendChild(box);
+        });
+      }
+      bindGestures(wrap, item);
+      world.appendChild(wrap);
+    });
+  }
+
+  function bindGestures(wrap, item) {
+    var mode = null, dir = "", sx = 0, sy = 0, ox = 0, oy = 0, ow = 0, oh = 0, holdT = null, moved = false;
+    wrap.onpointerdown = function(e) {
+      if (e.target.tagName === "BUTTON" || e.target.getAttribute("contenteditable") === "true") return;
+      e.stopPropagation(); selAccId = item.id;
+      document.querySelectorAll(".acc-item-wrap").forEach(function(el) { el.classList.remove("selected"); });
+      wrap.classList.add("selected");
+      sx = e.clientX; sy = e.clientY; ox = item.x; oy = item.y; ow = item.w; oh = item.h; moved = false;
+      if (e.target.classList.contains("acc-rot-handle")) mode = "rot";
+      else if (e.target.classList.contains("acc-handle")) { mode = "resize"; dir = e.target.dataset.dir; }
+      else { mode = "move"; holdT = setTimeout(function() { if (!moved) openStylePanel(item); }, 550); }
+      wrap.setPointerCapture(e.pointerId);
+    };
+    wrap.onpointermove = function(e) {
+      if (!mode) return;
+      var sc = window.NoteCanvasEngine.getState().scale, dx = (e.clientX - sx) / sc, dy = (e.clientY - sy) / sc;
+      if (Math.hypot(dx, dy) > 8) { moved = true; clearTimeout(holdT); }
+      if (mode === "move") { item.x = Math.round(ox + dx); item.y = Math.round(oy + dy); wrap.style.left = item.x + "px"; wrap.style.top = item.y + "px"; }
+      else if (mode === "rot") { var r = wrap.getBoundingClientRect(); item.rot = Math.round(Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI + 90); wrap.style.transform = "rotate(" + item.rot + "deg)"; }
+      else if (mode === "resize") {
+        if (item.type === "square") { var d = Math.abs(dx) > Math.abs(dy) ? (dir.indexOf("e") !== -1 ? dx : -dx) : (dir.indexOf("s") !== -1 ? dy : -dy); var s = Math.max(50, Math.round(ow + d)); if (dir.indexOf("w") !== -1) item.x = Math.round(ox + ow - s); if (dir.indexOf("n") !== -1) item.y = Math.round(oy + oh - s); item.w = s; item.h = s; }
+        else { if (dir.indexOf("e") !== -1) item.w = Math.max(50, Math.round(ow + dx)); if (dir.indexOf("s") !== -1) item.h = Math.max(40, Math.round(oh + dy)); if (dir.indexOf("w") !== -1) { var nw = Math.max(50, Math.round(ow - dx)); item.x = Math.round(ox + ow - nw); item.w = nw; } if (dir.indexOf("n") !== -1) { var nh = Math.max(40, Math.round(oh - dy)); item.y = Math.round(oy + oh - nh); item.h = nh; } }
+        wrap.style.left = item.x + "px"; wrap.style.top = item.y + "px"; wrap.style.width = item.w + "px"; wrap.style.height = item.h + "px";
+      }
+    };
+    wrap.onpointerup = function() { clearTimeout(holdT); if (mode && moved) window.NoteCanvasEngine.save(); mode = null; };
+  }
+  function openStylePanel(item) {
+    selAccId = item.id; accColorTarget = "text";
+    var panel = document.getElementById("ncPropPanel");
+    var box = document.getElementById("ncAccExtraStyle") || document.createElement("div");
+    box.id = "ncAccExtraStyle"; box.innerHTML = "<span>更改元素顏色</span>";
+    var dot = document.createElement("div"); dot.className = "nc-color-dot";
+    dot.style.background = item.elColor || "#2e7d32";
+    dot.onclick = function() { accColorTarget = "el"; document.getElementById("ncWheelBox").classList.add("active"); };
+    box.appendChild(dot);
+    if (!box.parentNode) panel.insertBefore(box, panel.children[1]);
+    panel.classList.add("active");
+  }
+  document.getElementById("ncColorTrigger").onclick = function() {
+    accColorTarget = "text";
+    document.getElementById("ncWheelBox").classList.toggle("active");
+  };
+  document.getElementById("ncColorWheel").addEventListener("pointerup", function() {
+    var col = document.getElementById("ncColorTrigger").style.background;
+    var it = window.NoteCanvasEngine.getState().elements.find(function(e) { return e.id === selAccId; });
+    if (!it || !col) return;
+    if (accColorTarget === "el") it.elColor = col; else it.textColor = col;
+    renderAll(); window.NoteCanvasEngine.save();
+  });
+  return { renderAll: renderAll };
+})();
+</script>
+
 </body>
 </html>
   
