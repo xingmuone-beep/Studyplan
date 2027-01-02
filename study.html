@@ -2975,24 +2975,21 @@ var tone = item.elColor || "#2e7d32";
         else if (item.type === "triangle") { box.style.background = tone; box.style.clipPath = "polygon(50% 0%,0% 100%,100% 100%)"; box.style.opacity = ".25"; }
                 else {
           var isLine = item.type === "arrow_shape";
-                        else if (item.type === "radial_mm" || item.type === "tree_mm") {
+                              else if (item.type === "radial_mm" || item.type === "tree_mm") {
         wrap.style.pointerEvents = "none"; wrap.style.outline = "none";
         wrap.querySelectorAll(".acc-handle,.acc-rot-handle").forEach(function(h) { h.style.display = "none"; });
         item.nodes.forEach(function(nd) {
           var box = document.createElement("div");
           box.style.cssText = "position:absolute;left:" + nd.x + "px;top:" + nd.y + "px;width:" + nd.w + "px;height:" + nd.h + "px;border:2px solid " + tone + ";border-radius:999px;background:#fff;display:flex;align-items:center;justify-content:center;padding:4px 12px;box-sizing:border-box;pointer-events:auto;cursor:move;z-index:5;";
-
           box.appendChild(mkTxt(nd.text, item, function(v) { nd.text = v; }, "text-align:center;width:100%;"));
           var add = document.createElement("div"); add.textContent = "⊕";
-          add.style.cssText = "position:absolute;right:-24px;top:calc(50% - 11px);font-size:18px;font-weight:700;color:" + tone + ";cursor:pointer;";
-                    add.style.zIndex = "15";
+          add.style.cssText = "position:absolute;right:-24px;top:calc(50% - 11px);font-size:18px;font-weight:700;color:" + tone + ";cursor:pointer;z-index:15;";
           add.onclick = function(e) {
             e.stopPropagation();
             var sibs = item.nodes.filter(function(n) { return n.parent === nd.id; }).length;
             item.nodes.push({ id: "n" + Date.now(), parent: nd.id, lv: nd.lv + 1, x: nd.x + nd.w + 64, y: nd.y + sibs * 62, w: 130, h: 42, text: "分支" });
             renderAll(); window.NoteCanvasEngine.save();
           };
-
           box.appendChild(add);
           bindMindNode(box, nd, wrap, item, tone);
           wrap.appendChild(box);
